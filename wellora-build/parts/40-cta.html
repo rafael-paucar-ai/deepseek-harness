@@ -1,0 +1,37 @@
+<!-- ============================================================================
+     40-cta.html — Fase 6 · S10 "CTA motivacional"
+     Bookend visual del hero: mismo degradado y mismas nubes SVG decorativas.
+     Reutiliza .section, .container, .overline-chip, .btn/.btn--primary/.btn--lg
+     y el sistema de revelado (.js-reveal-group). Nubes y glifo son aria-hidden.
+     ========================================================================== -->
+<section class="section cta" id="cta" aria-labelledby="cta-title">
+  <div class="cta-clouds" aria-hidden="true" focusable="false">
+    <svg class="cta-cloud cta-cloud--a" viewBox="0 0 480 180" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+      <path d="M30 158c-14 0-24-10-24-23s10-23 25-23c1-31 25-51 55-51 25 0 44 14 52 36 4-1 8-2 13-2 22 0 38 15 38 35 0 17-11 28-28 28H30Z"/>
+      <path d="M266 158c-27 0-49-19-49-45s22-45 49-45c6 0 11 1 16 3 10-18 29-29 52-29 32 0 58 24 58 55 0 2 0 4-1 6 13 5 22 17 22 32 0 17-13 28-32 28l-115-5Z"/>
+    </svg>
+    <svg class="cta-cloud cta-cloud--b" viewBox="0 0 420 160" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+      <path d="M18 140c-11 0-18-8-18-18 0-11 8-19 20-19 2-27 22-44 48-44 20 0 36 11 42 28 5-2 11-3 17-3 21 0 36 14 36 33 0 15-10 23-25 23H18Z"/>
+      <path d="M230 140c-24 0-43-17-43-40s19-40 43-40c25 0 44 17 44 40v4c18 1 31 11 31 26 0 13-9 20-24 20l-51-10Z"/>
+    </svg>
+    <svg class="cta-cloud cta-cloud--c" viewBox="0 0 520 200" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+      <path d="M40 176c-17 0-29-11-29-26 0-16 12-27 30-27 2-34 27-56 60-56 28 0 50 16 59 41 5-2 10-2 15-2 24 0 42 16 42 38 0 18-12 32-31 32H40Z"/>
+      <path d="M300 176c-30 0-54-21-54-49s24-49 54-49c7 0 13 1 19 3 11-19 32-31 57-31 35 0 63 27 63 61 0 3 0 5-1 8 15 6 25 19 25 35 0 18-14 22-34 22l-129 0Z"/>
+    </svg>
+  </div>
+
+  <div class="container">
+    <div class="cta-inner js-reveal-group">
+      <span class="cta-glyph" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <path d="M24 3c3.8 9.6 10 15.8 21 21-11 5.2-17.2 11.4-21 21-3.8-9.6-10-15.8-21-21 11-5.2 17.2-11.4 21-21Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+          <circle cx="24" cy="24" r="3.4" fill="currentColor"/>
+        </svg>
+      </span>
+      <span class="overline-chip"><span class="overline-chip__glyph" aria-hidden="true">✦</span>Start Where You Are</span>
+      <h2 class="cta-title" id="cta-title">You don't have to change<br><em>everything</em> today.</h2>
+      <p class="cta-lede">One honest check-in is enough to begin. The rest can happen at your own pace.</p>
+      <a class="btn btn--primary btn--lg cta-button" href="#pricing">Start Your Journey</a>
+    </div>
+  </div>
+</section>

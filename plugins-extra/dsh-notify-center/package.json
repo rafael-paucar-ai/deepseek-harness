@@ -1,0 +1,43 @@
+{
+  "name": "dsh-notify-center",
+  "version": "1.0.0",
+  "description": "Centro de notificaciones para DeepSeek Harness: avisa cuando una tarea termina y el aviso aparece en TODAS las sesiones (campana con contador, panel compartido entre sesiones y avisos flotantes).",
+  "type": "module",
+  "engines": {
+    "node": "^22.19.0 || >=24.0.0"
+  },
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "cordis.patch.yml",
+    "README.md",
+    "smoke-test.cjs"
+  ],
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "plugin",
+    "notificaciones",
+    "notifications",
+    "cordis",
+    "web-ui"
+  ],
+  "license": "MIT",
+  "dsh": {
+    "engines": {
+      "dsh": ">=0.1.5-rc.1"
+    },
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web"
+    }
+  }
+}

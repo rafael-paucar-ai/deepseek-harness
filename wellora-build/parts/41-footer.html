@@ -1,0 +1,115 @@
+<!-- ============================================================================
+     41-footer.html — Fase 6 · S11 "Newsletter + Footer"
+     Bloque de cierre sobre --color-bg-dark. Reutiliza .container, .btn--on-dark,
+     .form-msg, .sr-only y .eyebrow. El formulario de newsletter replica
+     EXACTAMENTE el markup de CONTRACT §3.6 (ids, clases, aria-describedby,
+     role="status"). El logo gigante es decorativo (aria-hidden) y la marca
+     ficticia se declara en la línea legal.
+     ========================================================================== -->
+<footer class="site-footer" id="footer">
+  <div class="container">
+
+    <div class="site-footer__grid">
+      <div class="site-footer__left">
+        <h3 class="newsletter-title" id="newsletter-title">Make wellbeing part of your inbox.</h3>
+
+        <nav class="site-footer__links" aria-label="Footer">
+          <div class="footer-col">
+            <h4 class="footer-col__title">Wellness</h4>
+            <ul class="footer-col__list">
+              <li><a class="footer-link" href="#philosophy">Our Philosophy</a></li>
+              <li><a class="footer-link" href="#process">Wellness Assessment</a></li>
+              <li><a class="footer-link" href="#process">Personal Guidance</a></li>
+              <li><a class="footer-link" href="#process">Ongoing Support</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h4 class="footer-col__title">Programs</h4>
+            <ul class="footer-col__list">
+              <li><a class="footer-link" href="#metrics">Sleep &amp; Recovery</a></li>
+              <li><a class="footer-link" href="#metrics">Mental Wellbeing</a></li>
+              <li><a class="footer-link" href="#metrics">Movement</a></li>
+              <li><a class="footer-link" href="#pricing">Pricing</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h4 class="footer-col__title">Journal</h4>
+            <ul class="footer-col__list">
+              <li><a class="footer-link" href="#blog">All Articles</a></li>
+              <li><a class="footer-link" href="#blog">Nutrition</a></li>
+              <li><a class="footer-link" href="#blog">Mindfulness</a></li>
+              <li><a class="footer-link" href="#blog">Nature &amp; Rest</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h4 class="footer-col__title">Company</h4>
+            <ul class="footer-col__list">
+              <li><a class="footer-link" href="#faq">FAQ</a></li>
+              <li><a class="footer-link" href="#footer">About Wellora</a></li>
+              <li><a class="footer-link" href="#cta">Start an Assessment</a></li>
+              <li><a class="footer-link" href="#footer">Contact</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+
+      <div class="newsletter">
+        <p class="newsletter__text">One short letter a week: sleep, movement, mood and a small habit worth trying. No noise, unsubscribe anytime.</p>
+
+        <form class="newsletter-form" novalidate aria-labelledby="newsletter-title">
+          <label class="sr-only" for="newsletter-email">Email address</label>
+          <input id="newsletter-email" name="email" type="email" autocomplete="email" required
+                 placeholder="Your email address" aria-describedby="newsletter-msg">
+          <button type="submit">Subscribe</button>
+          <p id="newsletter-msg" class="form-msg" role="status" aria-live="polite"></p>
+        </form>
+        <p class="newsletter__note">Sample data and a simulated signup — this is a concept demo.</p>
+      </div>
+    </div>
+
+    <div class="site-footer__watermark" aria-hidden="true">wellora</div>
+
+    <div class="site-footer__bottom">
+      <p class="site-footer__legal">&copy; 2026 Wellora. All rights reserved. <span class="site-footer__sep" aria-hidden="true">·</span> Concept demo — fictional brand. Not medical advice.</p>
+
+      <ul class="footer-social">
+        <li>
+          <a class="footer-social__link" href="#footer" aria-label="Wellora on Instagram">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+              <rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.7"/>
+              <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/>
+              <circle cx="17.2" cy="6.8" r="1.15" fill="currentColor"/>
+            </svg>
+          </a>
+        </li>
+        <li>
+          <a class="footer-social__link" href="#footer" aria-label="Wellora on X">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+              <path d="M4 4l7.2 9.3L4.4 20h2.3l5.7-5.5 4.2 5.5H20l-7.5-9.8L19.4 4h-2.3l-5.2 5-3.8-5H4Z" fill="currentColor"/>
+            </svg>
+          </a>
+        </li>
+        <li>
+          <a class="footer-social__link" href="#footer" aria-label="Wellora on YouTube">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+              <rect x="2.5" y="5.5" width="19" height="13" rx="4" fill="none" stroke="currentColor" stroke-width="1.7"/>
+              <path d="M10.4 9.3l4.4 2.7-4.4 2.7V9.3Z" fill="currentColor"/>
+            </svg>
+          </a>
+        </li>
+        <li>
+          <a class="footer-social__link" href="#footer" aria-label="Wellora on LinkedIn">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+              <rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="1.7"/>
+              <path d="M8 10.6V17M8 7.6v.1M12 17v-3.6a2 2 0 0 1 4 0V17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+  </div>
+</footer>

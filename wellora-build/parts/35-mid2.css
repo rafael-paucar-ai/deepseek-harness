@@ -1,0 +1,396 @@
+/* ============================================================================
+   35-mid2.css — Fase 5 · S7 Pricing · S8 Blog (carril) · S9 FAQ
+   Solo tokens de 00-tokens.css: cero hexadecimales y cero funciones de color
+   escritas a mano. Ninguna regla se fuerza con la palabra clave de prioridad.
+   Las clases de 05-base.css se COMBINAN, nunca se redefinen.
+   Ningún hijo directo de .js-reveal-group declara `transition` propio: eso
+   pisaría la transición del revelado (CONTRACT §3.1).
+   ========================================================================== */
+
+/* ============================================================ S7 · PRICING ==
+   Fondo tintado; una columna centrada hasta 1024px y tres columnas con
+   filas compartidas (subgrid) desde ahí, para que los precios y los CTA
+   queden alineados ópticamente entre cards. */
+
+.pricing { background-color: var(--color-bg-section); }
+
+.pricing-grid {
+  grid-template-columns: minmax(0, 1fr);
+  padding-top: 18px;                 /* aire para el badge que sobresale */
+}
+
+.pricing-card {
+  --pricing-pad: 28px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0;                            /* el ritmo lo marcan los márgenes de abajo */
+  width: 100%;
+  max-width: 460px;
+  margin-inline: auto;
+  padding: var(--pricing-pad);
+  border-radius: var(--radius-card-lg);   /* 20px, SPEC §1.4 / §2-S7 */
+}
+
+/* La destacada se distingue por TEXTO (badge, nombre y CTA propios) y por
+   estructura (borde de 2px y elevación mayor), no solo por color. El padding
+   baja 1px para que su contenido quede a la misma altura que en las demás. */
+.pricing-card--featured {
+  border-width: 2px;
+  border-color: var(--color-primary);
+  padding: calc(var(--pricing-pad) - 1px);
+  box-shadow: var(--shadow-hover);
+}
+
+.pricing-card__badge {
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 14px;
+  border-radius: var(--radius-pill);
+  /* --color-primary-dark y no --color-primary: el texto blanco de 11px
+     necesita 4.5:1 y el azul base solo alcanza 3.7:1 (AA). */
+  background-color: var(--color-primary-dark);
+  color: var(--color-text-on-dark);
+  font-size: var(--text-overline);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-sub);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.pricing-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: start;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-circle);
+  background-color: var(--color-primary-ultralight);
+  color: var(--color-primary);
+}
+
+.pricing-card--featured .pricing-card__icon {
+  background-color: var(--color-primary-light);
+}
+
+.pricing-card__name {
+  margin-top: 20px;
+  font-family: var(--font-sans);
+  font-size: 1.125rem;               /* 18px/600, SPEC §2-S7 */
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-sub);
+}
+
+.pricing-card__desc {
+  margin-top: 8px;
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+}
+
+.pricing-card__price {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  margin-top: var(--gap-md);
+}
+
+.pricing-card__currency {
+  align-self: flex-start;            /* el "$" sube al alto de la cifra */
+  margin-top: 0.4em;
+  font-size: 1.25rem;                /* 20px sans, SPEC §2-S7 */
+  font-weight: var(--weight-medium);
+  line-height: 1;
+}
+
+.pricing-card__amount {
+  font-family: var(--font-serif);
+  font-size: var(--text-price);      /* 36 → 48px serif */
+  font-weight: var(--weight-bold);
+  line-height: 1;
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-text-primary);
+}
+
+.pricing-card__period {
+  margin-left: 4px;
+  font-size: var(--text-small);
+  /* SPEC pide terciario; aquí va secondary porque "/month" y "pricing" son
+     información de facturación y el terciario se queda en 2.5:1 (falla AA). */
+  color: var(--color-text-secondary);
+}
+
+.pricing-card__divider {
+  height: 1px;
+  margin: 20px 0;
+  border: 0;
+  background-color: var(--color-border-light);
+}
+
+.pricing-features {
+  display: grid;
+  gap: var(--gap-sm);                /* 12px, SPEC §2-S7 */
+  align-content: start;              /* con subgrid la fila estira: no separa */
+}
+
+.pricing-feature {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--gap-sm);
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+  color: var(--color-text-secondary);
+}
+
+.pricing-feature__check {
+  width: 16px;
+  height: 16px;
+  margin-top: 0.15em;
+  color: var(--color-success);
+}
+
+.pricing-cta { margin-top: var(--gap-lg); }
+
+/* Respuesta al puntero y al foco: sombra y borde, sin transform, para no romper
+   la alineación de las filas compartidas. Cierre (QA m4): la elevación de
+   sombra que SPEC §1.4 pide para el hover de card faltaba aquí. */
+.pricing-card:hover {
+  border-color: var(--color-border);
+  box-shadow: var(--shadow-hover);
+}
+
+.pricing-card:focus-within {
+  border-color: var(--color-border);
+  box-shadow: var(--shadow-hover);
+}
+
+.pricing-card--featured:hover,
+.pricing-card--featured:focus-within { border-color: var(--color-primary-dark); }
+
+@media (min-width: 1024px) {
+  .pricing-card { --pricing-pad: 36px; max-width: none; }   /* SPEC §2-S7 */
+  .pricing-card--featured { padding: calc(var(--pricing-pad) - 1px); }
+
+  .pricing-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto auto auto auto auto 1fr auto;
+    /* La separación vertical la dan los márgenes internos: con subgrid, un
+       row-gap distinto de 0 se sumaría entre las 7 filas heredadas. */
+    column-gap: var(--gap-md);
+    row-gap: 0;
+  }
+
+  /* Cada card hereda las 7 filas: icono · nombre · descripción · precio ·
+     divisor · features (1fr) · CTA. Así el precio y el botón coinciden en
+     las tres columnas aunque el número de features cambie. */
+  @supports (grid-template-rows: subgrid) {
+    .pricing-card {
+      grid-row: span 7;
+      display: grid;
+      grid-template-rows: subgrid;
+    }
+  }
+}
+
+/* =============================================================== S8 · BLOG == */
+
+.blog {
+  background-color: var(--color-bg-main);
+  /* A partir de 1024px .container pierde su padding lateral (05-base.css), así
+     que los 4px de sangrado del carril dejaban de tener cojín y el documento
+     ganaba 4px de scroll horizontal: medido en Chrome a 1024, 1100 y 1152, y
+     ausente a 1280 porque ahí el contenedor ya está centrado con margen
+     exterior. `clip` recorta únicamente el área de padding del carril, de modo
+     que ninguna card, sombra visible ni anillo de foco cambia de sitio. */
+  overflow-x: clip;
+}
+
+/* Cierre (QA B3): "View all" ya no es un enlace (no hay página de archivo), así
+   que no debe invitar al clic: conserva el aspecto del botón fantasma pero con
+   el cursor normal. */
+.blog-view-all { flex: none; cursor: default; }
+
+.blog-rail {
+  display: flex;
+  gap: 20px;                         /* SPEC §2-S8 */
+  overflow-x: auto;
+  overflow-y: hidden;                /* la elevación del hover cabe en el padding */
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 4px;
+  margin-inline: -4px;               /* el padding no desalinea el carril */
+  padding: 16px 4px 28px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.blog-card {
+  position: relative;
+  flex: 0 0 var(--rail-card-w-sm);   /* 280px en móvil */
+  scroll-snap-align: start;
+}
+
+@media (min-width: 768px) {
+  .blog-card { flex-basis: var(--rail-card-w); }   /* 340px */
+}
+
+/* Cierre (QA B3): las cards ya no envuelven un enlace (los tres títulos
+   apuntaban al mismo #blog), así que el realce queda en el hover del puntero,
+   que es lo que SPEC §1.4 pide para las cards. */
+.blog-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-hover);
+  border-color: var(--color-border);
+}
+
+.blog-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+}
+
+.blog-card__cat { align-self: flex-start; }   /* el chip no se estira */
+
+.blog-card__title,
+.blog-card__excerpt {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.blog-card__title {
+  font-size: 1.25rem;                /* serif 20px, SPEC §2-S8 */
+  line-height: 1.35;
+}
+
+.blog-card__meta {
+  margin-top: auto;                  /* "5 min read" al pie de todas las cards */
+  /* SPEC pide terciario; secondary por contraste AA (terciario = 2.5:1). */
+  color: var(--color-text-secondary);
+}
+
+.blog-rail-controls {
+  display: none;                     /* móvil: el carril se arrastra */
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: var(--gap-md);
+}
+
+/* Botones del carril (CONTRACT §3.5): solo en desktop y con JS. La fase 6 los
+   muestra u oculta con [hidden] según la posición del scroll; :not([hidden])
+   evita pisar el `[hidden] { display: none }` de la base. */
+.rail-btn { display: none; }
+
+@media (min-width: 1024px) {
+  .blog-rail-controls { display: flex; }
+
+  .rail-btn:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-circle);
+    background-color: var(--color-bg-main);
+    color: var(--color-text-primary);
+    transition: background-color var(--duration-base) var(--ease),
+                border-color var(--duration-base) var(--ease);
+  }
+
+  .rail-btn:not([hidden]):hover {
+    border-color: var(--color-text-secondary);
+    background-color: var(--color-bg-section);
+  }
+
+  .no-js .blog-rail-controls { display: none; }
+}
+
+/* Desde 1280px el carril ya muestra las tres cards completas (3 × 340px +
+   2 × 20px = 1060px dentro de un contenedor de 1200px): no hay nada que
+   desplazar y los botones sobran. */
+@media (min-width: 1280px) {
+  .blog-rail-controls { display: none; }
+}
+
+/* ================================================================ S9 · FAQ == */
+
+.faq { background-color: var(--color-bg-section); }
+
+.faq-list {
+  max-width: 720px;                  /* SPEC §2-S9 */
+  margin-inline: auto;
+}
+
+.faq-item { border-bottom: 1px solid var(--color-border-light); }
+
+.faq-question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-md);
+  padding: 20px 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-body-lg);    /* 16 → 17px/500, SPEC §2-S9 */
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-sub);
+  color: var(--color-text-primary);
+  list-style: none;                  /* sin marcador nativo */
+  transition: color var(--duration-base) var(--ease);
+}
+
+.faq-question::-webkit-details-marker { display: none; }
+
+.faq-question:hover { color: var(--color-primary-dark); }
+
+/* Objetivo táctil: 34px de círculo dentro de un <summary> de ≥64px de alto
+   (QA m5: eran 28px, por debajo de los 44px recomendados para el conjunto). */
+.faq-toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-circle);
+  color: var(--color-text-secondary);
+  transition: transform var(--duration-base) var(--ease),
+              color var(--duration-base) var(--ease),
+              border-color var(--duration-base) var(--ease);
+}
+
+.faq-item[open] .faq-toggle {
+  transform: rotate(180deg);
+  border-color: var(--color-primary-light);
+  color: var(--color-primary-dark);
+}
+
+.faq-question:hover .faq-toggle { border-color: var(--color-text-secondary); }
+
+.faq-answer { padding: 0 0 20px; }
+
+.faq-answer p {
+  font-size: 0.9375rem;              /* 15px, SPEC §2-S9 */
+  line-height: var(--leading-read);  /* 1.7 */
+  color: var(--color-text-secondary);
+}
+
+/* La apertura se anima con CSS puro (sin JS); el cierre es inmediato. Con
+   prefers-reduced-motion la base ya deja la animación en 0.01ms. */
+.faq-item[open] .faq-answer {
+  animation: faq-open var(--duration-base) var(--ease) both;
+}
+
+@keyframes faq-open {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@media (min-width: 768px) {
+  .faq-answer { padding-right: 44px; }   /* alinea el texto con la pregunta */
+}

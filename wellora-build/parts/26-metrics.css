@@ -1,0 +1,242 @@
+/* ============================================================================
+   26-metrics.css — Fase 4 · S6 "Metrics bento" (SPEC §2/S6, CONTRACT §1)
+   Solo tokens de 00-tokens.css: cero hexadecimales nuevos.
+   Prefijo .metrics-*; reutiliza .section, .container, .section-head*,
+   .overline-chip, .card, .grid y .js-reveal* de 05-base.css.
+   Dataviz: retícula 1px, trazo de dato 1.5, etiquetas 10px en el viewBox
+   (≈11–13px reales al escalar la tarjeta). Esas etiquetas son la única escala
+   del dato, así que van en --color-text-secondary (7.58:1, AA): el terciario
+   se quedaba en 2.56:1 (QA B1).
+   ========================================================================== */
+
+/* --------------------------------------------------------------- sección -- */
+/* Cierre (QA m3): la referencia visual muestra el bento sobre gris con las
+   cards en blanco; en blanco quedaba flotando entre S5 y S7, que sí son grises. */
+.metrics { background-color: var(--color-bg-section); }
+
+/* Enlace de cabecera: 15px/500 (SPEC §2/S6). Cierre (QA B3): al no existir
+   destino real el elemento ya no es un <a>, pero conserva el aspecto. El color
+   pasa a --color-primary-dark por AA: el azul base da 3.68:1 a 15px (QA M1). */
+.metrics-link {
+  font-size: 0.9375rem;
+  font-weight: var(--weight-medium);
+  color: var(--color-primary-dark);
+  white-space: nowrap;
+}
+
+/* Móvil/tablet: bloque a la izquierda, enlace al extremo derecho. */
+.metrics-head .metrics-link { align-self: flex-end; }
+
+@media (min-width: 1024px) {
+  /* En desktop lo coloca la rejilla de .section-head--split. */
+  .metrics-head .metrics-link { align-self: end; }
+}
+
+/* ------------------------------------------------- rejilla del bento (S6) --
+   SPEC §2/S6: 1 columna en móvil y 3 en desktop (breakpoint de SPEC §1.5).
+   Cierre (QA m6a): se elimina la rejilla de 2 columnas a 768px, que la SPEC
+   no autorizaba. */
+.metrics-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+@media (min-width: 1024px) {
+  .metrics-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* ------------------------------------------------------- card de métrica --
+   Sobre .card (padding 24px, borde --color-border-light, radio 16px). */
+.metrics-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+}
+
+/* Asimetría por clase: la primera fila lleva más peso visual y una fila
+   extra de sub-métricas; la segunda fila respira más y su gráfico es menor. */
+.metrics-card--lead .metrics-card__value { font-size: 1.75rem; }
+.metrics-card--compact { gap: 10px; }
+.metrics-card--compact .metrics-card__visual { max-width: 300px; }
+
+.metrics-card__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.metrics-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-primary-ultralight);
+  color: var(--color-primary);
+}
+
+.metrics-card__icon svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Título de card a 16px/600 en sans (SPEC §2/S6), no el H3 serif base. */
+.metrics-card__title {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: var(--weight-semibold);
+  line-height: 1.3;
+  letter-spacing: normal;
+}
+
+.metrics-card__value {
+  font-size: 1.625rem;
+  font-weight: var(--weight-semibold);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.metrics-card__caption {
+  font-size: var(--text-small);
+  color: var(--color-text-secondary);
+}
+
+/* ------------------------------------------------------ lienzo del gráfico --
+   width:100% + viewBox: el SVG se adapta sin desbordes a 1 columna. */
+.metrics-card__visual {
+  width: 100%;
+  max-width: 360px;
+  margin-inline: auto;
+}
+
+.metrics-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 260 / 120;
+}
+
+.metrics-donut {
+  max-width: 150px;
+  aspect-ratio: 1;
+}
+
+/* ------------------------------------------------- sub-métricas y footer -- */
+.metrics-card__split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+
+.metrics-card__split-item {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.metrics-card__split dt {
+  font-size: var(--text-small);
+  color: var(--color-text-tertiary);
+}
+
+.metrics-card__split dd {
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Pie siempre abajo: las cards de una fila igualan altura. */
+.metrics-card__footer {
+  margin-top: auto;
+  font-size: var(--text-small);
+  color: var(--color-text-tertiary);
+}
+
+.metrics-note {
+  margin-top: var(--gap-md);
+  font-size: var(--text-small);
+  color: var(--color-text-tertiary);
+}
+
+/* ------------------------------------------------- voz gráfica del dataviz --
+   Un único idioma visual para los 6 gráficos. */
+.metrics-svg__label {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: var(--weight-medium);
+  /* QA B1: rótulos de eje a 11–13px reales. --color-text-tertiary daba 2.56:1
+     sobre blanco y 2.45:1 sobre gris; el secundario da 7.58:1 / 7.24:1. */
+  fill: var(--color-text-secondary);
+}
+
+.metrics-svg__value {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: var(--weight-semibold);
+  fill: var(--color-text-secondary);
+}
+
+.metrics-svg__score {
+  font-family: var(--font-sans);
+  font-size: 26px;
+  font-weight: var(--weight-semibold);
+  fill: var(--color-text-primary);
+}
+
+.metrics-svg__grid {
+  stroke: var(--color-border-light);
+  stroke-width: 1;
+}
+
+.metrics-svg__axis {
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+
+.metrics-svg__line {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.metrics-svg__bar { fill: var(--color-primary-light); }
+.metrics-svg__bar--peak { fill: var(--color-primary); }
+
+.metrics-svg__bar-move { fill: var(--color-accent-green); }
+.metrics-svg__bar-move--peak { fill: var(--color-success); }
+
+.metrics-svg__dot { fill: var(--color-primary); }
+
+.metrics-svg__area { fill: url(#metrics-energy-fill); }
+.metrics-svg__stop-a { stop-color: var(--color-primary-light); stop-opacity: 0.85; }
+.metrics-svg__stop-b { stop-color: var(--color-primary-light); stop-opacity: 0; }
+
+.metrics-svg__track {
+  fill: none;
+  stroke: var(--color-primary-light);
+  stroke-width: 10;
+}
+
+.metrics-svg__arc {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 10;
+  stroke-linecap: round;
+}
+
+.metrics-svg__cell-0 { fill: var(--color-border); }
+.metrics-svg__cell-1 { fill: var(--color-primary-light); }
+.metrics-svg__cell-2 { fill: var(--color-primary); }
+.metrics-svg__cell-3 { fill: var(--color-primary-dark); }

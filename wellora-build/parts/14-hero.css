@@ -1,0 +1,437 @@
+/* ============================================================================
+   14-hero.css — Fase 2 · S1 cabecera + S2 hero
+   Solo selectores con prefijo .site-header* · .nav* · .mobile-nav* · .hero* ·
+   .polaroid* (CONTRACT §1). Cero hexadecimales: el color sale siempre de
+   var(--token) de 00-tokens.css. No se redefine nada de 05-base.css.
+   ========================================================================== */
+
+/* ============================================================ S1 · CABECERA */
+
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: var(--z-header);
+  height: var(--header-h);
+  background-color: var(--color-surface-glass);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-md);
+  height: 100%;
+}
+
+/* .container no lleva padding en desktop (SPEC §1.4); el header mantiene 24px
+   para que el logo no toque el borde del viewport a 1024px. */
+@media (min-width: 1024px) {
+  .site-header__inner { padding-inline: 24px; }
+}
+
+.site-header__logo {
+  flex: none;
+  font-family: var(--font-serif);
+  font-size: 1.375rem; /* 22px · SPEC §2/S1 */
+  font-weight: var(--weight-bold);
+  line-height: 1;
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-text-primary);
+}
+
+/* ---------------------------------------------------------------- nav -- */
+
+.nav { display: none; }
+
+@media (min-width: 1024px) {
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    margin-inline: auto; /* centra el bloque entre el logo y el borde derecho */
+  }
+}
+
+.nav__list {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.nav__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-block: 8px;
+  font-size: 0.9375rem; /* 15px · SPEC §2/S1 */
+  font-weight: var(--weight-medium);
+  line-height: 1.2;
+  color: var(--color-text-secondary);
+  transition: color var(--duration-fast) var(--ease);
+}
+
+.nav__link:hover { color: var(--color-text-primary); }
+
+.nav__chevron {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  transition: transform var(--duration-base) var(--ease);
+}
+
+.nav__link:hover .nav__chevron { transform: translateY(2px); }
+
+/* ------------------------------------------------------- botón móvil -- */
+
+.nav-toggle {
+  display: inline-flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-pill);
+  color: var(--color-text-primary);
+  transition: background-color var(--duration-fast) var(--ease);
+}
+
+.nav-toggle:hover { background-color: var(--color-bg-section); }
+
+.nav-toggle-bar {
+  width: 22px;
+  height: 2px;
+  border-radius: var(--radius-pill);
+  background-color: currentColor;
+  transition: transform var(--duration-base) var(--ease),
+              opacity var(--duration-fast) var(--ease);
+}
+
+.nav-toggle[aria-expanded="true"] .nav-toggle-bar:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav-toggle[aria-expanded="true"] .nav-toggle-bar:nth-child(2) { opacity: 0; }
+.nav-toggle[aria-expanded="true"] .nav-toggle-bar:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+@media (min-width: 1024px) {
+  .nav-toggle { display: none; }
+}
+
+/* ------------------------------------------------------- drawer móvil -- */
+
+.mobile-nav {
+  display: none;
+  position: absolute;
+  top: 100%; /* se ancla al borde inferior del header fijo (72px) */
+  left: 0;
+  right: 0;
+  height: calc(100vh - var(--header-h));
+  height: calc(100svh - var(--header-h));
+  background-color: var(--color-scrim);
+}
+
+.mobile-nav[hidden] { display: none; }
+.mobile-nav:not([hidden]) { display: block; }
+
+.mobile-nav__panel {
+  display: flex;
+  flex-direction: column;
+  width: min(340px, 86%);
+  height: 100%;
+  margin-inline-start: auto;
+  padding: 16px 24px 28px;
+  overflow-y: auto;
+  background-color: var(--color-bg-main);
+  box-shadow: var(--shadow-hover);
+}
+
+.mobile-nav__list {
+  display: flex;
+  flex-direction: column;
+}
+
+.mobile-nav__link {
+  display: block;
+  padding: 16px 4px;
+  font-size: 1rem;
+  font-weight: var(--weight-medium);
+  color: var(--color-text-primary);
+  border-bottom: 1px solid var(--color-border-light);
+  transition: color var(--duration-fast) var(--ease);
+}
+
+.mobile-nav__link:hover { color: var(--color-primary); }
+
+.mobile-nav__cta { margin-top: 24px; }
+
+@media (min-width: 1024px) {
+  .mobile-nav,
+  .mobile-nav:not([hidden]) { display: none; }
+}
+
+/* El JS añade .nav-open al body (CONTRACT §3.4) para bloquear el scroll. Se
+   escribe con el prefijo .nav* para no tocar selectores de 05-base.css y solo
+   mientras el drawer existe (<1024px): si se cruza el breakpoint con el menú
+   abierto, el body no queda con el scroll bloqueado. */
+@media (max-width: 1023px) {
+  .nav-open { overflow: hidden; }
+}
+
+/* ================================================================ S2 · HERO */
+
+.hero {
+  --hero-pad-top: var(--header-h); /* el header es fijo: su alto se descuenta */
+  --hero-pad-bottom: 24px;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - var(--header-h));
+  min-height: var(--hero-min-h); /* 100svh - 72px */
+  padding-block: var(--hero-pad-top) var(--hero-pad-bottom);
+  overflow: hidden; /* recorta nubes y sombras que sangran fuera del viewport */
+  background-image: linear-gradient(180deg, var(--color-bg-main) 0%, var(--color-primary-ultralight) 100%);
+}
+
+@media (min-width: 768px) {
+  .hero { --hero-pad-bottom: 40px; }
+}
+
+@media (min-width: 1024px) {
+  .hero { --hero-pad-bottom: 56px; }
+}
+
+/* ----------------------------------------------------- nubes decorativas -- */
+
+.hero-clouds {
+  position: absolute;
+  top: calc(-1 * var(--hero-pad-top));
+  bottom: calc(-1 * var(--hero-pad-bottom));
+  left: 0;
+  right: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hero-cloud {
+  position: absolute;
+  height: auto;
+  color: var(--color-primary-light);
+}
+
+.hero-cloud--a {
+  top: -10%;
+  left: -14%;
+  width: min(620px, 64vw);
+  opacity: 0.4;
+  animation: hero-cloud-a var(--duration-drift) var(--ease) infinite alternate;
+}
+
+.hero-cloud--b {
+  top: 6%;
+  right: -16%;
+  width: min(520px, 54vw);
+  opacity: 0.3;
+  animation: hero-cloud-b var(--duration-drift) var(--ease) infinite alternate;
+}
+
+.hero-cloud--c {
+  bottom: -12%;
+  left: -18%;
+  width: min(460px, 48vw);
+  opacity: 0.22;
+  animation: hero-cloud-a var(--duration-drift) var(--ease) infinite alternate-reverse;
+}
+
+@keyframes hero-cloud-a {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(-4%, 2%, 0); }
+}
+
+@keyframes hero-cloud-b {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(4%, -1.5%, 0); }
+}
+
+/* -------------------------------------------------------- contenido hero -- */
+
+.hero-stage {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  max-width: 700px;
+  margin-inline: auto;
+  text-align: center;
+}
+
+/* El texto siempre por encima de las polaroids (que son decorativas).
+   z-index 3 y no 2 (cierre, riesgo 1 de QA): .hero-polaroids es `position:
+   absolute` con z-index auto, así que sus slots (z-index 1/2) NO viven en su
+   propio contexto de apilado sino en el de .hero-content, donde empataban con
+   el z-index 2 del texto y, por orden de documento (las polaroids van últimas),
+   habrían pintado por encima. Con 3 la afirmación del comentario es cierta en
+   cualquier navegador y con cualquier zoom o tamaño de fuente del usuario. */
+.hero-chip,
+.hero-title,
+.hero-lede,
+.hero-actions {
+  position: relative;
+  z-index: 3;
+}
+
+/* Tope de 660px: garantiza 20px de aire a cada lado dentro de la columna de
+   700px y, con ello, que ninguna polaroid (que penetra como mucho ~12px en la
+   caja de texto) pueda solaparse con las letras del titular. */
+.hero-title {
+  max-width: 660px;
+}
+
+.hero-title__line { display: block; }
+
+.hero-lede {
+  max-width: 560px;
+  font-size: var(--text-lead); /* 18px · SPEC §2/S2 */
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-sm);
+  margin-top: 8px;
+}
+
+.hero-cta { padding: 14px 32px; } /* SPEC §2/S2 */
+
+/* ------------------------------------------------------------- polaroids -- */
+
+/* Mobile: las polaroids entran en el flujo, en fila, bajo los CTAs. Así no
+   pueden tapar nada a ningún ancho. */
+.hero-polaroids {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.polaroid-slot {
+  flex: 0 0 auto;
+  width: var(--w);
+  margin-inline: -5px; /* solape ligero entre marcos */
+}
+
+.polaroid-slot--1 { --w: 112px; --rot: -8deg; z-index: 2; }
+.polaroid-slot--2 { --w: 100px; --rot: 5deg;  z-index: 1; }
+.polaroid-slot--3 { --w: 106px; --rot: 4deg;  z-index: 2; }
+.polaroid-slot--4 { --w: 94px;  --rot: -5deg; z-index: 1; }
+
+/* < 768px: solo dos polaroids (SPEC §2/S2). */
+.polaroid-slot--3,
+.polaroid-slot--4 { display: none; }
+
+.polaroid {
+  width: 100%;
+  padding: 8px; /* marco blanco · SPEC §2/S2 */
+  border-radius: var(--radius-lg); /* 12px exterior */
+  background-color: var(--color-bg-main);
+  box-shadow: var(--shadow-polaroid);
+  transform: rotate(var(--rot, 0deg));
+}
+
+/* Combina .media (recorte, overflow, fondo) con el radio interior de 8px. */
+.polaroid__frame {
+  border-radius: var(--radius-md);
+  aspect-ratio: 4 / 5;
+}
+
+@media (min-width: 768px) {
+  .polaroid-slot--1 { --w: 146px; }
+  .polaroid-slot--2 { --w: 130px; }
+  .polaroid-slot--3 { --w: 138px; }
+  .polaroid-slot--4 { --w: 122px; }
+
+  .polaroid-slot--3,
+  .polaroid-slot--4 { display: block; }
+}
+
+/* Desktop: las cuatro polaroids salen del flujo y rodean la columna de texto.
+   Se posicionan respecto a .hero-content (columna de 700px). Con
+   calc(4px - var(--w)) el marco queda 4px fuera de la caja de texto, de modo
+   que la caja girada (que crece ~9px por lado) penetra como máximo ~12px: se
+   solapa ligeramente con el bloque de texto pero nunca llega a las letras, que
+   respetan 20px de aire (titular) o 70px (párrafo). El texto, además, conserva
+   z-index superior: ninguna polaroid puede taparlo.
+   Anchos exactos de SPEC §2/S2 (180/160/170/150) desde 1024px: antes eran el
+   tope de un clamp() que solo se alcanzaba a ~1440px (QA m6b). */
+@media (min-width: 1024px) {
+  .hero-polaroids {
+    position: absolute;
+    inset: 0;
+  }
+
+  .polaroid-slot {
+    position: absolute;
+    margin-inline: 0; /* el solape por márgenes negativos es solo móvil/tablet */
+  }
+
+  .polaroid-slot--1 {
+    --w: 180px;
+    top: 54%;
+    left: calc(4px - var(--w));
+  }
+
+  .polaroid-slot--2 {
+    --w: 160px;
+    top: -2%;
+    right: calc(4px - var(--w));
+  }
+
+  .polaroid-slot--3 {
+    --w: 170px;
+    top: 60%;
+    right: calc(4px - var(--w));
+  }
+
+  .polaroid-slot--4 {
+    --w: 150px;
+    top: -14%;
+    left: calc(4px - var(--w));
+  }
+}
+
+/* 1024–1151px: el canal a cada lado de la columna de 700px mide 162px, pero la
+   caja girada de una polaroid de 180px mide ~209px. Con los anchos exactos de
+   SPEC §2/S2 la nº1 se recortaba ~29px por la izquierda y el documento ganaba
+   4px de scroll horizontal (medido en Chrome a 1024x768, no deducido). En esta
+   franja se escala el conjunto de forma proporcional; desde 1152px el canal
+   (≥226px) ya admite los anchos exactos, que siguen vigentes a 1440px. */
+@media (min-width: 1024px) and (max-width: 1151px) {
+  .polaroid-slot--1 { --w: 150px; }
+  .polaroid-slot--2 { --w: 134px; }
+  .polaroid-slot--3 { --w: 142px; }
+  .polaroid-slot--4 { --w: 126px; }
+}
+
+/* La deriva de las nubes ya se neutraliza en 05-base.css; se declara aquí de
+   forma explícita como pide el encargo de la fase. Además, el JS pausa la
+   animación cuando el hero sale del viewport (SPEC §4: sin animaciones
+   continuas fuera de viewport). */
+@media (prefers-reduced-motion: reduce) {
+  .hero-cloud { animation: none !important; }
+}
+
+.hero-clouds.is-paused .hero-cloud { animation-play-state: paused; }

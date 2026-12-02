@@ -1,0 +1,8 @@
+# dsh-plugin-confetti bundle patch.
+#
+# Applied over the composed profile tree (after the base and web bundles).
+# It adds one row to the web roster: a browser-only plugin whose node half is a
+# no-op and whose browser half ships through `exports["./client"]`.
+- insert:
+    - id: confetti
+      name: dsh-plugin-confetti

@@ -1,0 +1,139 @@
+/* ============================================================================
+   00-tokens.css — Fase 1 · Sistema de diseño Wellora
+   ÚNICO archivo autorizado a contener hexadecimales (SPEC §1.1).
+   Solo :root. Sin selectores de elementos, sin utilidades, sin @media de layout.
+   Las fases 2–6 consumen estos tokens con var(nombre-del-token).
+   ========================================================================== */
+
+:root {
+  /* ---------------------------------------------------------------- color --
+     SPEC §1.1. Ninguna fase puede inventar tonos: la paleta es cerrada. */
+  --color-primary:            #3B82F6;
+  --color-primary-dark:       #2563EB;
+  --color-primary-light:      #DBEAFE;
+  --color-primary-ultralight: #EFF6FF;
+  --color-bg-main:            #FFFFFF;
+  --color-bg-section:         #F8FAFC;
+  --color-bg-dark:            #0F172A;
+  --color-text-primary:       #0F172A;
+  --color-text-secondary:     #475569;
+  --color-text-tertiary:      #94A3B8;
+  --color-text-on-dark:       #FFFFFF;
+  --color-border:             #E2E8F0;
+  --color-border-light:       #F1F5F9;
+  --color-success:            #22C55E;
+  --color-accent-green:       #86EFAC;
+  --color-accent-yellow:      #FCD34D;
+  --color-shadow:             rgba(15, 23, 42, 0.08);
+
+  /* Derivados rgba() permitidos (SPEC §1.1): solo sobre estos tonos. */
+  --color-shadow-card:        rgba(15, 23, 42, 0.06);
+  --color-shadow-soft:        rgba(15, 23, 42, 0.04);
+  --color-shadow-polaroid:    rgba(15, 23, 42, 0.12);
+  --color-surface-glass:      rgba(255, 255, 255, 0.85);
+  --on-dark-strong:           rgba(255, 255, 255, 0.6);
+  --on-dark-faint:            rgba(255, 255, 255, 0.4);
+  --on-dark-hairline:         rgba(255, 255, 255, 0.2);
+  --on-dark-wash:             rgba(255, 255, 255, 0.1);
+  --on-dark-watermark:        rgba(255, 255, 255, 0.08);
+  /* Cierre (QA M2): 0.3 daba 2.70:1 sobre --color-bg-dark y la línea legal va a
+     13px. Con 0.5 sube a 5.24:1 (AA) sin tocar la jerarquía del pie. El 0.3 se
+     reserva para filetes decorativos, que no llevan texto. */
+  --on-dark-legal:            rgba(255, 255, 255, 0.5);
+  --color-scrim:              rgba(15, 23, 42, 0.5);
+
+  /* ----------------------------------------------------------- tipografía --
+     SPEC §1.2. Playfair para titulares, Inter para UI/cuerpo. */
+  --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-sans:  "Inter", "Helvetica Neue", Arial, sans-serif;
+  /* Solo para mocks de producto (prompt de chat, cifras tabulares). */
+  --font-mono:  ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, monospace;
+
+  --weight-regular:  400;   /* cuerpo */
+  --weight-medium:   500;   /* botones, nav */
+  --weight-semibold: 600;   /* labels, overlines, títulos de card */
+  --weight-bold:     700;   /* titulares, logo */
+
+  --leading-hero:    1.1;   /* h1 */
+  --leading-heading: 1.2;   /* h2 */
+  --leading-card:    1.3;   /* h3 */
+  --leading-sub:     1.4;   /* h4, overline */
+  --leading-body:    1.6;   /* párrafos */
+  --leading-small:   1.5;
+  --leading-read:    1.7;   /* párrafos largos (philosophy, FAQ) */
+
+  --tracking-tight:   -0.02em;  /* titulares y logo */
+  --tracking-label:    0.05em;  /* overlines y labels en mayúsculas */
+
+  /* ------------------------------------------------- escala tipográfica --
+     SPEC §1.3. Los extremos de la tabla viven en el clamp: desktop a 1024px+,
+     mobile por debajo de 768px. El valor intermedio es fluido, no un salto. */
+  --text-h1: clamp(2.25rem, 1.35rem + 3.2vw, 3.5rem);    /* 36 → 56 */
+  --text-h2: clamp(1.75rem, 1.2rem + 2.1vw, 2.625rem);   /* 28 → 42 */
+  --text-h3: clamp(1.25rem, 1.09rem + 0.6vw, 1.5rem);    /* 20 → 24 */
+  --text-h4: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);     /* 16 → 18 */
+  --text-body: clamp(0.9375rem, 0.92rem + 0.1vw, 1rem);  /* 15 → 16 */
+  --text-body-lg: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);   /* 16 → 17 */
+  --text-lead: 1.125rem;                                 /* 18, hero */
+  --text-h3-sm: 1.75rem;                                 /* 28, H3 de conversación */
+  --text-small: clamp(0.8125rem, 0.8rem + 0.08vw, 0.875rem);  /* 13 → 14 */
+  --text-overline: clamp(0.6875rem, 0.66rem + 0.12vw, 0.75rem); /* 11 → 12 */
+  --text-btn: 0.875rem;                                  /* 14, CTA de nav */
+  --text-price: clamp(2.25rem, 2rem + 1.2vw, 3rem);      /* 36 → 48, serif */
+  --text-watermark: clamp(4rem, 2rem + 9vw, 10rem);      /* logo de cierre */
+
+  /* -------------------------------------------------------- radios y sombras --
+     SPEC §1.4. */
+  --radius-sm:       4px;   /* burbuja de chat, detalle mínimo */
+  --radius-md:       8px;   /* polaroid interior */
+  --radius-lg:      12px;   /* polaroid exterior */
+  --radius-card:    16px;   /* cards, imágenes, mocks */
+  --radius-card-lg: 20px;   /* pricing, imagen de conversación */
+  --radius-pill:   100px;   /* botones, chips, inputs */
+  --radius-circle:  50%;
+
+  --shadow-card:    0 1px 3px var(--color-shadow-card), 0 4px 12px var(--color-shadow-soft);
+  --shadow-hover:   0 4px 6px var(--color-shadow-card), 0 12px 24px var(--color-shadow-soft);
+  --shadow-polaroid: 0 8px 32px var(--color-shadow-polaroid);
+  --shadow-focus:   0 0 0 4px var(--color-primary-light);
+
+  /* ------------------------------------------------------------- movimiento --
+     SPEC §1.4: all 0.3s cubic-bezier(0.4, 0, 0.2, 1). --ease es el nombre
+     canónico que consumen 05-base.css y el JS (CONTRACT §3.1). */
+  --ease:           cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out:       cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast:  150ms;   /* micro-estados: hover, active, focus */
+  --duration-base:  300ms;   /* transición estándar de componentes */
+  --duration-reveal: 600ms;  /* revelado por scroll (CONTRACT §3.1) */
+  --duration-drift:  48s;    /* deriva de nubes del hero y del CTA */
+  --stagger-step:   70ms;    /* escalonado de .js-reveal-group (fijado por JS) */
+
+  /* ---------------------------------------------------------------- layout --
+     SPEC §1.4. */
+  --container-max: 1200px;
+  --container-pad: 24px;   /* mobile; 40px en tablet, 0 centrado en desktop */
+  --gutter:         24px;  /* rejillas de 2–3 columnas */
+  --gap-sm:         12px;
+  --gap-md:         24px;
+  --gap-lg:         32px;
+  --section-space:  80px;  /* aire entre secciones: mobile */
+  --section-space-lg: 120px; /* desktop */
+  --flow-space:     16px;  /* ritmo por defecto de .flow (las fases pueden ajustarlo) */
+
+  /* Alturas de referencia compartidas entre fases. */
+  --header-h:        72px;
+  --hero-min-h:      calc(100svh - var(--header-h));
+  --media-process-h: 120px;  /* visual superior de las cards de proceso */
+  --rail-card-w:     340px;  /* ancho de card del carril del blog */
+  --rail-card-w-sm:  280px;
+
+  --z-header:  1000;
+  --z-overlay:  900;
+  --z-modal:   1100;
+
+  /* Breakpoints (documentados; CSS no permite var() dentro de @media):
+     mobile-first sin media query        → < 768px
+     tablet   @media (min-width: 768px)  → --container-pad: 40px
+     desktop  @media (min-width: 1024px) → --container-pad: 0; --section-space: 120px
+     wide     @media (min-width: 1280px) → sin cambios de token; solo rejillas */
+}

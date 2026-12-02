@@ -1,0 +1,21 @@
+{
+  "name": "dsh-ntfy-desktop",
+  "version": "1.0.0",
+  "description": "Notificaciones de escritorio para DeepSeek Harness: avisos del sistema cuando el agente termina una tarea, falla, o finaliza un workflow, subagente o trabajo en segundo plano. Con toasts de respaldo en la página.",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "cordis.patch.yml"
+  ],
+  "license": "MIT",
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": { "platform": "web" }
+  }
+}

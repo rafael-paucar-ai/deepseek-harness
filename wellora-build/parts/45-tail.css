@@ -1,0 +1,415 @@
+/* ============================================================================
+   45-tail.css — Fase 6 · S10 (CTA) y S11 (newsletter + footer)
+   Solo tokens de 00-tokens.css. Prohibido: redefinir :root, html, body, * o
+   clases de 05-base.css; hexadecimales nuevos; estilos inline; !important
+   fuera de bloques prefers-reduced-motion.
+   La deriva de nubes se declara sin media query propia: 05-base.css ya la
+   neutraliza con prefers-reduced-motion (animation: none, fase de cierre) y el
+   JS la pausa cuando el CTA sale del viewport.
+   ========================================================================== */
+
+/* ============================================================ S10 · CTA ==== */
+
+.cta {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background-image: linear-gradient(180deg,
+    var(--color-bg-main) 0%,
+    var(--color-primary-ultralight) 100%);
+}
+
+/* ----------------------------------------------- nubes decorativas SVG --- */
+.cta-clouds {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cta-cloud {
+  position: absolute;
+  display: block;
+  height: auto;
+  color: var(--color-primary-light);
+  opacity: 0.4;
+  animation: cta-drift var(--duration-drift) var(--ease) infinite alternate;
+  will-change: transform;
+}
+
+/* Parcialmente fuera de pantalla, como en el hero (bookend visual). */
+.cta-cloud--a {
+  top: -8%;
+  left: -14%;
+  width: min(480px, 62vw);
+}
+
+.cta-cloud--b {
+  right: -12%;
+  bottom: -6%;
+  width: min(420px, 56vw);
+  opacity: 0.3;
+  animation-direction: alternate-reverse;
+}
+
+.cta-cloud--c {
+  top: 34%;
+  right: -28%;
+  width: min(520px, 70vw);
+  opacity: 0.2;
+  animation-delay: -12s;
+}
+
+@media (max-width: 767px) {
+  .cta-cloud--c { display: none; }
+
+  .cta-cloud--a,
+  .cta-cloud--b {
+    opacity: 0.28;
+  }
+}
+
+@keyframes cta-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(34px, -14px, 0); }
+}
+
+/* El JS añade .is-paused cuando el CTA sale del viewport (SPEC §4: sin
+   animaciones continuas fuera de viewport, riesgo 3 de la auditoría). */
+.cta-clouds.is-paused .cta-cloud { animation-play-state: paused; }
+
+/* --------------------------------------------------------------- contenido -- */
+.cta-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  max-width: 720px;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.cta-glyph {
+  display: block;
+  color: var(--color-primary);
+  opacity: 0.85;
+}
+
+.cta-glyph svg {
+  width: clamp(34px, 3vw, 48px);
+  height: auto;
+}
+
+.cta-title {
+  max-width: 22ch;
+  font-size: var(--text-h2);
+  line-height: var(--leading-heading);
+}
+
+.cta-lede {
+  max-width: 520px;
+  font-size: var(--text-body-lg);
+  line-height: var(--leading-read);
+}
+
+.cta-button {
+  margin-top: 12px;
+}
+
+/* ======================================================= S11 · Footer ===== */
+
+.site-footer {
+  position: relative;
+  padding-block: var(--section-space);
+  background-color: var(--color-bg-dark);
+  color: var(--color-text-on-dark);
+  overflow: hidden;
+}
+
+@media (min-width: 1024px) {
+  .site-footer { padding-block: 80px; }
+}
+
+/* Dos columnas en desktop: izquierda titular + links, derecha el formulario. */
+.site-footer__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap-lg);
+}
+
+@media (min-width: 1024px) {
+  .site-footer__grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+    column-gap: 64px;
+    row-gap: 56px;
+    align-items: start;
+  }
+
+  .newsletter { grid-column: 2; grid-row: 1; }
+}
+
+.newsletter-title {
+  font-family: var(--font-serif);
+  font-size: var(--text-h3-sm);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-card);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-text-on-dark);
+  max-width: 22ch;
+  text-wrap: balance;
+}
+
+@media (min-width: 1024px) {
+  .newsletter-title { max-width: 30ch; }
+}
+
+/* Columna izquierda: titular y, bajo él, las columnas de links. */
+.site-footer__left {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-md);
+}
+
+/* -------------------------------------------------------- columnas de links -- */
+.site-footer__links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap-lg) var(--gap-md);
+}
+
+@media (min-width: 768px) {
+  .site-footer__links { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.footer-col__title {
+  margin-bottom: 16px;
+  font-family: var(--font-sans);
+  font-size: var(--text-overline);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-sub);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  /* SPEC §2/S11 pedía 0.4, que a 11–12px se queda en 3.81:1. El token legal
+     (0.5 → 5.24:1) mantiene el título por debajo de los enlaces (0.6) y pasa
+     AA. Cierre: QA M2. */
+  color: var(--on-dark-legal);
+}
+
+.footer-col__list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.footer-link {
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+  color: var(--on-dark-strong);
+  transition: color var(--duration-base) var(--ease);
+}
+
+.footer-link:hover { color: var(--color-text-on-dark); }
+
+.footer-link:focus-visible {
+  outline: 2px solid var(--color-text-on-dark);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------- newsletter -- */
+.newsletter {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.newsletter__text {
+  max-width: 46ch;
+  font-size: var(--text-small);
+  line-height: var(--leading-read);
+  color: var(--on-dark-strong);
+}
+
+.newsletter-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+}
+
+.newsletter-form input[type="email"] {
+  width: 100%;
+  min-width: 0;
+  padding: 14px 24px;
+  border: 1px solid var(--on-dark-hairline);
+  border-radius: var(--radius-pill);
+  background-color: var(--on-dark-wash);
+  color: var(--color-text-on-dark);
+  font-family: var(--font-sans);
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+  /* Los CTA de pricing saltan aquí por ancla: sin esto el header fijo taparía
+     el campo (mismo criterio que .section en 05-base.css). */
+  scroll-margin-top: calc(var(--header-h) + 24px);
+  transition: border-color var(--duration-base) var(--ease),
+              background-color var(--duration-base) var(--ease),
+              box-shadow var(--duration-base) var(--ease);
+}
+
+.newsletter-form input[type="email"]::placeholder {
+  color: var(--on-dark-faint);
+  opacity: 1;
+}
+
+.newsletter-form input[type="email"]:hover {
+  border-color: var(--on-dark-strong);
+}
+
+.newsletter-form input[type="email"]:focus-visible {
+  outline: 2px solid var(--color-text-on-dark);
+  outline-offset: 2px;
+  border-color: var(--color-text-on-dark);
+  background-color: var(--on-dark-hairline);
+}
+
+/* Error de validación marcado por el JS con aria-invalid (CONTRACT §3.6). */
+.newsletter-form input[type="email"][aria-invalid="true"] {
+  border-color: var(--color-accent-yellow);
+  background-color: var(--on-dark-hairline);
+}
+
+/* Cierre (QA M1): texto a 13–14px/500 → necesita 4.5:1. --color-primary-dark
+   da 5.17:1 con blanco (el azul base solo 3.68:1). Mismo criterio que el .btn
+   base; el hover responde con elevación porque el tono ya está en el extremo
+   oscuro de la paleta. */
+.newsletter-form button[type="submit"] {
+  padding: 14px 28px;
+  border: 1px solid var(--color-primary-dark);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary-dark);
+  color: var(--color-text-on-dark);
+  font-family: var(--font-sans);
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-small);
+  white-space: nowrap;
+  transition: background-color var(--duration-base) var(--ease),
+              border-color var(--duration-base) var(--ease),
+              box-shadow var(--duration-base) var(--ease),
+              transform var(--duration-base) var(--ease);
+}
+
+.newsletter-form button[type="submit"]:hover {
+  background-color: var(--color-primary-dark);
+  border-color: var(--color-primary-dark);
+  box-shadow: var(--shadow-hover);
+  transform: scale(1.02);
+}
+
+.newsletter-form button[type="submit"]:active { transform: scale(0.99); }
+
+.newsletter-form button[type="submit"]:focus-visible {
+  outline: 2px solid var(--color-text-on-dark);
+  outline-offset: 2px;
+}
+
+/* Envío en curso: el JS pone aria-busy (CONTRACT §3.6). */
+.newsletter-form button[type="submit"][aria-busy="true"] {
+  opacity: 0.55;
+  cursor: progress;
+  transform: none;
+}
+
+.newsletter-form button[type="submit"][aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+/* El mensaje ocupa la fila completa bajo el campo y el botón. */
+.newsletter-form .form-msg {
+  grid-column: 1 / -1;
+  color: var(--on-dark-strong);
+}
+
+.newsletter-form .form-msg[data-state="error"] { color: var(--color-accent-yellow); }
+.newsletter-form .form-msg[data-state="success"] { color: var(--color-accent-green); }
+
+.newsletter__note {
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+  color: var(--on-dark-legal);
+}
+
+@media (max-width: 479px) {
+  .newsletter-form { grid-template-columns: minmax(0, 1fr); }
+  .newsletter-form button[type="submit"] { width: 100%; }
+}
+
+/* --------------------------------------------------------- logo gigante --- */
+.site-footer__watermark {
+  margin-block: clamp(48px, 7vw, 88px) clamp(20px, 3vw, 32px);
+  font-family: var(--font-serif);
+  font-size: var(--text-watermark);
+  font-weight: var(--weight-bold);
+  line-height: 0.9;
+  letter-spacing: var(--tracking-tight);
+  color: var(--on-dark-watermark);
+  user-select: none;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------- pie legal --- */
+.site-footer__bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-top: 28px;
+  border-top: 1px solid var(--on-dark-wash);
+}
+
+@media (min-width: 768px) {
+  .site-footer__bottom {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+  }
+}
+
+.site-footer__legal {
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+  color: var(--on-dark-legal);
+}
+
+.site-footer__sep { padding-inline: 4px; }
+
+.footer-social {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Objetivo táctil de 44×44 (QA m5: eran 40×40); el gap de 16px lo absorbe. */
+.footer-social__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-circle);
+  color: var(--on-dark-faint);
+  transition: color var(--duration-base) var(--ease),
+              background-color var(--duration-base) var(--ease);
+}
+
+.footer-social__link:hover {
+  color: var(--color-text-on-dark);
+  background-color: var(--on-dark-wash);
+}
+
+.footer-social__link:focus-visible {
+  outline: 2px solid var(--color-text-on-dark);
+  outline-offset: 2px;
+}

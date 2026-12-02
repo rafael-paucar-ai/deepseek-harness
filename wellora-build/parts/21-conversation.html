@@ -1,0 +1,53 @@
+<!-- ===========================================================================
+     S4 · Conversation (Fase 3) — SPEC §2 S4
+     Título de sección a la izquierda en dos líneas + grid 60/40 (foto 4:5 /
+     contenido) con H3 serif de 28px y mock de chat decorativo: aria-hidden,
+     divs y ningún campo real.
+     ======================================================================== -->
+<section class="section conversation" id="conversation" aria-labelledby="conversation-title">
+  <div class="container">
+    <div class="section-head section-head--start conversation-head js-reveal">
+      <h2 class="section-head__title conversation-title" id="conversation-title">
+        <span>Start with where you are.</span>
+        <span>Build from there.</span>
+      </h2>
+    </div>
+
+    <div class="grid conversation-grid js-reveal-group">
+      <div class="media conversation-media">
+        <img src="https://images.unsplash.com/photo-1518611012118-696072aa579a?w=800&q=80&auto=format&fit=crop"
+             alt="Coach and client talking through a wellbeing check-in in a bright studio"
+             width="800" height="1000" loading="lazy" decoding="async"
+             onerror="this.classList.add('img-fallback')">
+      </div>
+
+      <div class="conversation-content">
+        <div class="flow conversation-intro">
+          <h3 class="conversation-subtitle">A conversation that starts with you.</h3>
+          <p class="conversation-lede">
+            No intake form and no score to chase. We start from what your week actually looked
+            like, then choose one change worth making — and one thing to leave alone for now.
+          </p>
+        </div>
+
+        <div class="conversation-mock" aria-hidden="true">
+          <div class="conversation-bubble conversation-bubble--coach">
+            How did this week land — sleep, energy, mood?
+          </div>
+          <div class="conversation-bubble conversation-bubble--user">
+            Sleep is steadier. Energy dips around 3pm.
+          </div>
+          <div class="conversation-input">
+            <span class="conversation-input__placeholder">Type your response…</span>
+            <span class="conversation-send">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M12 19V5"/>
+                <path d="M5 12l7-7 7 7"/>
+              </svg>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

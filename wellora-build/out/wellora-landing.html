@@ -1,0 +1,3924 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <!--
+    Wellora — Holistic Wellness · landing page de una sola pagina, autocontenida.
+    Archivo GENERADO por wellora-build/out/assemble.mjs (fase 7) a partir de los
+    parciales de wellora-build/parts/. No editar a mano: se regenera con
+    `node wellora-build/out/assemble.mjs` y el resultado es determinista.
+
+    Procedencia de los recursos remotos (declarada, no inventada):
+     · Tipografia: Google Fonts — Playfair Display (titulares, 400/700 e
+       italicas) e Inter (UI y cuerpo, 400-700). Es el UNICO recurso externo de
+       estilo; hay font-family de reserva local (Georgia, Helvetica Neue, Arial),
+       de modo que sin red la jerarquia y la lectura se mantienen.
+     · Fotografias: Unsplash (placeholder declarado), 8 imagenes en total:
+       4 polaroids del hero, 1 imagen vertical en la seccion Conversation y 3
+       imagenes de tarjeta en el Journal. Ninguna persona ni testimonio es real.
+       Cada imagen lleva alt descriptivo, width/height, loading y el fallback
+       .img-fallback, de modo que el layout sobrevive sin conexion.
+     · Sin frameworks, sin CDNs de JS, sin iconos remotos y sin canvas: el CSS y
+       el JS son propios, van embebidos y no piden nada a la red.
+
+    Marca ficticia: "Wellora" es una marca de demostracion creada para este
+    ejercicio. El pie legal lo declara ("Concept demo — fictional brand. Not
+    medical advice.") y los datos de las tarjetas de metricas son de muestra
+    ("Sample data"): no proceden de ningun estudio clinico.
+
+    Desviaciones conscientes respecto de SPEC §5 (motivo y mitigacion):
+     1. Sin GSAP ni Lenis/Locomotive — el encargo prohibe frameworks externos.
+        El sistema de movimiento se implementa con IntersectionObserver y
+        transiciones CSS (revelado por seccion, escalonado de 70 ms) y con
+        estados finales inmediatos bajo prefers-reduced-motion.
+     2. Sin Three.js — no aporta a este lenguaje visual y violaria el punto 1.
+     3. Google Fonts y Unsplash remotas — las pide el encargo, mientras que
+        AGENTS.md §4 prefiere HTML sin dependencias. Se resuelve con reservas
+        locales de fuente y con fallback de imagen: sin red el documento sigue
+        siendo legible y su maquetacion no se rompe.
+     4. Marca ficticia y datos de demostracion — declarados aqui, en el pie y en
+        las tarjetas de metricas.
+  -->
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Wellora is a holistic wellness companion for sleep, movement, mood and nutrition — an assessment, personal guidance and steady support, without the pressure.">
+  <meta name="color-scheme" content="light">
+  <title>Wellora — Holistic Wellness</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;500;600;700&display=swap">
+
+  <style>
+/* partial: 00-tokens.css */
+/* ============================================================================
+   00-tokens.css — Fase 1 · Sistema de diseño Wellora
+   ÚNICO archivo autorizado a contener hexadecimales (SPEC §1.1).
+   Solo :root. Sin selectores de elementos, sin utilidades, sin @media de layout.
+   Las fases 2–6 consumen estos tokens con var(nombre-del-token).
+   ========================================================================== */
+
+:root {
+  /* ---------------------------------------------------------------- color --
+     SPEC §1.1. Ninguna fase puede inventar tonos: la paleta es cerrada. */
+  --color-primary:            #3B82F6;
+  --color-primary-dark:       #2563EB;
+  --color-primary-light:      #DBEAFE;
+  --color-primary-ultralight: #EFF6FF;
+  --color-bg-main:            #FFFFFF;
+  --color-bg-section:         #F8FAFC;
+  --color-bg-dark:            #0F172A;
+  --color-text-primary:       #0F172A;
+  --color-text-secondary:     #475569;
+  --color-text-tertiary:      #94A3B8;
+  --color-text-on-dark:       #FFFFFF;
+  --color-border:             #E2E8F0;
+  --color-border-light:       #F1F5F9;
+  --color-success:            #22C55E;
+  --color-accent-green:       #86EFAC;
+  --color-accent-yellow:      #FCD34D;
+  --color-shadow:             rgba(15, 23, 42, 0.08);
+
+  /* Derivados rgba() permitidos (SPEC §1.1): solo sobre estos tonos. */
+  --color-shadow-card:        rgba(15, 23, 42, 0.06);
+  --color-shadow-soft:        rgba(15, 23, 42, 0.04);
+  --color-shadow-polaroid:    rgba(15, 23, 42, 0.12);
+  --color-surface-glass:      rgba(255, 255, 255, 0.85);
+  --on-dark-strong:           rgba(255, 255, 255, 0.6);
+  --on-dark-faint:            rgba(255, 255, 255, 0.4);
+  --on-dark-hairline:         rgba(255, 255, 255, 0.2);
+  --on-dark-wash:             rgba(255, 255, 255, 0.1);
+  --on-dark-watermark:        rgba(255, 255, 255, 0.08);
+  /* Cierre (QA M2): 0.3 daba 2.70:1 sobre --color-bg-dark y la línea legal va a
+     13px. Con 0.5 sube a 5.24:1 (AA) sin tocar la jerarquía del pie. El 0.3 se
+     reserva para filetes decorativos, que no llevan texto. */
+  --on-dark-legal:            rgba(255, 255, 255, 0.5);
+  --color-scrim:              rgba(15, 23, 42, 0.5);
+
+  /* ----------------------------------------------------------- tipografía --
+     SPEC §1.2. Playfair para titulares, Inter para UI/cuerpo. */
+  --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-sans:  "Inter", "Helvetica Neue", Arial, sans-serif;
+  /* Solo para mocks de producto (prompt de chat, cifras tabulares). */
+  --font-mono:  ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, monospace;
+
+  --weight-regular:  400;   /* cuerpo */
+  --weight-medium:   500;   /* botones, nav */
+  --weight-semibold: 600;   /* labels, overlines, títulos de card */
+  --weight-bold:     700;   /* titulares, logo */
+
+  --leading-hero:    1.1;   /* h1 */
+  --leading-heading: 1.2;   /* h2 */
+  --leading-card:    1.3;   /* h3 */
+  --leading-sub:     1.4;   /* h4, overline */
+  --leading-body:    1.6;   /* párrafos */
+  --leading-small:   1.5;
+  --leading-read:    1.7;   /* párrafos largos (philosophy, FAQ) */
+
+  --tracking-tight:   -0.02em;  /* titulares y logo */
+  --tracking-label:    0.05em;  /* overlines y labels en mayúsculas */
+
+  /* ------------------------------------------------- escala tipográfica --
+     SPEC §1.3. Los extremos de la tabla viven en el clamp: desktop a 1024px+,
+     mobile por debajo de 768px. El valor intermedio es fluido, no un salto. */
+  --text-h1: clamp(2.25rem, 1.35rem + 3.2vw, 3.5rem);    /* 36 → 56 */
+  --text-h2: clamp(1.75rem, 1.2rem + 2.1vw, 2.625rem);   /* 28 → 42 */
+  --text-h3: clamp(1.25rem, 1.09rem + 0.6vw, 1.5rem);    /* 20 → 24 */
+  --text-h4: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);     /* 16 → 18 */
+  --text-body: clamp(0.9375rem, 0.92rem + 0.1vw, 1rem);  /* 15 → 16 */
+  --text-body-lg: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);   /* 16 → 17 */
+  --text-lead: 1.125rem;                                 /* 18, hero */
+  --text-h3-sm: 1.75rem;                                 /* 28, H3 de conversación */
+  --text-small: clamp(0.8125rem, 0.8rem + 0.08vw, 0.875rem);  /* 13 → 14 */
+  --text-overline: clamp(0.6875rem, 0.66rem + 0.12vw, 0.75rem); /* 11 → 12 */
+  --text-btn: 0.875rem;                                  /* 14, CTA de nav */
+  --text-price: clamp(2.25rem, 2rem + 1.2vw, 3rem);      /* 36 → 48, serif */
+  --text-watermark: clamp(4rem, 2rem + 9vw, 10rem);      /* logo de cierre */
+
+  /* -------------------------------------------------------- radios y sombras --
+     SPEC §1.4. */
+  --radius-sm:       4px;   /* burbuja de chat, detalle mínimo */
+  --radius-md:       8px;   /* polaroid interior */
+  --radius-lg:      12px;   /* polaroid exterior */
+  --radius-card:    16px;   /* cards, imágenes, mocks */
+  --radius-card-lg: 20px;   /* pricing, imagen de conversación */
+  --radius-pill:   100px;   /* botones, chips, inputs */
+  --radius-circle:  50%;
+
+  --shadow-card:    0 1px 3px var(--color-shadow-card), 0 4px 12px var(--color-shadow-soft);
+  --shadow-hover:   0 4px 6px var(--color-shadow-card), 0 12px 24px var(--color-shadow-soft);
+  --shadow-polaroid: 0 8px 32px var(--color-shadow-polaroid);
+  --shadow-focus:   0 0 0 4px var(--color-primary-light);
+
+  /* ------------------------------------------------------------- movimiento --
+     SPEC §1.4: all 0.3s cubic-bezier(0.4, 0, 0.2, 1). --ease es el nombre
+     canónico que consumen 05-base.css y el JS (CONTRACT §3.1). */
+  --ease:           cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out:       cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast:  150ms;   /* micro-estados: hover, active, focus */
+  --duration-base:  300ms;   /* transición estándar de componentes */
+  --duration-reveal: 600ms;  /* revelado por scroll (CONTRACT §3.1) */
+  --duration-drift:  48s;    /* deriva de nubes del hero y del CTA */
+  --stagger-step:   70ms;    /* escalonado de .js-reveal-group (fijado por JS) */
+
+  /* ---------------------------------------------------------------- layout --
+     SPEC §1.4. */
+  --container-max: 1200px;
+  --container-pad: 24px;   /* mobile; 40px en tablet, 0 centrado en desktop */
+  --gutter:         24px;  /* rejillas de 2–3 columnas */
+  --gap-sm:         12px;
+  --gap-md:         24px;
+  --gap-lg:         32px;
+  --section-space:  80px;  /* aire entre secciones: mobile */
+  --section-space-lg: 120px; /* desktop */
+  --flow-space:     16px;  /* ritmo por defecto de .flow (las fases pueden ajustarlo) */
+
+  /* Alturas de referencia compartidas entre fases. */
+  --header-h:        72px;
+  --hero-min-h:      calc(100svh - var(--header-h));
+  --media-process-h: 120px;  /* visual superior de las cards de proceso */
+  --rail-card-w:     340px;  /* ancho de card del carril del blog */
+  --rail-card-w-sm:  280px;
+
+  --z-header:  1000;
+  --z-overlay:  900;
+  --z-modal:   1100;
+
+  /* Breakpoints (documentados; CSS no permite var() dentro de @media):
+     mobile-first sin media query        → < 768px
+     tablet   @media (min-width: 768px)  → --container-pad: 40px
+     desktop  @media (min-width: 1024px) → --container-pad: 0; --section-space: 120px
+     wide     @media (min-width: 1280px) → sin cambios de token; solo rejillas */
+}
+
+/* partial: 05-base.css */
+/* ============================================================================
+   05-base.css — Fase 1 · Reset, base tipográfica, componentes compartidos
+   y SISTEMA DE REVELADO (CONTRACT §3.1).
+   Solo tokens de 00-tokens.css. Prohibido aquí: redefinir :root, html, body,
+   * o clases de secciones concretas (eso es de las fases 2–6).
+   ========================================================================== */
+
+/* ------------------------------------------------------------------ reset --
+   Moderno y mínimo: normaliza cajas, medios, controles y listas. */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body,
+h1, h2, h3, h4, h5, h6,
+p, figure, blockquote, dl, dd, ul, ol {
+  margin: 0;
+}
+
+ul[class],
+ol[class] {
+  padding: 0;
+  list-style: none;
+}
+
+img, picture, svg, video {
+  display: block;
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+input, button, textarea, select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+summary {
+  cursor: pointer;
+}
+
+/* El atributo hidden debe ganar a los display de componente. */
+[hidden] { display: none; }
+
+/* ------------------------------------------------------- base tipográfica --
+   SPEC §1.2: serif editorial en titulares, sans neutra en UI y cuerpo. */
+body {
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-body);
+  color: var(--color-text-primary);
+  background-color: var(--color-bg-main);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-serif);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-text-primary);
+  text-wrap: balance;
+}
+
+h1 { font-size: var(--text-h1); line-height: var(--leading-hero); }
+h2 { font-size: var(--text-h2); line-height: var(--leading-heading); }
+h3 { font-size: var(--text-h3); line-height: var(--leading-card); }
+h4 { font-size: var(--text-h4); line-height: var(--leading-sub); }
+
+h1 em, h2 em, h3 em, h4 em {
+  font-style: italic;
+  font-weight: var(--weight-regular);
+}
+
+p {
+  color: var(--color-text-secondary);
+  text-wrap: pretty;
+}
+
+/* Enlaces sueltos dentro de texto: --color-primary-dark por AA (QA M1). Hoy no
+   hay ninguno en el marcado; la regla queda correcta para futuros párrafos. */
+p a,
+li a {
+  color: var(--color-primary-dark);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+p a:hover,
+li a:hover {
+  color: var(--color-text-primary);
+}
+
+strong { font-weight: var(--weight-semibold); }
+
+small {
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+}
+
+/* Overlines y labels (SPEC §1.2). */
+.eyebrow {
+  display: block;
+  font-size: var(--text-overline);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-sub);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-text-tertiary);
+}
+
+/* Foco visible global (SPEC §4). */
+:where(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+::selection {
+  background-color: var(--color-primary-light);
+  color: var(--color-text-primary);
+}
+
+/* ----------------------------------------------------------------- layout -- */
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--container-pad);
+}
+
+.section {
+  position: relative;
+  padding-block: var(--section-space);
+  /* Cierre (riesgo 3 de QA): el header es fijo (72px) y tapaba el inicio de
+     cada sección al saltar por ancla, porque no había scroll-margin-top en
+     todo el CSS. Vale para el salto nativo y para scrollIntoView del JS. */
+  scroll-margin-top: calc(var(--header-h) + 16px);
+}
+
+@media (min-width: 1024px) {
+  .container { padding-inline: 0; }
+  .section { padding-block: var(--section-space-lg); }
+}
+
+/* Cabecera de sección: chip + titular + párrafo (+ acción opcional). */
+.section-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+  margin-bottom: 48px;
+}
+
+.section-head__title {
+  max-width: 20ch;
+}
+
+.section-head__lede {
+  max-width: 640px;
+  font-size: var(--text-body-lg);
+  line-height: var(--leading-read);
+}
+
+.section-head__action { margin-top: 8px; }
+
+/* Variante a la izquierda (S4, S8). */
+.section-head--start {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.section-head--start .section-head__title { max-width: 24ch; }
+
+/* Variante con acción a la derecha en desktop (S6, S8). */
+@media (min-width: 1024px) {
+  .section-head--split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    justify-items: start;
+    text-align: left;
+    column-gap: 32px;
+    row-gap: 8px;
+  }
+
+  .section-head--split .section-head__title { grid-column: 1; }
+  .section-head--split .section-head__lede { grid-column: 1; }
+
+  .section-head--split .section-head__action {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: end;
+    margin-top: 0;
+  }
+}
+
+/* Rejillas de contenido: stack en mobile, 2–3 columnas desde tablet. */
+.grid {
+  display: grid;
+  gap: var(--gap-md);
+}
+
+@media (min-width: 768px) {
+  .grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* Ritmo vertical para pilas de contenido suelto. */
+.flow > * + * { margin-top: var(--flow-space, 16px); }
+
+/* ----------------------------------------------------------------- chips -- */
+.overline-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-bg-main);
+  font-size: var(--text-overline);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-sub);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.overline-chip__glyph {
+  color: var(--color-primary);
+  font-size: 1.1em;
+  line-height: 1;
+}
+
+/* Overline sobre fondo oscuro (footer). */
+.overline-chip--on-dark {
+  border-color: var(--on-dark-hairline);
+  background-color: var(--on-dark-wash);
+  color: var(--color-text-on-dark);
+}
+
+/* --------------------------------------------------------------- botones -- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 28px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-sans);
+  font-size: var(--text-btn);
+  font-weight: var(--weight-medium);
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--duration-base) var(--ease),
+              border-color var(--duration-base) var(--ease),
+              color var(--duration-base) var(--ease),
+              box-shadow var(--duration-base) var(--ease),
+              transform var(--duration-base) var(--ease);
+}
+
+/* Cierre (QA M1): el texto de estos botones va a 13–14px/500, así que necesita
+   4.5:1. El azul base solo da 3.68:1 con blanco; --color-primary-dark da 5.17:1.
+   Es el mismo criterio ya documentado en el badge "Most Popular" (SPEC §5). El
+   hover no puede oscurecer más (ya está en el tono oscuro): responde con
+   elevación + scale(1.02), sin perder el contraste del texto. */
+.btn--primary {
+  background-color: var(--color-primary-dark);
+  border-color: var(--color-primary-dark);
+  color: var(--color-text-on-dark);
+}
+
+.btn--primary:hover {
+  background-color: var(--color-primary-dark);
+  border-color: var(--color-primary-dark);
+  box-shadow: var(--shadow-hover);
+  transform: scale(1.02);
+}
+
+.btn--primary:active { transform: scale(0.99); }
+
+.btn--ghost {
+  background-color: transparent;
+  border-color: var(--color-border);
+  color: var(--color-text-primary);
+}
+
+.btn--ghost:hover {
+  border-color: var(--color-text-tertiary);
+  background-color: var(--color-bg-section);
+  transform: scale(1.02);
+}
+
+.btn--ghost:active { transform: scale(0.99); }
+
+/* Mismo criterio AA que .btn--primary (QA M1) para el botón sobre fondo oscuro. */
+.btn--on-dark {
+  background-color: var(--color-primary-dark);
+  border-color: var(--color-primary-dark);
+  color: var(--color-text-on-dark);
+}
+
+.btn--on-dark:hover {
+  background-color: var(--color-primary-dark);
+  border-color: var(--color-primary-dark);
+  box-shadow: var(--shadow-hover);
+  transform: scale(1.02);
+}
+
+.btn--ghost-on-dark {
+  background-color: transparent;
+  border-color: var(--on-dark-hairline);
+  color: var(--color-text-on-dark);
+}
+
+.btn--ghost-on-dark:hover {
+  border-color: var(--color-text-on-dark);
+  background-color: var(--on-dark-wash);
+  transform: scale(1.02);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.btn--on-dark:focus-visible,
+.btn--ghost-on-dark:focus-visible {
+  outline-color: var(--color-text-on-dark);
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"],
+.btn[aria-busy="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Tamaños y ancho completo (el color siempre sale de las variantes). */
+.btn--lg { padding: 16px 40px; font-size: 1rem; }
+.btn--sm { padding: 10px 24px; }
+.btn--wide { width: 100%; }
+
+/* Estado de envío del formulario: punto pulsante. */
+.btn[aria-busy="true"]::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-circle);
+  background-color: currentColor;
+  animation: btn-busy 1s var(--ease) infinite;
+}
+
+@keyframes btn-busy {
+  0%, 100% { opacity: 0.25; transform: scale(0.8); }
+  50%      { opacity: 1;    transform: scale(1); }
+}
+
+/* ----------------------------------------------------------------- cards -- */
+.card {
+  display: block;
+  background-color: var(--color-bg-main);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-card);
+  padding: 24px;
+  box-shadow: var(--shadow-card);
+  transition: transform var(--duration-base) var(--ease),
+              box-shadow var(--duration-base) var(--ease),
+              border-color var(--duration-base) var(--ease);
+}
+
+/* La elevación solo en cards interactivas; el foco usa el outline global. */
+a.card:hover,
+a.card:focus-visible,
+button.card:hover,
+button.card:focus-visible {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-hover);
+}
+
+a.card:active,
+button.card:active { transform: translateY(-2px); }
+
+.card__media {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  background-color: var(--color-primary-ultralight);
+}
+
+.card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.card__body { padding: 20px; }
+.card__title { font-size: var(--text-h3); }
+.card__text { font-size: var(--text-small); }
+
+.card__meta {
+  font-size: var(--text-small);
+  color: var(--color-text-tertiary);
+}
+
+.card--flush { padding: 0; overflow: hidden; }
+
+/* ----------------------------------------------------------- formularios -- */
+.form-msg {
+  min-height: 1.5em;
+  font-size: var(--text-small);
+  color: var(--color-text-secondary);
+}
+
+.form-msg[data-state="error"] { color: var(--color-primary-dark); }
+.form-msg[data-state="success"] { color: var(--color-success); }
+
+/* ---------------------------------------------------------------- medios -- */
+.media {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background-color: var(--color-primary-ultralight);
+}
+
+.media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Fallback si la foto remota falla (CONTRACT §3.3): degradado con tokens,
+   sin icono roto, manteniendo el aspect-ratio del contenedor. */
+.img-fallback {
+  background-image: linear-gradient(140deg,
+    var(--color-primary-ultralight) 0%,
+    var(--color-primary-light) 100%);
+  color: transparent;
+  object-fit: cover;
+}
+
+/* -------------------------------------------------- helpers de a11y y UI -- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: var(--z-modal);
+  padding: 12px 20px;
+  border-radius: var(--radius-pill);
+  /* --color-primary-dark por AA: el texto va a 13–14px/500 (QA M1). */
+  background-color: var(--color-primary-dark);
+  color: var(--color-text-on-dark);
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+  transform: translateY(-200%);
+  transition: transform var(--duration-base) var(--ease);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+  outline: 2px solid var(--color-text-on-dark);
+  outline-offset: 2px;
+}
+
+/* Scrollbar oculta para carriles horizontales (CONTRACT §3.5). */
+.rail-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.rail-scroll::-webkit-scrollbar { display: none; }
+
+/* ---------------------------------------------------- SISTEMA DE REVELADO --
+   CONTRACT §3.1 — valores literales. El JS añade .is-in; sin JS el bloque
+   .no-js muestra todo; con reduced-motion los estados finales son inmediatos
+   y sin transición. */
+.js-reveal,
+.js-reveal-group > * {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.6s var(--ease), transform 0.6s var(--ease);
+}
+
+.js-reveal.is-in,
+.js-reveal-group.is-in > * {
+  opacity: 1;
+  transform: none;
+}
+
+.no-js .js-reveal,
+.no-js .js-reveal-group > * {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+
+  /* Estados finales inmediatos: sin transición, sin desplazamiento. */
+  .js-reveal,
+  .js-reveal-group > * {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  /* La deriva de nubes y cualquier animación decorativa de las fases 2–6
+     queda neutralizada desde la fase 1. `animation: none` (y no solo una
+     duración ínfima) es obligatorio: con 0.01ms la animación se ejecuta una
+     vez y se congelaría en su keyframe final, que es un desplazamiento real
+     (QA M3). */
+  *, *::before, *::after {
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+
+  .btn--primary:hover,
+  .btn--ghost:hover,
+  .btn--on-dark:hover,
+  .btn--ghost-on-dark:hover,
+  a.card:hover,
+  button.card:hover {
+    transform: none !important;
+  }
+}
+
+/* partial: 14-hero.css */
+/* ============================================================================
+   14-hero.css — Fase 2 · S1 cabecera + S2 hero
+   Solo selectores con prefijo .site-header* · .nav* · .mobile-nav* · .hero* ·
+   .polaroid* (CONTRACT §1). Cero hexadecimales: el color sale siempre de
+   var(--token) de 00-tokens.css. No se redefine nada de 05-base.css.
+   ========================================================================== */
+
+/* ============================================================ S1 · CABECERA */
+
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: var(--z-header);
+  height: var(--header-h);
+  background-color: var(--color-surface-glass);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-md);
+  height: 100%;
+}
+
+/* .container no lleva padding en desktop (SPEC §1.4); el header mantiene 24px
+   para que el logo no toque el borde del viewport a 1024px. */
+@media (min-width: 1024px) {
+  .site-header__inner { padding-inline: 24px; }
+}
+
+.site-header__logo {
+  flex: none;
+  font-family: var(--font-serif);
+  font-size: 1.375rem; /* 22px · SPEC §2/S1 */
+  font-weight: var(--weight-bold);
+  line-height: 1;
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-text-primary);
+}
+
+/* ---------------------------------------------------------------- nav -- */
+
+.nav { display: none; }
+
+@media (min-width: 1024px) {
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    margin-inline: auto; /* centra el bloque entre el logo y el borde derecho */
+  }
+}
+
+.nav__list {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.nav__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-block: 8px;
+  font-size: 0.9375rem; /* 15px · SPEC §2/S1 */
+  font-weight: var(--weight-medium);
+  line-height: 1.2;
+  color: var(--color-text-secondary);
+  transition: color var(--duration-fast) var(--ease);
+}
+
+.nav__link:hover { color: var(--color-text-primary); }
+
+.nav__chevron {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  transition: transform var(--duration-base) var(--ease);
+}
+
+.nav__link:hover .nav__chevron { transform: translateY(2px); }
+
+/* ------------------------------------------------------- botón móvil -- */
+
+.nav-toggle {
+  display: inline-flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-pill);
+  color: var(--color-text-primary);
+  transition: background-color var(--duration-fast) var(--ease);
+}
+
+.nav-toggle:hover { background-color: var(--color-bg-section); }
+
+.nav-toggle-bar {
+  width: 22px;
+  height: 2px;
+  border-radius: var(--radius-pill);
+  background-color: currentColor;
+  transition: transform var(--duration-base) var(--ease),
+              opacity var(--duration-fast) var(--ease);
+}
+
+.nav-toggle[aria-expanded="true"] .nav-toggle-bar:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav-toggle[aria-expanded="true"] .nav-toggle-bar:nth-child(2) { opacity: 0; }
+.nav-toggle[aria-expanded="true"] .nav-toggle-bar:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+@media (min-width: 1024px) {
+  .nav-toggle { display: none; }
+}
+
+/* ------------------------------------------------------- drawer móvil -- */
+
+.mobile-nav {
+  display: none;
+  position: absolute;
+  top: 100%; /* se ancla al borde inferior del header fijo (72px) */
+  left: 0;
+  right: 0;
+  height: calc(100vh - var(--header-h));
+  height: calc(100svh - var(--header-h));
+  background-color: var(--color-scrim);
+}
+
+.mobile-nav[hidden] { display: none; }
+.mobile-nav:not([hidden]) { display: block; }
+
+.mobile-nav__panel {
+  display: flex;
+  flex-direction: column;
+  width: min(340px, 86%);
+  height: 100%;
+  margin-inline-start: auto;
+  padding: 16px 24px 28px;
+  overflow-y: auto;
+  background-color: var(--color-bg-main);
+  box-shadow: var(--shadow-hover);
+}
+
+.mobile-nav__list {
+  display: flex;
+  flex-direction: column;
+}
+
+.mobile-nav__link {
+  display: block;
+  padding: 16px 4px;
+  font-size: 1rem;
+  font-weight: var(--weight-medium);
+  color: var(--color-text-primary);
+  border-bottom: 1px solid var(--color-border-light);
+  transition: color var(--duration-fast) var(--ease);
+}
+
+.mobile-nav__link:hover { color: var(--color-primary); }
+
+.mobile-nav__cta { margin-top: 24px; }
+
+@media (min-width: 1024px) {
+  .mobile-nav,
+  .mobile-nav:not([hidden]) { display: none; }
+}
+
+/* El JS añade .nav-open al body (CONTRACT §3.4) para bloquear el scroll. Se
+   escribe con el prefijo .nav* para no tocar selectores de 05-base.css y solo
+   mientras el drawer existe (<1024px): si se cruza el breakpoint con el menú
+   abierto, el body no queda con el scroll bloqueado. */
+@media (max-width: 1023px) {
+  .nav-open { overflow: hidden; }
+}
+
+/* ================================================================ S2 · HERO */
+
+.hero {
+  --hero-pad-top: var(--header-h); /* el header es fijo: su alto se descuenta */
+  --hero-pad-bottom: 24px;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - var(--header-h));
+  min-height: var(--hero-min-h); /* 100svh - 72px */
+  padding-block: var(--hero-pad-top) var(--hero-pad-bottom);
+  overflow: hidden; /* recorta nubes y sombras que sangran fuera del viewport */
+  background-image: linear-gradient(180deg, var(--color-bg-main) 0%, var(--color-primary-ultralight) 100%);
+}
+
+@media (min-width: 768px) {
+  .hero { --hero-pad-bottom: 40px; }
+}
+
+@media (min-width: 1024px) {
+  .hero { --hero-pad-bottom: 56px; }
+}
+
+/* ----------------------------------------------------- nubes decorativas -- */
+
+.hero-clouds {
+  position: absolute;
+  top: calc(-1 * var(--hero-pad-top));
+  bottom: calc(-1 * var(--hero-pad-bottom));
+  left: 0;
+  right: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hero-cloud {
+  position: absolute;
+  height: auto;
+  color: var(--color-primary-light);
+}
+
+.hero-cloud--a {
+  top: -10%;
+  left: -14%;
+  width: min(620px, 64vw);
+  opacity: 0.4;
+  animation: hero-cloud-a var(--duration-drift) var(--ease) infinite alternate;
+}
+
+.hero-cloud--b {
+  top: 6%;
+  right: -16%;
+  width: min(520px, 54vw);
+  opacity: 0.3;
+  animation: hero-cloud-b var(--duration-drift) var(--ease) infinite alternate;
+}
+
+.hero-cloud--c {
+  bottom: -12%;
+  left: -18%;
+  width: min(460px, 48vw);
+  opacity: 0.22;
+  animation: hero-cloud-a var(--duration-drift) var(--ease) infinite alternate-reverse;
+}
+
+@keyframes hero-cloud-a {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(-4%, 2%, 0); }
+}
+
+@keyframes hero-cloud-b {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(4%, -1.5%, 0); }
+}
+
+/* -------------------------------------------------------- contenido hero -- */
+
+.hero-stage {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  max-width: 700px;
+  margin-inline: auto;
+  text-align: center;
+}
+
+/* El texto siempre por encima de las polaroids (que son decorativas).
+   z-index 3 y no 2 (cierre, riesgo 1 de QA): .hero-polaroids es `position:
+   absolute` con z-index auto, así que sus slots (z-index 1/2) NO viven en su
+   propio contexto de apilado sino en el de .hero-content, donde empataban con
+   el z-index 2 del texto y, por orden de documento (las polaroids van últimas),
+   habrían pintado por encima. Con 3 la afirmación del comentario es cierta en
+   cualquier navegador y con cualquier zoom o tamaño de fuente del usuario. */
+.hero-chip,
+.hero-title,
+.hero-lede,
+.hero-actions {
+  position: relative;
+  z-index: 3;
+}
+
+/* Tope de 660px: garantiza 20px de aire a cada lado dentro de la columna de
+   700px y, con ello, que ninguna polaroid (que penetra como mucho ~12px en la
+   caja de texto) pueda solaparse con las letras del titular. */
+.hero-title {
+  max-width: 660px;
+}
+
+.hero-title__line { display: block; }
+
+.hero-lede {
+  max-width: 560px;
+  font-size: var(--text-lead); /* 18px · SPEC §2/S2 */
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-sm);
+  margin-top: 8px;
+}
+
+.hero-cta { padding: 14px 32px; } /* SPEC §2/S2 */
+
+/* ------------------------------------------------------------- polaroids -- */
+
+/* Mobile: las polaroids entran en el flujo, en fila, bajo los CTAs. Así no
+   pueden tapar nada a ningún ancho. */
+.hero-polaroids {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.polaroid-slot {
+  flex: 0 0 auto;
+  width: var(--w);
+  margin-inline: -5px; /* solape ligero entre marcos */
+}
+
+.polaroid-slot--1 { --w: 112px; --rot: -8deg; z-index: 2; }
+.polaroid-slot--2 { --w: 100px; --rot: 5deg;  z-index: 1; }
+.polaroid-slot--3 { --w: 106px; --rot: 4deg;  z-index: 2; }
+.polaroid-slot--4 { --w: 94px;  --rot: -5deg; z-index: 1; }
+
+/* < 768px: solo dos polaroids (SPEC §2/S2). */
+.polaroid-slot--3,
+.polaroid-slot--4 { display: none; }
+
+.polaroid {
+  width: 100%;
+  padding: 8px; /* marco blanco · SPEC §2/S2 */
+  border-radius: var(--radius-lg); /* 12px exterior */
+  background-color: var(--color-bg-main);
+  box-shadow: var(--shadow-polaroid);
+  transform: rotate(var(--rot, 0deg));
+}
+
+/* Combina .media (recorte, overflow, fondo) con el radio interior de 8px. */
+.polaroid__frame {
+  border-radius: var(--radius-md);
+  aspect-ratio: 4 / 5;
+}
+
+@media (min-width: 768px) {
+  .polaroid-slot--1 { --w: 146px; }
+  .polaroid-slot--2 { --w: 130px; }
+  .polaroid-slot--3 { --w: 138px; }
+  .polaroid-slot--4 { --w: 122px; }
+
+  .polaroid-slot--3,
+  .polaroid-slot--4 { display: block; }
+}
+
+/* Desktop: las cuatro polaroids salen del flujo y rodean la columna de texto.
+   Se posicionan respecto a .hero-content (columna de 700px). Con
+   calc(4px - var(--w)) el marco queda 4px fuera de la caja de texto, de modo
+   que la caja girada (que crece ~9px por lado) penetra como máximo ~12px: se
+   solapa ligeramente con el bloque de texto pero nunca llega a las letras, que
+   respetan 20px de aire (titular) o 70px (párrafo). El texto, además, conserva
+   z-index superior: ninguna polaroid puede taparlo.
+   Anchos exactos de SPEC §2/S2 (180/160/170/150) desde 1024px: antes eran el
+   tope de un clamp() que solo se alcanzaba a ~1440px (QA m6b). */
+@media (min-width: 1024px) {
+  .hero-polaroids {
+    position: absolute;
+    inset: 0;
+  }
+
+  .polaroid-slot {
+    position: absolute;
+    margin-inline: 0; /* el solape por márgenes negativos es solo móvil/tablet */
+  }
+
+  .polaroid-slot--1 {
+    --w: 180px;
+    top: 54%;
+    left: calc(4px - var(--w));
+  }
+
+  .polaroid-slot--2 {
+    --w: 160px;
+    top: -2%;
+    right: calc(4px - var(--w));
+  }
+
+  .polaroid-slot--3 {
+    --w: 170px;
+    top: 60%;
+    right: calc(4px - var(--w));
+  }
+
+  .polaroid-slot--4 {
+    --w: 150px;
+    top: -14%;
+    left: calc(4px - var(--w));
+  }
+}
+
+/* 1024–1151px: el canal a cada lado de la columna de 700px mide 162px, pero la
+   caja girada de una polaroid de 180px mide ~209px. Con los anchos exactos de
+   SPEC §2/S2 la nº1 se recortaba ~29px por la izquierda y el documento ganaba
+   4px de scroll horizontal (medido en Chrome a 1024x768, no deducido). En esta
+   franja se escala el conjunto de forma proporcional; desde 1152px el canal
+   (≥226px) ya admite los anchos exactos, que siguen vigentes a 1440px. */
+@media (min-width: 1024px) and (max-width: 1151px) {
+  .polaroid-slot--1 { --w: 150px; }
+  .polaroid-slot--2 { --w: 134px; }
+  .polaroid-slot--3 { --w: 142px; }
+  .polaroid-slot--4 { --w: 126px; }
+}
+
+/* La deriva de las nubes ya se neutraliza en 05-base.css; se declara aquí de
+   forma explícita como pide el encargo de la fase. Además, el JS pausa la
+   animación cuando el hero sale del viewport (SPEC §4: sin animaciones
+   continuas fuera de viewport). */
+@media (prefers-reduced-motion: reduce) {
+  .hero-cloud { animation: none !important; }
+}
+
+.hero-clouds.is-paused .hero-cloud { animation-play-state: paused; }
+
+/* partial: 25-mid.css */
+/* ============================================================================
+   25-mid.css — Fase 3 · S3 Philosophy, S4 Conversation, S5 Process
+   Solo tokens de 00-tokens.css: ningún valor de color literal, solo var().
+   Prefijos propios: .philosophy-*, .conversation-*, .process-*.
+   No redefine :root, html, body, * ni clases de 05-base.css: las combina y,
+   al ir después en el ensamblaje (CONTRACT §2), ajusta lo que necesita.
+   ========================================================================== */
+
+/* ==========================================================================
+   S3 · Philosophy — pausa centrada tras el hero (SPEC §2 S3)
+   El aire vertical es el de .section: 80px móvil / 120px desktop (SPEC §1.4).
+   ========================================================================== */
+
+.philosophy {
+  background-color: var(--color-bg-main);
+}
+
+/* S3 no tiene contenido después de la cabecera: el margen inferior de 48px
+   de .section-head sería espacio fantasma al final de la sección. */
+.philosophy .section-head {
+  margin-bottom: 0;
+}
+
+/* Dos líneas exactas: cada <span> ocupa su propia línea y el tope de 20ch de
+   .section-head__title no debe forzar un tercer quiebre. */
+.philosophy-title {
+  max-width: 36ch;
+}
+
+.philosophy-title > span {
+  display: block;
+}
+
+/* ==========================================================================
+   S4 · Conversation — grid 60/40 con la foto vertical 4:5 (SPEC §2 S4)
+   Stack completo por debajo de 1024px; la imagen va primero en el DOM.
+   ========================================================================== */
+
+.conversation {
+  background-color: var(--color-bg-main);
+}
+
+/* Cabecera a la izquierda, cerrada por un filete editorial. */
+.conversation-head {
+  padding-bottom: var(--gap-md);
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* Sobrescribe el tope de 24ch de .section-head--start .section-head__title:
+   el titular ya viene partido en dos líneas y no debe quebrar más. */
+.section-head--start .conversation-title {
+  max-width: 34ch;
+}
+
+.conversation-title > span {
+  display: block;
+}
+
+.conversation-grid {
+  gap: var(--gap-lg);
+  align-items: center;
+}
+
+@media (min-width: 1024px) {
+  .conversation-grid {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 4fr);
+    column-gap: calc(var(--gap-lg) * 2);
+  }
+}
+
+/* La foto manda: vertical 4:5 y radio de 20px (SPEC §1.4). */
+.conversation-media {
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius-card-lg);
+}
+
+/* Ritmo interno de la columna: titular → párrafo (12px) → mock (32px). */
+.conversation-intro {
+  --flow-space: var(--gap-sm);
+}
+
+.conversation-subtitle {
+  font-size: var(--text-h3-sm);
+}
+
+.conversation-lede {
+  line-height: var(--leading-read);
+}
+
+/* --- Mock de chat (decorativo: aria-hidden en el HTML, nunca un campo) ---- */
+
+.conversation-mock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+  margin-top: var(--gap-lg);
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background-color: var(--color-bg-main);
+  box-shadow: var(--shadow-card);
+}
+
+.conversation-bubble {
+  max-width: 88%;
+  padding: 12px 16px;
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+}
+
+.conversation-bubble--coach {
+  align-self: flex-start;
+  border-radius: var(--radius-card) var(--radius-card) var(--radius-card) var(--radius-sm);
+  background-color: var(--color-primary-ultralight);
+  color: var(--color-text-secondary);
+}
+
+.conversation-bubble--user {
+  align-self: flex-end;
+  border-radius: var(--radius-card) var(--radius-card) var(--radius-sm) var(--radius-card);
+  background-color: var(--color-primary);
+  color: var(--color-text-on-dark);
+}
+
+.conversation-input {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-sm);
+  padding: 6px 6px 6px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-bg-main);
+}
+
+/* min-width:0 + ellipsis: el placeholder nunca desborda a 320–360px. */
+.conversation-input__placeholder {
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--text-small);
+  color: var(--color-text-tertiary);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.conversation-send {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-circle);
+  background-color: var(--color-primary);
+  color: var(--color-text-on-dark);
+}
+
+/* ==========================================================================
+   S5 · Process — tres pasos sobre fondo de sección (SPEC §2 S5)
+   ========================================================================== */
+
+.process {
+  background-color: var(--color-bg-section);
+}
+
+/* Titular en una línea y párrafo a 600px (SPEC §2 S5). */
+.process-title {
+  max-width: 32ch;
+}
+
+.process-lede {
+  max-width: 600px;
+}
+
+/* Una columna hasta 1024px; tres en desktop. Las cards se estiran a la misma
+   altura por el align-items:stretch por defecto de la rejilla. */
+.process-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 1024px) {
+  .process-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.process-card {
+  display: flex;
+  flex-direction: column;
+  padding: var(--gap-lg);
+}
+
+/* --- Visual: maqueta de UI en azules y grises (decorativa) ---------------- */
+
+.process-visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--media-process-h);
+  margin-bottom: var(--gap-md);
+}
+
+.process-visual svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Rellenos y trazos en un solo sitio: el HTML no lleva ni un color literal. */
+.process-visual__surface { fill: var(--color-bg-section); }
+.process-visual__ink { fill: var(--color-text-tertiary); }
+.process-visual__track { fill: var(--color-border); }
+.process-visual__panel { fill: var(--color-primary-ultralight); }
+.process-visual__bar { fill: var(--color-primary); }
+.process-visual__bar--dark { fill: var(--color-primary-dark); }
+.process-visual__bar--grey { fill: var(--color-text-tertiary); }
+.process-visual__node { fill: var(--color-primary); }
+.process-visual__node--soft { fill: var(--color-primary-light); }
+.process-visual__area { fill: var(--color-primary-ultralight); }
+
+.process-visual__ring {
+  fill: none;
+  stroke: var(--color-border);
+  stroke-width: 1.5;
+}
+
+.process-visual__grid {
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+
+.process-visual__line {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* --- Texto de la card (SPEC §2 S5) --------------------------------------- */
+
+.process-step {
+  font-size: 0.875rem;              /* 14px */
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  color: var(--color-text-tertiary);
+}
+
+.process-card__title {
+  margin-top: 6px;
+  font-size: clamp(1.25rem, 1.2rem + 0.2vw, 1.375rem);   /* 20 → 22px */
+}
+
+.process-card__text {
+  margin-top: 8px;
+  font-size: 0.9375rem;             /* 15px */
+  line-height: var(--leading-body);
+}
+
+/* Nota honesta sobre los visuales (mismo criterio que "Sample data" en S6). */
+.process-note {
+  margin-top: var(--gap-lg);
+  font-size: var(--text-small);
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+
+/* partial: 26-metrics.css */
+/* ============================================================================
+   26-metrics.css — Fase 4 · S6 "Metrics bento" (SPEC §2/S6, CONTRACT §1)
+   Solo tokens de 00-tokens.css: cero hexadecimales nuevos.
+   Prefijo .metrics-*; reutiliza .section, .container, .section-head*,
+   .overline-chip, .card, .grid y .js-reveal* de 05-base.css.
+   Dataviz: retícula 1px, trazo de dato 1.5, etiquetas 10px en el viewBox
+   (≈11–13px reales al escalar la tarjeta). Esas etiquetas son la única escala
+   del dato, así que van en --color-text-secondary (7.58:1, AA): el terciario
+   se quedaba en 2.56:1 (QA B1).
+   ========================================================================== */
+
+/* --------------------------------------------------------------- sección -- */
+/* Cierre (QA m3): la referencia visual muestra el bento sobre gris con las
+   cards en blanco; en blanco quedaba flotando entre S5 y S7, que sí son grises. */
+.metrics { background-color: var(--color-bg-section); }
+
+/* Enlace de cabecera: 15px/500 (SPEC §2/S6). Cierre (QA B3): al no existir
+   destino real el elemento ya no es un <a>, pero conserva el aspecto. El color
+   pasa a --color-primary-dark por AA: el azul base da 3.68:1 a 15px (QA M1). */
+.metrics-link {
+  font-size: 0.9375rem;
+  font-weight: var(--weight-medium);
+  color: var(--color-primary-dark);
+  white-space: nowrap;
+}
+
+/* Móvil/tablet: bloque a la izquierda, enlace al extremo derecho. */
+.metrics-head .metrics-link { align-self: flex-end; }
+
+@media (min-width: 1024px) {
+  /* En desktop lo coloca la rejilla de .section-head--split. */
+  .metrics-head .metrics-link { align-self: end; }
+}
+
+/* ------------------------------------------------- rejilla del bento (S6) --
+   SPEC §2/S6: 1 columna en móvil y 3 en desktop (breakpoint de SPEC §1.5).
+   Cierre (QA m6a): se elimina la rejilla de 2 columnas a 768px, que la SPEC
+   no autorizaba. */
+.metrics-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+@media (min-width: 1024px) {
+  .metrics-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* ------------------------------------------------------- card de métrica --
+   Sobre .card (padding 24px, borde --color-border-light, radio 16px). */
+.metrics-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+}
+
+/* Asimetría por clase: la primera fila lleva más peso visual y una fila
+   extra de sub-métricas; la segunda fila respira más y su gráfico es menor. */
+.metrics-card--lead .metrics-card__value { font-size: 1.75rem; }
+.metrics-card--compact { gap: 10px; }
+.metrics-card--compact .metrics-card__visual { max-width: 300px; }
+
+.metrics-card__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.metrics-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-primary-ultralight);
+  color: var(--color-primary);
+}
+
+.metrics-card__icon svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Título de card a 16px/600 en sans (SPEC §2/S6), no el H3 serif base. */
+.metrics-card__title {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: var(--weight-semibold);
+  line-height: 1.3;
+  letter-spacing: normal;
+}
+
+.metrics-card__value {
+  font-size: 1.625rem;
+  font-weight: var(--weight-semibold);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.metrics-card__caption {
+  font-size: var(--text-small);
+  color: var(--color-text-secondary);
+}
+
+/* ------------------------------------------------------ lienzo del gráfico --
+   width:100% + viewBox: el SVG se adapta sin desbordes a 1 columna. */
+.metrics-card__visual {
+  width: 100%;
+  max-width: 360px;
+  margin-inline: auto;
+}
+
+.metrics-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 260 / 120;
+}
+
+.metrics-donut {
+  max-width: 150px;
+  aspect-ratio: 1;
+}
+
+/* ------------------------------------------------- sub-métricas y footer -- */
+.metrics-card__split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+
+.metrics-card__split-item {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.metrics-card__split dt {
+  font-size: var(--text-small);
+  color: var(--color-text-tertiary);
+}
+
+.metrics-card__split dd {
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Pie siempre abajo: las cards de una fila igualan altura. */
+.metrics-card__footer {
+  margin-top: auto;
+  font-size: var(--text-small);
+  color: var(--color-text-tertiary);
+}
+
+.metrics-note {
+  margin-top: var(--gap-md);
+  font-size: var(--text-small);
+  color: var(--color-text-tertiary);
+}
+
+/* ------------------------------------------------- voz gráfica del dataviz --
+   Un único idioma visual para los 6 gráficos. */
+.metrics-svg__label {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: var(--weight-medium);
+  /* QA B1: rótulos de eje a 11–13px reales. --color-text-tertiary daba 2.56:1
+     sobre blanco y 2.45:1 sobre gris; el secundario da 7.58:1 / 7.24:1. */
+  fill: var(--color-text-secondary);
+}
+
+.metrics-svg__value {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: var(--weight-semibold);
+  fill: var(--color-text-secondary);
+}
+
+.metrics-svg__score {
+  font-family: var(--font-sans);
+  font-size: 26px;
+  font-weight: var(--weight-semibold);
+  fill: var(--color-text-primary);
+}
+
+.metrics-svg__grid {
+  stroke: var(--color-border-light);
+  stroke-width: 1;
+}
+
+.metrics-svg__axis {
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+
+.metrics-svg__line {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.metrics-svg__bar { fill: var(--color-primary-light); }
+.metrics-svg__bar--peak { fill: var(--color-primary); }
+
+.metrics-svg__bar-move { fill: var(--color-accent-green); }
+.metrics-svg__bar-move--peak { fill: var(--color-success); }
+
+.metrics-svg__dot { fill: var(--color-primary); }
+
+.metrics-svg__area { fill: url(#metrics-energy-fill); }
+.metrics-svg__stop-a { stop-color: var(--color-primary-light); stop-opacity: 0.85; }
+.metrics-svg__stop-b { stop-color: var(--color-primary-light); stop-opacity: 0; }
+
+.metrics-svg__track {
+  fill: none;
+  stroke: var(--color-primary-light);
+  stroke-width: 10;
+}
+
+.metrics-svg__arc {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 10;
+  stroke-linecap: round;
+}
+
+.metrics-svg__cell-0 { fill: var(--color-border); }
+.metrics-svg__cell-1 { fill: var(--color-primary-light); }
+.metrics-svg__cell-2 { fill: var(--color-primary); }
+.metrics-svg__cell-3 { fill: var(--color-primary-dark); }
+
+/* partial: 35-mid2.css */
+/* ============================================================================
+   35-mid2.css — Fase 5 · S7 Pricing · S8 Blog (carril) · S9 FAQ
+   Solo tokens de 00-tokens.css: cero hexadecimales y cero funciones de color
+   escritas a mano. Ninguna regla se fuerza con la palabra clave de prioridad.
+   Las clases de 05-base.css se COMBINAN, nunca se redefinen.
+   Ningún hijo directo de .js-reveal-group declara `transition` propio: eso
+   pisaría la transición del revelado (CONTRACT §3.1).
+   ========================================================================== */
+
+/* ============================================================ S7 · PRICING ==
+   Fondo tintado; una columna centrada hasta 1024px y tres columnas con
+   filas compartidas (subgrid) desde ahí, para que los precios y los CTA
+   queden alineados ópticamente entre cards. */
+
+.pricing { background-color: var(--color-bg-section); }
+
+.pricing-grid {
+  grid-template-columns: minmax(0, 1fr);
+  padding-top: 18px;                 /* aire para el badge que sobresale */
+}
+
+.pricing-card {
+  --pricing-pad: 28px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0;                            /* el ritmo lo marcan los márgenes de abajo */
+  width: 100%;
+  max-width: 460px;
+  margin-inline: auto;
+  padding: var(--pricing-pad);
+  border-radius: var(--radius-card-lg);   /* 20px, SPEC §1.4 / §2-S7 */
+}
+
+/* La destacada se distingue por TEXTO (badge, nombre y CTA propios) y por
+   estructura (borde de 2px y elevación mayor), no solo por color. El padding
+   baja 1px para que su contenido quede a la misma altura que en las demás. */
+.pricing-card--featured {
+  border-width: 2px;
+  border-color: var(--color-primary);
+  padding: calc(var(--pricing-pad) - 1px);
+  box-shadow: var(--shadow-hover);
+}
+
+.pricing-card__badge {
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 14px;
+  border-radius: var(--radius-pill);
+  /* --color-primary-dark y no --color-primary: el texto blanco de 11px
+     necesita 4.5:1 y el azul base solo alcanza 3.7:1 (AA). */
+  background-color: var(--color-primary-dark);
+  color: var(--color-text-on-dark);
+  font-size: var(--text-overline);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-sub);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.pricing-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: start;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-circle);
+  background-color: var(--color-primary-ultralight);
+  color: var(--color-primary);
+}
+
+.pricing-card--featured .pricing-card__icon {
+  background-color: var(--color-primary-light);
+}
+
+.pricing-card__name {
+  margin-top: 20px;
+  font-family: var(--font-sans);
+  font-size: 1.125rem;               /* 18px/600, SPEC §2-S7 */
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-sub);
+}
+
+.pricing-card__desc {
+  margin-top: 8px;
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+}
+
+.pricing-card__price {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  margin-top: var(--gap-md);
+}
+
+.pricing-card__currency {
+  align-self: flex-start;            /* el "$" sube al alto de la cifra */
+  margin-top: 0.4em;
+  font-size: 1.25rem;                /* 20px sans, SPEC §2-S7 */
+  font-weight: var(--weight-medium);
+  line-height: 1;
+}
+
+.pricing-card__amount {
+  font-family: var(--font-serif);
+  font-size: var(--text-price);      /* 36 → 48px serif */
+  font-weight: var(--weight-bold);
+  line-height: 1;
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-text-primary);
+}
+
+.pricing-card__period {
+  margin-left: 4px;
+  font-size: var(--text-small);
+  /* SPEC pide terciario; aquí va secondary porque "/month" y "pricing" son
+     información de facturación y el terciario se queda en 2.5:1 (falla AA). */
+  color: var(--color-text-secondary);
+}
+
+.pricing-card__divider {
+  height: 1px;
+  margin: 20px 0;
+  border: 0;
+  background-color: var(--color-border-light);
+}
+
+.pricing-features {
+  display: grid;
+  gap: var(--gap-sm);                /* 12px, SPEC §2-S7 */
+  align-content: start;              /* con subgrid la fila estira: no separa */
+}
+
+.pricing-feature {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--gap-sm);
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+  color: var(--color-text-secondary);
+}
+
+.pricing-feature__check {
+  width: 16px;
+  height: 16px;
+  margin-top: 0.15em;
+  color: var(--color-success);
+}
+
+.pricing-cta { margin-top: var(--gap-lg); }
+
+/* Respuesta al puntero y al foco: sombra y borde, sin transform, para no romper
+   la alineación de las filas compartidas. Cierre (QA m4): la elevación de
+   sombra que SPEC §1.4 pide para el hover de card faltaba aquí. */
+.pricing-card:hover {
+  border-color: var(--color-border);
+  box-shadow: var(--shadow-hover);
+}
+
+.pricing-card:focus-within {
+  border-color: var(--color-border);
+  box-shadow: var(--shadow-hover);
+}
+
+.pricing-card--featured:hover,
+.pricing-card--featured:focus-within { border-color: var(--color-primary-dark); }
+
+@media (min-width: 1024px) {
+  .pricing-card { --pricing-pad: 36px; max-width: none; }   /* SPEC §2-S7 */
+  .pricing-card--featured { padding: calc(var(--pricing-pad) - 1px); }
+
+  .pricing-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto auto auto auto auto 1fr auto;
+    /* La separación vertical la dan los márgenes internos: con subgrid, un
+       row-gap distinto de 0 se sumaría entre las 7 filas heredadas. */
+    column-gap: var(--gap-md);
+    row-gap: 0;
+  }
+
+  /* Cada card hereda las 7 filas: icono · nombre · descripción · precio ·
+     divisor · features (1fr) · CTA. Así el precio y el botón coinciden en
+     las tres columnas aunque el número de features cambie. */
+  @supports (grid-template-rows: subgrid) {
+    .pricing-card {
+      grid-row: span 7;
+      display: grid;
+      grid-template-rows: subgrid;
+    }
+  }
+}
+
+/* =============================================================== S8 · BLOG == */
+
+.blog {
+  background-color: var(--color-bg-main);
+  /* A partir de 1024px .container pierde su padding lateral (05-base.css), así
+     que los 4px de sangrado del carril dejaban de tener cojín y el documento
+     ganaba 4px de scroll horizontal: medido en Chrome a 1024, 1100 y 1152, y
+     ausente a 1280 porque ahí el contenedor ya está centrado con margen
+     exterior. `clip` recorta únicamente el área de padding del carril, de modo
+     que ninguna card, sombra visible ni anillo de foco cambia de sitio. */
+  overflow-x: clip;
+}
+
+/* Cierre (QA B3): "View all" ya no es un enlace (no hay página de archivo), así
+   que no debe invitar al clic: conserva el aspecto del botón fantasma pero con
+   el cursor normal. */
+.blog-view-all { flex: none; cursor: default; }
+
+.blog-rail {
+  display: flex;
+  gap: 20px;                         /* SPEC §2-S8 */
+  overflow-x: auto;
+  overflow-y: hidden;                /* la elevación del hover cabe en el padding */
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 4px;
+  margin-inline: -4px;               /* el padding no desalinea el carril */
+  padding: 16px 4px 28px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.blog-card {
+  position: relative;
+  flex: 0 0 var(--rail-card-w-sm);   /* 280px en móvil */
+  scroll-snap-align: start;
+}
+
+@media (min-width: 768px) {
+  .blog-card { flex-basis: var(--rail-card-w); }   /* 340px */
+}
+
+/* Cierre (QA B3): las cards ya no envuelven un enlace (los tres títulos
+   apuntaban al mismo #blog), así que el realce queda en el hover del puntero,
+   que es lo que SPEC §1.4 pide para las cards. */
+.blog-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-hover);
+  border-color: var(--color-border);
+}
+
+.blog-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+}
+
+.blog-card__cat { align-self: flex-start; }   /* el chip no se estira */
+
+.blog-card__title,
+.blog-card__excerpt {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.blog-card__title {
+  font-size: 1.25rem;                /* serif 20px, SPEC §2-S8 */
+  line-height: 1.35;
+}
+
+.blog-card__meta {
+  margin-top: auto;                  /* "5 min read" al pie de todas las cards */
+  /* SPEC pide terciario; secondary por contraste AA (terciario = 2.5:1). */
+  color: var(--color-text-secondary);
+}
+
+.blog-rail-controls {
+  display: none;                     /* móvil: el carril se arrastra */
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: var(--gap-md);
+}
+
+/* Botones del carril (CONTRACT §3.5): solo en desktop y con JS. La fase 6 los
+   muestra u oculta con [hidden] según la posición del scroll; :not([hidden])
+   evita pisar el `[hidden] { display: none }` de la base. */
+.rail-btn { display: none; }
+
+@media (min-width: 1024px) {
+  .blog-rail-controls { display: flex; }
+
+  .rail-btn:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-circle);
+    background-color: var(--color-bg-main);
+    color: var(--color-text-primary);
+    transition: background-color var(--duration-base) var(--ease),
+                border-color var(--duration-base) var(--ease);
+  }
+
+  .rail-btn:not([hidden]):hover {
+    border-color: var(--color-text-secondary);
+    background-color: var(--color-bg-section);
+  }
+
+  .no-js .blog-rail-controls { display: none; }
+}
+
+/* Desde 1280px el carril ya muestra las tres cards completas (3 × 340px +
+   2 × 20px = 1060px dentro de un contenedor de 1200px): no hay nada que
+   desplazar y los botones sobran. */
+@media (min-width: 1280px) {
+  .blog-rail-controls { display: none; }
+}
+
+/* ================================================================ S9 · FAQ == */
+
+.faq { background-color: var(--color-bg-section); }
+
+.faq-list {
+  max-width: 720px;                  /* SPEC §2-S9 */
+  margin-inline: auto;
+}
+
+.faq-item { border-bottom: 1px solid var(--color-border-light); }
+
+.faq-question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-md);
+  padding: 20px 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-body-lg);    /* 16 → 17px/500, SPEC §2-S9 */
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-sub);
+  color: var(--color-text-primary);
+  list-style: none;                  /* sin marcador nativo */
+  transition: color var(--duration-base) var(--ease);
+}
+
+.faq-question::-webkit-details-marker { display: none; }
+
+.faq-question:hover { color: var(--color-primary-dark); }
+
+/* Objetivo táctil: 34px de círculo dentro de un <summary> de ≥64px de alto
+   (QA m5: eran 28px, por debajo de los 44px recomendados para el conjunto). */
+.faq-toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-circle);
+  color: var(--color-text-secondary);
+  transition: transform var(--duration-base) var(--ease),
+              color var(--duration-base) var(--ease),
+              border-color var(--duration-base) var(--ease);
+}
+
+.faq-item[open] .faq-toggle {
+  transform: rotate(180deg);
+  border-color: var(--color-primary-light);
+  color: var(--color-primary-dark);
+}
+
+.faq-question:hover .faq-toggle { border-color: var(--color-text-secondary); }
+
+.faq-answer { padding: 0 0 20px; }
+
+.faq-answer p {
+  font-size: 0.9375rem;              /* 15px, SPEC §2-S9 */
+  line-height: var(--leading-read);  /* 1.7 */
+  color: var(--color-text-secondary);
+}
+
+/* La apertura se anima con CSS puro (sin JS); el cierre es inmediato. Con
+   prefers-reduced-motion la base ya deja la animación en 0.01ms. */
+.faq-item[open] .faq-answer {
+  animation: faq-open var(--duration-base) var(--ease) both;
+}
+
+@keyframes faq-open {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@media (min-width: 768px) {
+  .faq-answer { padding-right: 44px; }   /* alinea el texto con la pregunta */
+}
+
+/* partial: 45-tail.css */
+/* ============================================================================
+   45-tail.css — Fase 6 · S10 (CTA) y S11 (newsletter + footer)
+   Solo tokens de 00-tokens.css. Prohibido: redefinir :root, html, body, * o
+   clases de 05-base.css; hexadecimales nuevos; estilos inline; !important
+   fuera de bloques prefers-reduced-motion.
+   La deriva de nubes se declara sin media query propia: 05-base.css ya la
+   neutraliza con prefers-reduced-motion (animation: none, fase de cierre) y el
+   JS la pausa cuando el CTA sale del viewport.
+   ========================================================================== */
+
+/* ============================================================ S10 · CTA ==== */
+
+.cta {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background-image: linear-gradient(180deg,
+    var(--color-bg-main) 0%,
+    var(--color-primary-ultralight) 100%);
+}
+
+/* ----------------------------------------------- nubes decorativas SVG --- */
+.cta-clouds {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cta-cloud {
+  position: absolute;
+  display: block;
+  height: auto;
+  color: var(--color-primary-light);
+  opacity: 0.4;
+  animation: cta-drift var(--duration-drift) var(--ease) infinite alternate;
+  will-change: transform;
+}
+
+/* Parcialmente fuera de pantalla, como en el hero (bookend visual). */
+.cta-cloud--a {
+  top: -8%;
+  left: -14%;
+  width: min(480px, 62vw);
+}
+
+.cta-cloud--b {
+  right: -12%;
+  bottom: -6%;
+  width: min(420px, 56vw);
+  opacity: 0.3;
+  animation-direction: alternate-reverse;
+}
+
+.cta-cloud--c {
+  top: 34%;
+  right: -28%;
+  width: min(520px, 70vw);
+  opacity: 0.2;
+  animation-delay: -12s;
+}
+
+@media (max-width: 767px) {
+  .cta-cloud--c { display: none; }
+
+  .cta-cloud--a,
+  .cta-cloud--b {
+    opacity: 0.28;
+  }
+}
+
+@keyframes cta-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(34px, -14px, 0); }
+}
+
+/* El JS añade .is-paused cuando el CTA sale del viewport (SPEC §4: sin
+   animaciones continuas fuera de viewport, riesgo 3 de la auditoría). */
+.cta-clouds.is-paused .cta-cloud { animation-play-state: paused; }
+
+/* --------------------------------------------------------------- contenido -- */
+.cta-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  max-width: 720px;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.cta-glyph {
+  display: block;
+  color: var(--color-primary);
+  opacity: 0.85;
+}
+
+.cta-glyph svg {
+  width: clamp(34px, 3vw, 48px);
+  height: auto;
+}
+
+.cta-title {
+  max-width: 22ch;
+  font-size: var(--text-h2);
+  line-height: var(--leading-heading);
+}
+
+.cta-lede {
+  max-width: 520px;
+  font-size: var(--text-body-lg);
+  line-height: var(--leading-read);
+}
+
+.cta-button {
+  margin-top: 12px;
+}
+
+/* ======================================================= S11 · Footer ===== */
+
+.site-footer {
+  position: relative;
+  padding-block: var(--section-space);
+  background-color: var(--color-bg-dark);
+  color: var(--color-text-on-dark);
+  overflow: hidden;
+}
+
+@media (min-width: 1024px) {
+  .site-footer { padding-block: 80px; }
+}
+
+/* Dos columnas en desktop: izquierda titular + links, derecha el formulario. */
+.site-footer__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap-lg);
+}
+
+@media (min-width: 1024px) {
+  .site-footer__grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+    column-gap: 64px;
+    row-gap: 56px;
+    align-items: start;
+  }
+
+  .newsletter { grid-column: 2; grid-row: 1; }
+}
+
+.newsletter-title {
+  font-family: var(--font-serif);
+  font-size: var(--text-h3-sm);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-card);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-text-on-dark);
+  max-width: 22ch;
+  text-wrap: balance;
+}
+
+@media (min-width: 1024px) {
+  .newsletter-title { max-width: 30ch; }
+}
+
+/* Columna izquierda: titular y, bajo él, las columnas de links. */
+.site-footer__left {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-md);
+}
+
+/* -------------------------------------------------------- columnas de links -- */
+.site-footer__links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap-lg) var(--gap-md);
+}
+
+@media (min-width: 768px) {
+  .site-footer__links { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.footer-col__title {
+  margin-bottom: 16px;
+  font-family: var(--font-sans);
+  font-size: var(--text-overline);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-sub);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  /* SPEC §2/S11 pedía 0.4, que a 11–12px se queda en 3.81:1. El token legal
+     (0.5 → 5.24:1) mantiene el título por debajo de los enlaces (0.6) y pasa
+     AA. Cierre: QA M2. */
+  color: var(--on-dark-legal);
+}
+
+.footer-col__list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.footer-link {
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+  color: var(--on-dark-strong);
+  transition: color var(--duration-base) var(--ease);
+}
+
+.footer-link:hover { color: var(--color-text-on-dark); }
+
+.footer-link:focus-visible {
+  outline: 2px solid var(--color-text-on-dark);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------- newsletter -- */
+.newsletter {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.newsletter__text {
+  max-width: 46ch;
+  font-size: var(--text-small);
+  line-height: var(--leading-read);
+  color: var(--on-dark-strong);
+}
+
+.newsletter-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+}
+
+.newsletter-form input[type="email"] {
+  width: 100%;
+  min-width: 0;
+  padding: 14px 24px;
+  border: 1px solid var(--on-dark-hairline);
+  border-radius: var(--radius-pill);
+  background-color: var(--on-dark-wash);
+  color: var(--color-text-on-dark);
+  font-family: var(--font-sans);
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+  /* Los CTA de pricing saltan aquí por ancla: sin esto el header fijo taparía
+     el campo (mismo criterio que .section en 05-base.css). */
+  scroll-margin-top: calc(var(--header-h) + 24px);
+  transition: border-color var(--duration-base) var(--ease),
+              background-color var(--duration-base) var(--ease),
+              box-shadow var(--duration-base) var(--ease);
+}
+
+.newsletter-form input[type="email"]::placeholder {
+  color: var(--on-dark-faint);
+  opacity: 1;
+}
+
+.newsletter-form input[type="email"]:hover {
+  border-color: var(--on-dark-strong);
+}
+
+.newsletter-form input[type="email"]:focus-visible {
+  outline: 2px solid var(--color-text-on-dark);
+  outline-offset: 2px;
+  border-color: var(--color-text-on-dark);
+  background-color: var(--on-dark-hairline);
+}
+
+/* Error de validación marcado por el JS con aria-invalid (CONTRACT §3.6). */
+.newsletter-form input[type="email"][aria-invalid="true"] {
+  border-color: var(--color-accent-yellow);
+  background-color: var(--on-dark-hairline);
+}
+
+/* Cierre (QA M1): texto a 13–14px/500 → necesita 4.5:1. --color-primary-dark
+   da 5.17:1 con blanco (el azul base solo 3.68:1). Mismo criterio que el .btn
+   base; el hover responde con elevación porque el tono ya está en el extremo
+   oscuro de la paleta. */
+.newsletter-form button[type="submit"] {
+  padding: 14px 28px;
+  border: 1px solid var(--color-primary-dark);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary-dark);
+  color: var(--color-text-on-dark);
+  font-family: var(--font-sans);
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-small);
+  white-space: nowrap;
+  transition: background-color var(--duration-base) var(--ease),
+              border-color var(--duration-base) var(--ease),
+              box-shadow var(--duration-base) var(--ease),
+              transform var(--duration-base) var(--ease);
+}
+
+.newsletter-form button[type="submit"]:hover {
+  background-color: var(--color-primary-dark);
+  border-color: var(--color-primary-dark);
+  box-shadow: var(--shadow-hover);
+  transform: scale(1.02);
+}
+
+.newsletter-form button[type="submit"]:active { transform: scale(0.99); }
+
+.newsletter-form button[type="submit"]:focus-visible {
+  outline: 2px solid var(--color-text-on-dark);
+  outline-offset: 2px;
+}
+
+/* Envío en curso: el JS pone aria-busy (CONTRACT §3.6). */
+.newsletter-form button[type="submit"][aria-busy="true"] {
+  opacity: 0.55;
+  cursor: progress;
+  transform: none;
+}
+
+.newsletter-form button[type="submit"][aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+/* El mensaje ocupa la fila completa bajo el campo y el botón. */
+.newsletter-form .form-msg {
+  grid-column: 1 / -1;
+  color: var(--on-dark-strong);
+}
+
+.newsletter-form .form-msg[data-state="error"] { color: var(--color-accent-yellow); }
+.newsletter-form .form-msg[data-state="success"] { color: var(--color-accent-green); }
+
+.newsletter__note {
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+  color: var(--on-dark-legal);
+}
+
+@media (max-width: 479px) {
+  .newsletter-form { grid-template-columns: minmax(0, 1fr); }
+  .newsletter-form button[type="submit"] { width: 100%; }
+}
+
+/* --------------------------------------------------------- logo gigante --- */
+.site-footer__watermark {
+  margin-block: clamp(48px, 7vw, 88px) clamp(20px, 3vw, 32px);
+  font-family: var(--font-serif);
+  font-size: var(--text-watermark);
+  font-weight: var(--weight-bold);
+  line-height: 0.9;
+  letter-spacing: var(--tracking-tight);
+  color: var(--on-dark-watermark);
+  user-select: none;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------- pie legal --- */
+.site-footer__bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-top: 28px;
+  border-top: 1px solid var(--on-dark-wash);
+}
+
+@media (min-width: 768px) {
+  .site-footer__bottom {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+  }
+}
+
+.site-footer__legal {
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+  color: var(--on-dark-legal);
+}
+
+.site-footer__sep { padding-inline: 4px; }
+
+.footer-social {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Objetivo táctil de 44×44 (QA m5: eran 40×40); el gap de 16px lo absorbe. */
+.footer-social__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-circle);
+  color: var(--on-dark-faint);
+  transition: color var(--duration-base) var(--ease),
+              background-color var(--duration-base) var(--ease);
+}
+
+.footer-social__link:hover {
+  color: var(--color-text-on-dark);
+  background-color: var(--on-dark-wash);
+}
+
+.footer-social__link:focus-visible {
+  outline: 2px solid var(--color-text-on-dark);
+  outline-offset: 2px;
+}
+
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+<!-- partial: 10-header.html -->
+  <!-- Fase 2 · S1 Cabecera (SPEC §2/S1 · CONTRACT §3.4).
+       Contrato de anclas que consumen las fases 3–6:
+       #hero (S2) · #philosophy (S3) · #conversation (S4) · #process (S5) ·
+       #metrics (S6) · #pricing (S7) · #blog (S8) · #faq (S9).
+       El drawer móvil expone .mobile-nav__panel: el clic fuera del panel llega a
+       #mobile-nav (event.target === mobileNav) para cerrar desde 90-app.js. -->
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="site-header__logo" href="#hero">wellora</a>
+
+      <nav class="nav" aria-label="Primary">
+        <ul class="nav__list">
+          <li><a class="nav__link" href="#philosophy">Wellness</a></li>
+          <li><a class="nav__link" href="#process">Programs</a></li>
+          <li><a class="nav__link" href="#blog">Blog</a></li>
+          <li>
+            <a class="nav__link" href="#faq">
+              More
+              <svg class="nav__chevron" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+                <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </a>
+          </li>
+        </ul>
+        <a class="btn btn--primary btn--sm nav__cta" href="#pricing">Start Your Journey</a>
+      </nav>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu">
+        <span class="nav-toggle-bar" aria-hidden="true"></span>
+        <span class="nav-toggle-bar" aria-hidden="true"></span>
+        <span class="nav-toggle-bar" aria-hidden="true"></span>
+      </button>
+    </div>
+
+    <div id="mobile-nav" class="mobile-nav" hidden>
+      <div class="mobile-nav__panel">
+        <ul class="mobile-nav__list">
+          <li><a class="mobile-nav__link" href="#philosophy">Wellness</a></li>
+          <li><a class="mobile-nav__link" href="#process">Programs</a></li>
+          <li><a class="mobile-nav__link" href="#blog">Blog</a></li>
+          <li><a class="mobile-nav__link" href="#faq">More</a></li>
+        </ul>
+        <a class="btn btn--primary btn--wide mobile-nav__cta" href="#pricing">Start Your Journey</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+<!-- partial: 12-hero.html -->
+    <!-- Fase 2 · S2 Hero (SPEC §2/S2 · CONTRACT §3.2/§3.3).
+         El reveal lo gobierna 90-app.js sobre .hero-content (hijos directos en orden
+         natural: chip → titular → párrafo → CTAs → polaroids). Las nubes son SVG de
+         autoría propia con aria-hidden y deriva lenta anulada con reduced-motion. -->
+    <section class="hero" id="hero" aria-labelledby="hero-title">
+      <div class="hero-clouds" aria-hidden="true">
+        <svg class="hero-cloud hero-cloud--a" viewBox="0 0 620 300" width="620" height="300" aria-hidden="true" focusable="false">
+          <g fill="currentColor">
+            <rect x="60" y="168" width="500" height="112" rx="56"></rect>
+            <ellipse cx="182" cy="172" rx="122" ry="96"></ellipse>
+            <ellipse cx="312" cy="138" rx="140" ry="120"></ellipse>
+            <ellipse cx="442" cy="180" rx="110" ry="84"></ellipse>
+          </g>
+        </svg>
+        <svg class="hero-cloud hero-cloud--b" viewBox="0 0 520 280" width="520" height="280" aria-hidden="true" focusable="false">
+          <g fill="currentColor">
+            <rect x="48" y="158" width="424" height="100" rx="50"></rect>
+            <ellipse cx="168" cy="158" rx="110" ry="88"></ellipse>
+            <ellipse cx="300" cy="128" rx="120" ry="104"></ellipse>
+            <ellipse cx="392" cy="172" rx="88" ry="72"></ellipse>
+          </g>
+        </svg>
+        <svg class="hero-cloud hero-cloud--c" viewBox="0 0 460 240" width="460" height="240" aria-hidden="true" focusable="false">
+          <g fill="currentColor">
+            <rect x="40" y="140" width="380" height="84" rx="42"></rect>
+            <ellipse cx="142" cy="140" rx="96" ry="78"></ellipse>
+            <ellipse cx="258" cy="116" rx="104" ry="90"></ellipse>
+            <ellipse cx="350" cy="150" rx="80" ry="64"></ellipse>
+          </g>
+        </svg>
+      </div>
+
+      <div class="container hero-stage">
+        <div class="hero-content js-reveal-group">
+          <span class="overline-chip hero-chip"><span class="overline-chip__glyph" aria-hidden="true">✦</span>Holistic Wellness</span>
+
+          <h1 class="hero-title" id="hero-title">
+            <span class="hero-title__line">Feel <em>better</em> in your body.</span>
+            <span class="hero-title__line">Clearer in your mind.</span>
+          </h1>
+
+          <p class="hero-lede">A short, honest assessment pairs you with a guide who checks in every week, so the habits that change your sleep, energy and mood finally stick.</p>
+
+          <div class="hero-actions">
+            <a class="btn btn--primary hero-cta" href="#pricing">Start an Assessment</a>
+            <a class="btn btn--ghost hero-cta" href="#philosophy">Learn More</a>
+          </div>
+
+          <div class="hero-polaroids">
+            <div class="polaroid-slot polaroid-slot--1">
+              <figure class="polaroid">
+                <div class="media polaroid__frame">
+                  <img src="https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=400&amp;q=80&amp;auto=format&amp;fit=crop"
+                       alt="Woman sitting cross-legged on a mat during a quiet morning meditation"
+                       width="400" height="500" loading="eager" fetchpriority="high" decoding="async"
+                       onerror="this.classList.add('img-fallback')">
+                </div>
+              </figure>
+            </div>
+
+            <div class="polaroid-slot polaroid-slot--2">
+              <figure class="polaroid">
+                <div class="media polaroid__frame">
+                  <img src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=400&amp;q=80&amp;auto=format&amp;fit=crop"
+                       alt="Person holding a steady yoga pose in a sunlit studio"
+                       width="400" height="500" loading="eager" decoding="async"
+                       onerror="this.classList.add('img-fallback')">
+                </div>
+              </figure>
+            </div>
+
+            <div class="polaroid-slot polaroid-slot--3">
+              <figure class="polaroid">
+                <div class="media polaroid__frame">
+                  <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&amp;q=80&amp;auto=format&amp;fit=crop"
+                       alt="Runner resting between sets in a bright gym"
+                       width="400" height="500" loading="eager" decoding="async"
+                       onerror="this.classList.add('img-fallback')">
+                </div>
+              </figure>
+            </div>
+
+            <div class="polaroid-slot polaroid-slot--4">
+              <figure class="polaroid">
+                <div class="media polaroid__frame">
+                  <img src="https://images.unsplash.com/photo-1545205597-3d9d02c29597?w=400&amp;q=80&amp;auto=format&amp;fit=crop"
+                       alt="Person in activewear stretching outdoors after a training session"
+                       width="400" height="500" loading="eager" decoding="async"
+                       onerror="this.classList.add('img-fallback')">
+                </div>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+<!-- partial: 20-philosophy.html -->
+    <!-- ===========================================================================
+         S3 · Philosophy (Fase 3) — SPEC §2 S3
+         Chip + H2 en dos líneas ("shouldn't feel like" en cursiva editorial) +
+         párrafo de 640px máx. Fondo blanco; el aire lo pone .section (80/120).
+         ======================================================================== -->
+    <section class="section philosophy" id="philosophy" aria-labelledby="philosophy-title">
+      <div class="container">
+        <div class="section-head js-reveal-group">
+          <span class="overline-chip"><span class="overline-chip__glyph" aria-hidden="true">✦</span>OUR PHILOSOPHY</span>
+          <h2 class="section-head__title philosophy-title" id="philosophy-title">
+            <span>Wellness <em>shouldn't feel like</em></span>
+            <span>another thing to keep up with.</span>
+          </h2>
+          <p class="section-head__lede">
+            Most programs ask for more than a hard week can give. Wellora reads sleep, mood and
+            movement together, then suggests the smallest change that still moves things forward:
+            guidance you can keep, not another checklist to fall behind on.
+          </p>
+        </div>
+      </div>
+    </section>
+
+<!-- partial: 21-conversation.html -->
+    <!-- ===========================================================================
+         S4 · Conversation (Fase 3) — SPEC §2 S4
+         Título de sección a la izquierda en dos líneas + grid 60/40 (foto 4:5 /
+         contenido) con H3 serif de 28px y mock de chat decorativo: aria-hidden,
+         divs y ningún campo real.
+         ======================================================================== -->
+    <section class="section conversation" id="conversation" aria-labelledby="conversation-title">
+      <div class="container">
+        <div class="section-head section-head--start conversation-head js-reveal">
+          <h2 class="section-head__title conversation-title" id="conversation-title">
+            <span>Start with where you are.</span>
+            <span>Build from there.</span>
+          </h2>
+        </div>
+
+        <div class="grid conversation-grid js-reveal-group">
+          <div class="media conversation-media">
+            <img src="https://images.unsplash.com/photo-1518611012118-696072aa579a?w=800&q=80&auto=format&fit=crop"
+                 alt="Coach and client talking through a wellbeing check-in in a bright studio"
+                 width="800" height="1000" loading="lazy" decoding="async"
+                 onerror="this.classList.add('img-fallback')">
+          </div>
+
+          <div class="conversation-content">
+            <div class="flow conversation-intro">
+              <h3 class="conversation-subtitle">A conversation that starts with you.</h3>
+              <p class="conversation-lede">
+                No intake form and no score to chase. We start from what your week actually looked
+                like, then choose one change worth making — and one thing to leave alone for now.
+              </p>
+            </div>
+
+            <div class="conversation-mock" aria-hidden="true">
+              <div class="conversation-bubble conversation-bubble--coach">
+                How did this week land — sleep, energy, mood?
+              </div>
+              <div class="conversation-bubble conversation-bubble--user">
+                Sleep is steadier. Energy dips around 3pm.
+              </div>
+              <div class="conversation-input">
+                <span class="conversation-input__placeholder">Type your response…</span>
+                <span class="conversation-send">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <path d="M12 19V5"/>
+                    <path d="M5 12l7-7 7 7"/>
+                  </svg>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+<!-- partial: 22-process.html -->
+    <!-- ===========================================================================
+         S5 · Process (Fase 3) — SPEC §2 S5
+         Fondo --color-bg-section; chip + H2 "Small changes. Real progress." +
+         párrafo de 600px máx y 3 cards con maqueta SVG de 120px en azules y
+         grises (decorativas). Los visuales son maquetas: así se declara abajo.
+         ======================================================================== -->
+    <section class="section process" id="process" aria-labelledby="process-title">
+      <div class="container">
+        <div class="section-head js-reveal">
+          <span class="overline-chip"><span class="overline-chip__glyph" aria-hidden="true">✦</span>HOW IT WORKS</span>
+          <h2 class="section-head__title process-title" id="process-title">Small changes. <em>Real progress.</em></h2>
+          <p class="section-head__lede process-lede">
+            Three steps, no jargon. Each one takes a few minutes and ends with something you can
+            act on the same day.
+          </p>
+        </div>
+
+        <div class="grid process-grid js-reveal-group">
+          <article class="card process-card">
+            <div class="process-visual" aria-hidden="true">
+              <svg viewBox="0 0 240 120" aria-hidden="true" focusable="false">
+                <rect class="process-visual__surface" x="0" y="0" width="240" height="120" rx="12"/>
+                <rect class="process-visual__ink" x="16" y="16" width="72" height="7" rx="3.5"/>
+                <rect class="process-visual__track" x="16" y="36" width="208" height="8" rx="4"/>
+                <rect class="process-visual__bar" x="16" y="36" width="168" height="8" rx="4"/>
+                <rect class="process-visual__track" x="16" y="58" width="208" height="8" rx="4"/>
+                <rect class="process-visual__bar process-visual__bar--dark" x="16" y="58" width="124" height="8" rx="4"/>
+                <rect class="process-visual__track" x="16" y="80" width="208" height="8" rx="4"/>
+                <rect class="process-visual__bar process-visual__bar--grey" x="16" y="80" width="96" height="8" rx="4"/>
+                <rect class="process-visual__track" x="16" y="102" width="208" height="8" rx="4"/>
+                <rect class="process-visual__bar" x="16" y="102" width="148" height="8" rx="4"/>
+              </svg>
+            </div>
+            <span class="process-step">01</span>
+            <h3 class="card__title process-card__title">Wellness Assessment</h3>
+            <p class="card__text process-card__text">
+              A short, honest check-in across sleep, mood, movement and energy. Ten minutes, and no
+              right answers.
+            </p>
+          </article>
+
+          <article class="card process-card">
+            <div class="process-visual" aria-hidden="true">
+              <svg viewBox="0 0 240 120" aria-hidden="true" focusable="false">
+                <rect class="process-visual__surface" x="0" y="0" width="240" height="120" rx="12"/>
+                <rect class="process-visual__ink" x="16" y="14" width="88" height="7" rx="3.5"/>
+                <rect class="process-visual__panel" x="16" y="30" width="208" height="26" rx="8"/>
+                <circle class="process-visual__node" cx="31" cy="43" r="5"/>
+                <rect class="process-visual__bar process-visual__bar--dark" x="46" y="39" width="118" height="7" rx="3.5"/>
+                <circle class="process-visual__ring" cx="31" cy="71" r="5"/>
+                <rect class="process-visual__track" x="46" y="67" width="140" height="7" rx="3.5"/>
+                <circle class="process-visual__ring" cx="31" cy="99" r="5"/>
+                <rect class="process-visual__track" x="46" y="95" width="104" height="7" rx="3.5"/>
+              </svg>
+            </div>
+            <span class="process-step">02</span>
+            <h3 class="card__title process-card__title">Personal Guidance</h3>
+            <p class="card__text process-card__text">
+              You get a plan built around your week: one change to start with, one to skip for now,
+              and the reasoning behind both.
+            </p>
+          </article>
+
+          <article class="card process-card">
+            <div class="process-visual" aria-hidden="true">
+              <svg viewBox="0 0 240 120" aria-hidden="true" focusable="false">
+                <rect class="process-visual__surface" x="0" y="0" width="240" height="120" rx="12"/>
+                <line class="process-visual__grid" x1="16" y1="46" x2="224" y2="46"/>
+                <line class="process-visual__grid" x1="16" y1="72" x2="224" y2="72"/>
+                <line class="process-visual__grid" x1="16" y1="98" x2="224" y2="98"/>
+                <path class="process-visual__area" d="M16 100 L50 88 L84 92 L118 66 L152 56 L186 40 L216 30 L216 112 L16 112 Z"/>
+                <path class="process-visual__line" d="M16 100 L50 88 L84 92 L118 66 L152 56 L186 40 L216 30"/>
+                <circle class="process-visual__node--soft" cx="216" cy="30" r="9"/>
+                <circle class="process-visual__node" cx="216" cy="30" r="4"/>
+              </svg>
+            </div>
+            <span class="process-step">03</span>
+            <h3 class="card__title process-card__title">Ongoing Support</h3>
+            <p class="card__text process-card__text">
+              A weekly check-in that adjusts as life changes, so the plan still fits after the first
+              good fortnight.
+            </p>
+          </article>
+        </div>
+
+        <p class="process-note js-reveal">
+          The visuals above are illustrative mockups of the Wellora app — not screenshots of a live product.
+        </p>
+      </div>
+    </section>
+
+<!-- partial: 23-metrics.html -->
+    <!-- ============================================================================
+         23-metrics.html — Fase 4 · S6 "Metrics bento" (SPEC §2 / S6)
+         Dataviz: 6 gráficos SVG dibujados a mano (viewBox 0 0 260 120; dona 140).
+         Rejilla común: líneas en y=16 / y=56 / y=96 (base), etiquetas a 10px
+         (≈11–13px reales al escalar la tarjeta), trazo de dato 1.5, retícula 1.
+         Las barras se dibujan con radio 4px: la tapa sube 4px sobre el `y` inicial
+         del path, de modo que el valor se lee en `y - 4` (así lo confirman las
+         etiquetas de pico y los totales que declara cada aria-label).
+         El nombre accesible de cada gráfico lo da `role="img"` + `aria-label`
+         (sin <title> duplicado: QA m8).
+         Datos de demostración; sin afirmaciones médicas.
+         ========================================================================== -->
+    <section class="section metrics" id="metrics" aria-labelledby="metrics-title">
+      <div class="container">
+        <div class="section-head section-head--start section-head--split metrics-head js-reveal">
+          <span class="overline-chip"><span class="overline-chip__glyph" aria-hidden="true">✦</span>Holistic Tracking</span>
+          <h2 class="section-head__title" id="metrics-title">Better health starts with understanding the whole picture.</h2>
+          <!-- Cierre (QA B3): sin destino real. Antes era <a href="#metrics">, que
+               apuntaba a la sección que ya lo contiene (un tab-stop que no hacía
+               nada). Conserva el aspecto con <span>. -->
+          <span class="section-head__action metrics-link">Explore all metrics →</span>
+        </div>
+
+        <div class="grid metrics-grid js-reveal-group">
+
+          <!-- 01 · Sleep & Recovery — barras azul-celeste + media grande -->
+          <article class="card metrics-card metrics-card--lead">
+            <div class="metrics-card__head">
+              <span class="metrics-card__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.6A8 8 0 0 1 9.4 4 8 8 0 1 0 20 14.6Z"/></svg>
+              </span>
+              <h3 class="metrics-card__title">Sleep &amp; Recovery</h3>
+            </div>
+            <p class="metrics-card__value">8h 23m</p>
+            <div class="metrics-card__visual">
+              <svg class="metrics-svg" viewBox="0 0 260 120" role="img" aria-label="Sleep averaged 8 hours 23 minutes over the last 7 nights, ranging from 7 hours 45 minutes to 9 hours 20 minutes.">
+                <g class="metrics-svg__grid">
+                  <line x1="28" y1="16" x2="256" y2="16"/>
+                  <line x1="28" y1="56" x2="256" y2="56"/>
+                  <line class="metrics-svg__axis" x1="28" y1="96" x2="256" y2="96"/>
+                </g>
+                <text class="metrics-svg__label" x="24" y="19.5" text-anchor="end">10h</text>
+                <text class="metrics-svg__label" x="24" y="59.5" text-anchor="end">5h</text>
+                <text class="metrics-svg__label" x="24" y="99.5" text-anchor="end">0h</text>
+                <path class="metrics-svg__bar" d="M28 38 a4 4 0 0 1 4 -4 h10 a4 4 0 0 1 4 4 V96 H28 Z"/>
+                <path class="metrics-svg__bar" d="M63 32 a4 4 0 0 1 4 -4 h10 a4 4 0 0 1 4 4 V96 H63 Z"/>
+                <path class="metrics-svg__bar" d="M98 36 a4 4 0 0 1 4 -4 h10 a4 4 0 0 1 4 4 V96 H98 Z"/>
+                <path class="metrics-svg__bar" d="M133 27.34 a4 4 0 0 1 4 -4 h10 a4 4 0 0 1 4 4 V96 H133 Z"/>
+                <path class="metrics-svg__bar" d="M168 34 a4 4 0 0 1 4 -4 h10 a4 4 0 0 1 4 4 V96 H168 Z"/>
+                <path class="metrics-svg__bar metrics-svg__bar--peak" d="M203 25.34 a4 4 0 0 1 4 -4 h10 a4 4 0 0 1 4 4 V96 H203 Z"/>
+                <path class="metrics-svg__bar" d="M238 37.86 a4 4 0 0 1 4 -4 h10 a4 4 0 0 1 4 4 V96 H238 Z"/>
+                <text class="metrics-svg__label" x="37" y="112" text-anchor="middle">M</text>
+                <text class="metrics-svg__label" x="72" y="112" text-anchor="middle">T</text>
+                <text class="metrics-svg__label" x="107" y="112" text-anchor="middle">W</text>
+                <text class="metrics-svg__label" x="142" y="112" text-anchor="middle">T</text>
+                <text class="metrics-svg__label" x="177" y="112" text-anchor="middle">F</text>
+                <text class="metrics-svg__label" x="212" y="112" text-anchor="middle">S</text>
+                <text class="metrics-svg__label" x="247" y="112" text-anchor="middle">S</text>
+              </svg>
+            </div>
+            <dl class="metrics-card__split">
+              <div class="metrics-card__split-item"><dt>Deep</dt><dd>1h 52m</dd></div>
+              <div class="metrics-card__split-item"><dt>REM</dt><dd>1h 41m</dd></div>
+              <div class="metrics-card__split-item"><dt>Awake</dt><dd>24m</dd></div>
+            </dl>
+            <p class="metrics-card__footer">Last 7 nights · +12% vs last week</p>
+          </article>
+
+          <!-- 02 · Mental Wellbeing — sparkline ascendente -->
+          <article class="card metrics-card metrics-card--lead">
+            <div class="metrics-card__head">
+              <span class="metrics-card__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12h3.5l2.5-6 3.5 12 2.5-6H21"/></svg>
+              </span>
+              <h3 class="metrics-card__title">Mental Wellbeing</h3>
+            </div>
+            <p class="metrics-card__value">78/100</p>
+            <div class="metrics-card__visual">
+              <svg class="metrics-svg" viewBox="0 0 260 120" role="img" aria-label="Mental wellbeing score rose from 62 to 78 out of 100 over the last 7 days, averaging 69.">
+                <g class="metrics-svg__grid">
+                  <line x1="28" y1="16" x2="256" y2="16"/>
+                  <line x1="28" y1="56" x2="256" y2="56"/>
+                  <line class="metrics-svg__axis" x1="28" y1="96" x2="256" y2="96"/>
+                </g>
+                <text class="metrics-svg__label" x="24" y="19.5" text-anchor="end">100</text>
+                <text class="metrics-svg__label" x="24" y="59.5" text-anchor="end">70</text>
+                <text class="metrics-svg__label" x="24" y="99.5" text-anchor="end">40</text>
+                <polyline class="metrics-svg__line" points="28,66.67 66,62.67 104,64 142,56 180,53.33 218,49.33 256,45.33"/>
+                <circle class="metrics-svg__dot" cx="256" cy="45.33" r="3.2"/>
+              </svg>
+            </div>
+            <dl class="metrics-card__split">
+              <div class="metrics-card__split-item"><dt>Check-ins</dt><dd>7/7</dd></div>
+              <div class="metrics-card__split-item"><dt>Calm days</dt><dd>5/7</dd></div>
+              <div class="metrics-card__split-item"><dt>Current streak</dt><dd>12 days</dd></div>
+            </dl>
+            <p class="metrics-card__footer">Last 7 days · +6% vs last week</p>
+          </article>
+
+          <!-- 03 · Movement — barras verdes por día -->
+          <article class="card metrics-card metrics-card--lead">
+            <div class="metrics-card__head">
+              <span class="metrics-card__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 6.5v11M17.5 6.5v11M3 10v4M21 10v4M6.5 12h11"/></svg>
+              </span>
+              <h3 class="metrics-card__title">Movement</h3>
+            </div>
+            <p class="metrics-card__value">43 min/day</p>
+            <div class="metrics-card__visual">
+              <svg class="metrics-svg" viewBox="0 0 260 120" role="img" aria-label="Movement averaged 43 minutes of activity per day over the last 7 days, 300 minutes in total, peaking at 64 minutes on Saturday.">
+                <g class="metrics-svg__grid">
+                  <line x1="28" y1="16" x2="256" y2="16"/>
+                  <line x1="28" y1="56" x2="256" y2="56"/>
+                  <line class="metrics-svg__axis" x1="28" y1="96" x2="256" y2="96"/>
+                </g>
+                <text class="metrics-svg__label" x="24" y="19.5" text-anchor="end">80</text>
+                <text class="metrics-svg__label" x="24" y="59.5" text-anchor="end">40</text>
+                <text class="metrics-svg__label" x="24" y="99.5" text-anchor="end">0</text>
+                <path class="metrics-svg__bar-move" d="M28 68 a4 4 0 0 1 4 -4 h10 a4 4 0 0 1 4 4 V96 H28 Z"/>
+                <path class="metrics-svg__bar-move" d="M63 55 a4 4 0 0 1 4 -4 h10 a4 4 0 0 1 4 4 V96 H63 Z"/>
+                <path class="metrics-svg__bar-move" d="M98 72 a4 4 0 0 1 4 -4 h10 a4 4 0 0 1 4 4 V96 H98 Z"/>
+                <path class="metrics-svg__bar-move" d="M133 48 a4 4 0 0 1 4 -4 h10 a4 4 0 0 1 4 4 V96 H133 Z"/>
+                <path class="metrics-svg__bar-move" d="M168 62 a4 4 0 0 1 4 -4 h10 a4 4 0 0 1 4 4 V96 H168 Z"/>
+                <path class="metrics-svg__bar-move metrics-svg__bar-move--peak" d="M203 36 a4 4 0 0 1 4 -4 h10 a4 4 0 0 1 4 4 V96 H203 Z"/>
+                <path class="metrics-svg__bar-move" d="M238 59 a4 4 0 0 1 4 -4 h10 a4 4 0 0 1 4 4 V96 H238 Z"/>
+                <text class="metrics-svg__value" x="212" y="28" text-anchor="middle">64</text>
+                <text class="metrics-svg__label" x="37" y="112" text-anchor="middle">M</text>
+                <text class="metrics-svg__label" x="72" y="112" text-anchor="middle">T</text>
+                <text class="metrics-svg__label" x="107" y="112" text-anchor="middle">W</text>
+                <text class="metrics-svg__label" x="142" y="112" text-anchor="middle">T</text>
+                <text class="metrics-svg__label" x="177" y="112" text-anchor="middle">F</text>
+                <text class="metrics-svg__label" x="212" y="112" text-anchor="middle">S</text>
+                <text class="metrics-svg__label" x="247" y="112" text-anchor="middle">S</text>
+              </svg>
+            </div>
+            <dl class="metrics-card__split">
+              <div class="metrics-card__split-item"><dt>Steps</dt><dd>6,240/day</dd></div>
+              <div class="metrics-card__split-item"><dt>Workouts</dt><dd>4</dd></div>
+              <div class="metrics-card__split-item"><dt>Rest days</dt><dd>2</dd></div>
+            </dl>
+            <p class="metrics-card__footer">Last 7 days · +18% vs last week</p>
+          </article>
+
+          <!-- 04 · Nutrition — dona parcial con el score en el centro -->
+          <article class="card metrics-card metrics-card--compact">
+            <div class="metrics-card__head">
+              <span class="metrics-card__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 20.5c-.8-9 5.4-15.6 15-16.2.9 9.5-4.9 16.7-13 16.4"/><path d="M6.5 18.5c2.7-4 6-6.4 10.5-7.6"/></svg>
+              </span>
+              <h3 class="metrics-card__title">Nutrition</h3>
+            </div>
+            <div class="metrics-card__visual">
+              <svg class="metrics-svg metrics-donut" viewBox="0 0 140 140" role="img" aria-label="Nutrition score 82 out of 100 across the last 21 days, with whole-food meals on target on 18 of those days.">
+                <circle class="metrics-svg__track" cx="70" cy="70" r="48"/>
+                <circle class="metrics-svg__arc" cx="70" cy="70" r="48" stroke-dasharray="247.31 54.29" transform="rotate(-90 70 70)"/>
+                <text class="metrics-svg__score" x="70" y="80" text-anchor="middle">82</text>
+                <text class="metrics-svg__label" x="70" y="96" text-anchor="middle">/100</text>
+              </svg>
+            </div>
+            <p class="metrics-card__caption">Whole-food meals on 18 of 21 days</p>
+            <p class="metrics-card__footer">Last 21 days · +5% vs last week</p>
+          </article>
+
+          <!-- 05 · Daily Habits — heatmap de puntos (3 semanas × 7 días) -->
+          <article class="card metrics-card metrics-card--compact">
+            <div class="metrics-card__head">
+              <span class="metrics-card__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6.5l2 2 3-3.5M4 17l2 2 3-3.5M12.5 7h7.5M12.5 17.5h7.5"/></svg>
+              </span>
+              <h3 class="metrics-card__title">Daily Habits</h3>
+            </div>
+            <p class="metrics-card__value">16/21</p>
+            <div class="metrics-card__visual">
+              <svg class="metrics-svg" viewBox="0 0 260 120" role="img" aria-label="Daily habits over the last 21 days: 16 days met the target, with a best streak of 9 days.">
+                <text class="metrics-svg__label" x="34" y="14" text-anchor="middle">M</text>
+                <text class="metrics-svg__label" x="66" y="14" text-anchor="middle">T</text>
+                <text class="metrics-svg__label" x="98" y="14" text-anchor="middle">W</text>
+                <text class="metrics-svg__label" x="130" y="14" text-anchor="middle">T</text>
+                <text class="metrics-svg__label" x="162" y="14" text-anchor="middle">F</text>
+                <text class="metrics-svg__label" x="194" y="14" text-anchor="middle">S</text>
+                <text class="metrics-svg__label" x="226" y="14" text-anchor="middle">S</text>
+                <circle class="metrics-svg__cell-1" cx="34" cy="38" r="6"/>
+                <circle class="metrics-svg__cell-2" cx="66" cy="38" r="6"/>
+                <circle class="metrics-svg__cell-0" cx="98" cy="38" r="6"/>
+                <circle class="metrics-svg__cell-2" cx="130" cy="38" r="6"/>
+                <circle class="metrics-svg__cell-3" cx="162" cy="38" r="6"/>
+                <circle class="metrics-svg__cell-2" cx="194" cy="38" r="6"/>
+                <circle class="metrics-svg__cell-2" cx="226" cy="38" r="6"/>
+                <circle class="metrics-svg__cell-2" cx="34" cy="64" r="6"/>
+                <circle class="metrics-svg__cell-2" cx="66" cy="64" r="6"/>
+                <circle class="metrics-svg__cell-2" cx="98" cy="64" r="6"/>
+                <circle class="metrics-svg__cell-3" cx="130" cy="64" r="6"/>
+                <circle class="metrics-svg__cell-2" cx="162" cy="64" r="6"/>
+                <circle class="metrics-svg__cell-0" cx="194" cy="64" r="6"/>
+                <circle class="metrics-svg__cell-1" cx="226" cy="64" r="6"/>
+                <circle class="metrics-svg__cell-2" cx="34" cy="90" r="6"/>
+                <circle class="metrics-svg__cell-3" cx="66" cy="90" r="6"/>
+                <circle class="metrics-svg__cell-1" cx="98" cy="90" r="6"/>
+                <circle class="metrics-svg__cell-2" cx="130" cy="90" r="6"/>
+                <circle class="metrics-svg__cell-3" cx="162" cy="90" r="6"/>
+                <circle class="metrics-svg__cell-2" cx="194" cy="90" r="6"/>
+                <circle class="metrics-svg__cell-3" cx="226" cy="90" r="6"/>
+                <text class="metrics-svg__label" x="100" y="113" text-anchor="end">Less</text>
+                <circle class="metrics-svg__cell-0" cx="112" cy="109" r="5"/>
+                <circle class="metrics-svg__cell-1" cx="130" cy="109" r="5"/>
+                <circle class="metrics-svg__cell-2" cx="148" cy="109" r="5"/>
+                <text class="metrics-svg__label" x="158" y="113" text-anchor="start">More</text>
+              </svg>
+            </div>
+            <p class="metrics-card__footer">Last 21 days · best streak 9 days</p>
+          </article>
+
+          <!-- 06 · Energy & Vitality — área suave con degradado -->
+          <article class="card metrics-card metrics-card--compact">
+            <div class="metrics-card__head">
+              <span class="metrics-card__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 2.5 5.5 13.5H10l-1 8 8-11.5h-4.5l.5-7.5Z"/></svg>
+              </span>
+              <h3 class="metrics-card__title">Energy &amp; Vitality</h3>
+            </div>
+            <p class="metrics-card__value">72/100</p>
+            <div class="metrics-card__visual">
+              <svg class="metrics-svg" viewBox="0 0 260 120" role="img" aria-label="Energy and vitality averaged 67 out of 100 over the last 7 days, ending the week at 76.">
+                <defs>
+                  <linearGradient id="metrics-energy-fill" x1="0" y1="0" x2="0" y2="1">
+                    <stop class="metrics-svg__stop-a" offset="0"/>
+                    <stop class="metrics-svg__stop-b" offset="1"/>
+                  </linearGradient>
+                </defs>
+                <g class="metrics-svg__grid">
+                  <line x1="28" y1="16" x2="256" y2="16"/>
+                  <line x1="28" y1="56" x2="256" y2="56"/>
+                  <line class="metrics-svg__axis" x1="28" y1="96" x2="256" y2="96"/>
+                </g>
+                <text class="metrics-svg__label" x="24" y="19.5" text-anchor="end">100</text>
+                <text class="metrics-svg__label" x="24" y="59.5" text-anchor="end">70</text>
+                <text class="metrics-svg__label" x="24" y="99.5" text-anchor="end">40</text>
+                <path class="metrics-svg__area" d="M28.00 72.00 C34.33 71.11 53.33 67.11 66.00 66.67 C78.67 66.22 91.33 70.67 104.00 69.33 C116.67 68.00 129.33 61.33 142.00 58.67 C154.67 56.00 167.33 53.78 180.00 53.33 C192.67 52.89 205.33 56.89 218.00 56.00 C230.67 55.11 249.67 49.33 256.00 48.00 L256.00 96.00 L28.00 96.00 Z"/>
+                <path class="metrics-svg__line" d="M28.00 72.00 C34.33 71.11 53.33 67.11 66.00 66.67 C78.67 66.22 91.33 70.67 104.00 69.33 C116.67 68.00 129.33 61.33 142.00 58.67 C154.67 56.00 167.33 53.78 180.00 53.33 C192.67 52.89 205.33 56.89 218.00 56.00 C230.67 55.11 249.67 49.33 256.00 48.00"/>
+                <circle class="metrics-svg__dot" cx="256" cy="48" r="3.2"/>
+              </svg>
+            </div>
+            <p class="metrics-card__footer">Last 7 days · +8% vs last week</p>
+          </article>
+
+        </div>
+
+        <p class="metrics-note">Sample data for illustration — not medical advice.</p>
+      </div>
+    </section>
+
+<!-- partial: 30-pricing.html -->
+    <!-- S7 · Pricing — decisión. Copy: SPEC §2/S7. Estructura: icono 48px, nombre,
+         descripción, precio, divider, features con check y CTA full-width. -->
+    <section class="section pricing" id="pricing" aria-labelledby="pricing-title">
+      <div class="container">
+        <div class="section-head js-reveal">
+          <span class="overline-chip"><span class="overline-chip__glyph" aria-hidden="true">✦</span>Simple Plans</span>
+          <h2 class="section-head__title" id="pricing-title">Support that meets you where you are.</h2>
+          <p class="section-head__lede">Three ways to work together, all month to month. Start with the support that fits today — change, pause or cancel whenever your goals do.</p>
+        </div>
+
+        <div class="grid grid--3 pricing-grid js-reveal-group">
+          <article class="card pricing-card">
+            <span class="pricing-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                <path d="M12 20v-5.5"/>
+                <path d="M12 14.5c0-3.6-2.7-6.5-6.5-6.5 0 3.6 2.7 6.5 6.5 6.5Z"/>
+                <path d="M12 14.5c0-3.6 2.7-6.5 6.5-6.5 0 3.6-2.7 6.5-6.5 6.5Z"/>
+              </svg>
+            </span>
+            <h3 class="pricing-card__name">Start Simple</h3>
+            <p class="pricing-card__desc">A gentle starting point, built around one goal.</p>
+            <p class="pricing-card__price">
+              <span class="sr-only">140 US dollars per month</span>
+              <span class="pricing-card__currency" aria-hidden="true">$</span><span class="pricing-card__amount" aria-hidden="true">140</span><span class="pricing-card__period" aria-hidden="true">/month</span>
+            </p>
+            <hr class="pricing-card__divider">
+            <ul class="pricing-features">
+              <li class="pricing-feature">
+                <svg class="pricing-feature__check" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 8.5 6.2 11.5 13 4.5"/></svg>
+                One 50-minute session each month
+              </li>
+              <li class="pricing-feature">
+                <svg class="pricing-feature__check" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 8.5 6.2 11.5 13 4.5"/></svg>
+                A written plan after your first session
+              </li>
+              <li class="pricing-feature">
+                <svg class="pricing-feature__check" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 8.5 6.2 11.5 13 4.5"/></svg>
+                Sleep, mood and movement check-ins
+              </li>
+              <li class="pricing-feature">
+                <svg class="pricing-feature__check" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 8.5 6.2 11.5 13 4.5"/></svg>
+                Weekly prompts by email
+              </li>
+              <li class="pricing-feature">
+                <svg class="pricing-feature__check" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 8.5 6.2 11.5 13 4.5"/></svg>
+                Pause or cancel anytime
+              </li>
+            </ul>
+            <a class="btn btn--ghost btn--wide pricing-cta" href="#newsletter-email">Choose Start Simple</a>
+          </article>
+
+          <article class="card pricing-card pricing-card--featured">
+            <span class="pricing-card__badge">Most Popular</span>
+            <span class="pricing-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                <path d="M5 19v-4"/>
+                <path d="M12 19V9.5"/>
+                <path d="M19 19V4.5"/>
+              </svg>
+            </span>
+            <h3 class="pricing-card__name">Build Better<span class="sr-only"> — most popular plan</span></h3>
+            <p class="pricing-card__desc">Steady progress, with a coach in your corner.</p>
+            <p class="pricing-card__price">
+              <span class="sr-only">200 US dollars per month</span>
+              <span class="pricing-card__currency" aria-hidden="true">$</span><span class="pricing-card__amount" aria-hidden="true">200</span><span class="pricing-card__period" aria-hidden="true">/month</span>
+            </p>
+            <hr class="pricing-card__divider">
+            <ul class="pricing-features">
+              <li class="pricing-feature">
+                <svg class="pricing-feature__check" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 8.5 6.2 11.5 13 4.5"/></svg>
+                Everything in Start Simple
+              </li>
+              <li class="pricing-feature">
+                <svg class="pricing-feature__check" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 8.5 6.2 11.5 13 4.5"/></svg>
+                Two sessions a month with your coach
+              </li>
+              <li class="pricing-feature">
+                <svg class="pricing-feature__check" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 8.5 6.2 11.5 13 4.5"/></svg>
+                A plan that adapts as your goals shift
+              </li>
+              <li class="pricing-feature">
+                <svg class="pricing-feature__check" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 8.5 6.2 11.5 13 4.5"/></svg>
+                Message support between sessions
+              </li>
+              <li class="pricing-feature">
+                <svg class="pricing-feature__check" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 8.5 6.2 11.5 13 4.5"/></svg>
+                A monthly progress review
+              </li>
+              <li class="pricing-feature">
+                <svg class="pricing-feature__check" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 8.5 6.2 11.5 13 4.5"/></svg>
+                Priority booking for sessions
+              </li>
+            </ul>
+            <a class="btn btn--primary btn--wide pricing-cta" href="#newsletter-email">Choose Build Better</a>
+          </article>
+
+          <article class="card pricing-card">
+            <span class="pricing-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                <path d="M4.5 16.5a7.5 7.5 0 0 1 15 0"/>
+                <path d="M9 16.5a3 3 0 0 1 6 0"/>
+                <circle cx="12" cy="16.5" r="0.9" fill="currentColor" stroke="none"/>
+              </svg>
+            </span>
+            <h3 class="pricing-card__name">Stay Supported</h3>
+            <p class="pricing-card__desc">Ongoing coaching for the bigger changes.</p>
+            <p class="pricing-card__price">
+              <span class="sr-only">Custom pricing — talk to us about your goals</span>
+              <span class="pricing-card__amount" aria-hidden="true">Custom</span><span class="pricing-card__period" aria-hidden="true">pricing</span>
+            </p>
+            <hr class="pricing-card__divider">
+            <ul class="pricing-features">
+              <li class="pricing-feature">
+                <svg class="pricing-feature__check" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 8.5 6.2 11.5 13 4.5"/></svg>
+                Everything in Build Better
+              </li>
+              <li class="pricing-feature">
+                <svg class="pricing-feature__check" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 8.5 6.2 11.5 13 4.5"/></svg>
+                Weekly sessions with your coach
+              </li>
+              <li class="pricing-feature">
+                <svg class="pricing-feature__check" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 8.5 6.2 11.5 13 4.5"/></svg>
+                Practical support for sleep and stress
+              </li>
+              <li class="pricing-feature">
+                <svg class="pricing-feature__check" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 8.5 6.2 11.5 13 4.5"/></svg>
+                A shared plan reviewed every month
+              </li>
+              <li class="pricing-feature">
+                <svg class="pricing-feature__check" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 8.5 6.2 11.5 13 4.5"/></svg>
+                Direct scheduling, no waiting list
+              </li>
+              <li class="pricing-feature">
+                <svg class="pricing-feature__check" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 8.5 6.2 11.5 13 4.5"/></svg>
+                Flexible seats for a partner or a team
+              </li>
+            </ul>
+            <a class="btn btn--ghost btn--wide pricing-cta" href="#newsletter-email">Let's talk</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+<!-- partial: 31-blog.html -->
+    <!-- S8 · Wellora Journal — carril horizontal. Copy: SPEC §2/S8; carril y botones
+         documentados en CONTRACT §3.5 (los botones los conecta la fase 6 si existen). -->
+    <section class="section blog" id="blog" aria-labelledby="blog-title">
+      <div class="container">
+        <div class="section-head section-head--start section-head--split js-reveal">
+          <span class="overline-chip"><span class="overline-chip__glyph" aria-hidden="true">✦</span>Wellora Journal</span>
+          <h2 class="section-head__title" id="blog-title">Ideas for feeling a little better, every day.</h2>
+          <!-- Cierre (QA B3): "View all" apuntaba a #blog, la sección que ya lo
+               contiene. No hay página de archivo en esta demo, así que el elemento
+               deja de ser interactivo (span con el mismo aspecto y cursor normal)
+               en vez de ofrecer un tab-stop que no lleva a ninguna parte. -->
+          <span class="btn btn--ghost btn--sm section-head__action blog-view-all">View all <span aria-hidden="true">→</span></span>
+        </div>
+
+        <div class="blog-rail rail-scroll js-reveal" tabindex="0" role="region" aria-label="Wellora journal articles">
+          <article class="card card--flush blog-card">
+            <div class="card__media">
+              <img src="https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=600&amp;q=80&amp;auto=format&amp;fit=crop"
+                   alt="Fresh vegetables and grains laid out for a simple meal"
+                   width="600" height="375" loading="lazy" decoding="async"
+                   onerror="this.classList.add('img-fallback')">
+            </div>
+            <div class="card__body blog-card__body">
+              <span class="overline-chip blog-card__cat">Nutrition</span>
+              <h3 class="card__title blog-card__title">What a steady breakfast actually does for your morning</h3>
+              <p class="card__text blog-card__excerpt">A short guide to the meals that hold your energy until lunch, without a rigid plan to keep up with.</p>
+              <span class="card__meta blog-card__meta">5 min read</span>
+            </div>
+          </article>
+
+          <article class="card card--flush blog-card">
+            <div class="card__media">
+              <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&amp;q=80&amp;auto=format&amp;fit=crop"
+                   alt="A person taking a quiet pause during a busy day"
+                   width="600" height="375" loading="lazy" decoding="async"
+                   onerror="this.classList.add('img-fallback')">
+            </div>
+            <div class="card__body blog-card__body">
+              <span class="overline-chip blog-card__cat">Mindfulness</span>
+              <h3 class="card__title blog-card__title">The two-minute pause that resets a crowded day</h3>
+              <p class="card__text blog-card__excerpt">Why a brief pause you can repeat works better than the hour of quiet you never find time for.</p>
+              <span class="card__meta blog-card__meta">5 min read</span>
+            </div>
+          </article>
+
+          <article class="card card--flush blog-card">
+            <div class="card__media">
+              <img src="https://images.unsplash.com/photo-1574680096145-d05b474e2155?w=600&amp;q=80&amp;auto=format&amp;fit=crop"
+                   alt="A green path outdoors where people walk at an easy pace"
+                   width="600" height="375" loading="lazy" decoding="async"
+                   onerror="this.classList.add('img-fallback')">
+            </div>
+            <div class="card__body blog-card__body">
+              <span class="overline-chip blog-card__cat">Nature &amp; Rest</span>
+              <h3 class="card__title blog-card__title">Why a slow walk outside beats a hard sprint</h3>
+              <p class="card__text blog-card__excerpt">A practical look at gentle, regular movement and how to fit it into an ordinary working week.</p>
+              <span class="card__meta blog-card__meta">5 min read</span>
+            </div>
+          </article>
+        </div>
+
+        <div class="blog-rail-controls">
+          <button class="rail-btn rail-prev" type="button" aria-label="Previous articles">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>
+          </button>
+          <button class="rail-btn rail-next" type="button" aria-label="Next articles">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+<!-- partial: 32-faq.html -->
+    <!-- S9 · FAQ — acordeón nativo (<details>), funciona sin JS. Copy y preguntas
+         exactas: SPEC §2/S9. El acordeón «solo uno abierto» lo añade la fase 6
+         (CONTRACT §3.7); sin JS todos los items siguen siendo desplegables. -->
+    <section class="section faq" id="faq" aria-labelledby="faq-title">
+      <div class="container">
+        <div class="section-head js-reveal">
+          <h2 class="section-head__title" id="faq-title">Questions before you begin?</h2>
+        </div>
+
+        <div class="faq-list js-reveal-group">
+          <details class="faq-item">
+            <summary class="faq-question">
+              <span class="faq-question__text">What is Wellora and how does it work?</span>
+              <span class="faq-toggle" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M6 9.5 12 15.5 18 9.5"/></svg>
+              </span>
+            </summary>
+            <div class="faq-answer">
+              <p>Wellora pairs you with a wellbeing coach and a short list of habits to work on. You begin with a 20-minute assessment covering sleep, mood, movement and stress, and your coach turns those answers into a plan you can keep. Sessions run by video or phone, and everything you track stays in one place.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-question">
+              <span class="faq-question__text">Is this like therapy or medical advice?</span>
+              <span class="faq-toggle" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M6 9.5 12 15.5 18 9.5"/></svg>
+              </span>
+            </summary>
+            <div class="faq-answer">
+              <p>No. Wellora is coaching for everyday wellbeing — routines, habits and accountability — and it is not therapy, diagnosis or medical advice, and it does not replace the care of a doctor or a licensed mental-health professional. If something you raise needs clinical attention, your coach will say so and point you to the right professional. We do not treat, cure or prevent any condition.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-question">
+              <span class="faq-question__text">How long before I see results?</span>
+              <span class="faq-toggle" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M6 9.5 12 15.5 18 9.5"/></svg>
+              </span>
+            </summary>
+            <div class="faq-answer">
+              <p>We start with the habits that give you quick, visible feedback — when you go to bed, how your mornings begin — so you can judge the change yourself within the first few weeks. Larger shifts, such as steadier energy or a movement routine that survives a busy month, usually take eight to twelve weeks of practice. Your coach reviews progress with you every month, so nothing is left to guesswork.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-question">
+              <span class="faq-question__text">Can I cancel my subscription anytime?</span>
+              <span class="faq-toggle" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M6 9.5 12 15.5 18 9.5"/></svg>
+              </span>
+            </summary>
+            <div class="faq-answer">
+              <p>Yes. Every plan is month to month, and you can pause or cancel from your account in two clicks — no phone call and no cancellation fee. If you cancel mid-cycle you keep access until the end of the period you have already paid for, and you can ask your coach for a written summary of your plan before you go.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-question">
+              <span class="faq-question__text">What makes Wellora different from other wellness apps?</span>
+              <span class="faq-toggle" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M6 9.5 12 15.5 18 9.5"/></svg>
+              </span>
+            </summary>
+            <div class="faq-answer">
+              <p>Wellora is built around a person, not a dashboard. A real coach reads your check-ins, adjusts the plan and answers between sessions, so you are not left interpreting charts on your own. We also keep the surface deliberately small: four things to track, one plan at a time, and no streak guilt when a week goes sideways.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+<!-- partial: 40-cta.html -->
+    <!-- ============================================================================
+         40-cta.html — Fase 6 · S10 "CTA motivacional"
+         Bookend visual del hero: mismo degradado y mismas nubes SVG decorativas.
+         Reutiliza .section, .container, .overline-chip, .btn/.btn--primary/.btn--lg
+         y el sistema de revelado (.js-reveal-group). Nubes y glifo son aria-hidden.
+         ========================================================================== -->
+    <section class="section cta" id="cta" aria-labelledby="cta-title">
+      <div class="cta-clouds" aria-hidden="true" focusable="false">
+        <svg class="cta-cloud cta-cloud--a" viewBox="0 0 480 180" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <path d="M30 158c-14 0-24-10-24-23s10-23 25-23c1-31 25-51 55-51 25 0 44 14 52 36 4-1 8-2 13-2 22 0 38 15 38 35 0 17-11 28-28 28H30Z"/>
+          <path d="M266 158c-27 0-49-19-49-45s22-45 49-45c6 0 11 1 16 3 10-18 29-29 52-29 32 0 58 24 58 55 0 2 0 4-1 6 13 5 22 17 22 32 0 17-13 28-32 28l-115-5Z"/>
+        </svg>
+        <svg class="cta-cloud cta-cloud--b" viewBox="0 0 420 160" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <path d="M18 140c-11 0-18-8-18-18 0-11 8-19 20-19 2-27 22-44 48-44 20 0 36 11 42 28 5-2 11-3 17-3 21 0 36 14 36 33 0 15-10 23-25 23H18Z"/>
+          <path d="M230 140c-24 0-43-17-43-40s19-40 43-40c25 0 44 17 44 40v4c18 1 31 11 31 26 0 13-9 20-24 20l-51-10Z"/>
+        </svg>
+        <svg class="cta-cloud cta-cloud--c" viewBox="0 0 520 200" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <path d="M40 176c-17 0-29-11-29-26 0-16 12-27 30-27 2-34 27-56 60-56 28 0 50 16 59 41 5-2 10-2 15-2 24 0 42 16 42 38 0 18-12 32-31 32H40Z"/>
+          <path d="M300 176c-30 0-54-21-54-49s24-49 54-49c7 0 13 1 19 3 11-19 32-31 57-31 35 0 63 27 63 61 0 3 0 5-1 8 15 6 25 19 25 35 0 18-14 22-34 22l-129 0Z"/>
+        </svg>
+      </div>
+
+      <div class="container">
+        <div class="cta-inner js-reveal-group">
+          <span class="cta-glyph" aria-hidden="true">
+            <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+              <path d="M24 3c3.8 9.6 10 15.8 21 21-11 5.2-17.2 11.4-21 21-3.8-9.6-10-15.8-21-21 11-5.2 17.2-11.4 21-21Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+              <circle cx="24" cy="24" r="3.4" fill="currentColor"/>
+            </svg>
+          </span>
+          <span class="overline-chip"><span class="overline-chip__glyph" aria-hidden="true">✦</span>Start Where You Are</span>
+          <h2 class="cta-title" id="cta-title">You don't have to change<br><em>everything</em> today.</h2>
+          <p class="cta-lede">One honest check-in is enough to begin. The rest can happen at your own pace.</p>
+          <a class="btn btn--primary btn--lg cta-button" href="#pricing">Start Your Journey</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+<!-- partial: 41-footer.html -->
+  <!-- ============================================================================
+       41-footer.html — Fase 6 · S11 "Newsletter + Footer"
+       Bloque de cierre sobre --color-bg-dark. Reutiliza .container, .btn--on-dark,
+       .form-msg, .sr-only y .eyebrow. El formulario de newsletter replica
+       EXACTAMENTE el markup de CONTRACT §3.6 (ids, clases, aria-describedby,
+       role="status"). El logo gigante es decorativo (aria-hidden) y la marca
+       ficticia se declara en la línea legal.
+       ========================================================================== -->
+  <footer class="site-footer" id="footer">
+    <div class="container">
+
+      <div class="site-footer__grid">
+        <div class="site-footer__left">
+          <h3 class="newsletter-title" id="newsletter-title">Make wellbeing part of your inbox.</h3>
+
+          <nav class="site-footer__links" aria-label="Footer">
+            <div class="footer-col">
+              <h4 class="footer-col__title">Wellness</h4>
+              <ul class="footer-col__list">
+                <li><a class="footer-link" href="#philosophy">Our Philosophy</a></li>
+                <li><a class="footer-link" href="#process">Wellness Assessment</a></li>
+                <li><a class="footer-link" href="#process">Personal Guidance</a></li>
+                <li><a class="footer-link" href="#process">Ongoing Support</a></li>
+              </ul>
+            </div>
+
+            <div class="footer-col">
+              <h4 class="footer-col__title">Programs</h4>
+              <ul class="footer-col__list">
+                <li><a class="footer-link" href="#metrics">Sleep &amp; Recovery</a></li>
+                <li><a class="footer-link" href="#metrics">Mental Wellbeing</a></li>
+                <li><a class="footer-link" href="#metrics">Movement</a></li>
+                <li><a class="footer-link" href="#pricing">Pricing</a></li>
+              </ul>
+            </div>
+
+            <div class="footer-col">
+              <h4 class="footer-col__title">Journal</h4>
+              <ul class="footer-col__list">
+                <li><a class="footer-link" href="#blog">All Articles</a></li>
+                <li><a class="footer-link" href="#blog">Nutrition</a></li>
+                <li><a class="footer-link" href="#blog">Mindfulness</a></li>
+                <li><a class="footer-link" href="#blog">Nature &amp; Rest</a></li>
+              </ul>
+            </div>
+
+            <div class="footer-col">
+              <h4 class="footer-col__title">Company</h4>
+              <ul class="footer-col__list">
+                <li><a class="footer-link" href="#faq">FAQ</a></li>
+                <li><a class="footer-link" href="#footer">About Wellora</a></li>
+                <li><a class="footer-link" href="#cta">Start an Assessment</a></li>
+                <li><a class="footer-link" href="#footer">Contact</a></li>
+              </ul>
+            </div>
+          </nav>
+        </div>
+
+        <div class="newsletter">
+          <p class="newsletter__text">One short letter a week: sleep, movement, mood and a small habit worth trying. No noise, unsubscribe anytime.</p>
+
+          <form class="newsletter-form" novalidate aria-labelledby="newsletter-title">
+            <label class="sr-only" for="newsletter-email">Email address</label>
+            <input id="newsletter-email" name="email" type="email" autocomplete="email" required
+                   placeholder="Your email address" aria-describedby="newsletter-msg">
+            <button type="submit">Subscribe</button>
+            <p id="newsletter-msg" class="form-msg" role="status" aria-live="polite"></p>
+          </form>
+          <p class="newsletter__note">Sample data and a simulated signup — this is a concept demo.</p>
+        </div>
+      </div>
+
+      <div class="site-footer__watermark" aria-hidden="true">wellora</div>
+
+      <div class="site-footer__bottom">
+        <p class="site-footer__legal">&copy; 2026 Wellora. All rights reserved. <span class="site-footer__sep" aria-hidden="true">·</span> Concept demo — fictional brand. Not medical advice.</p>
+
+        <ul class="footer-social">
+          <li>
+            <a class="footer-social__link" href="#footer" aria-label="Wellora on Instagram">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+                <rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.7"/>
+                <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/>
+                <circle cx="17.2" cy="6.8" r="1.15" fill="currentColor"/>
+              </svg>
+            </a>
+          </li>
+          <li>
+            <a class="footer-social__link" href="#footer" aria-label="Wellora on X">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+                <path d="M4 4l7.2 9.3L4.4 20h2.3l5.7-5.5 4.2 5.5H20l-7.5-9.8L19.4 4h-2.3l-5.2 5-3.8-5H4Z" fill="currentColor"/>
+              </svg>
+            </a>
+          </li>
+          <li>
+            <a class="footer-social__link" href="#footer" aria-label="Wellora on YouTube">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+                <rect x="2.5" y="5.5" width="19" height="13" rx="4" fill="none" stroke="currentColor" stroke-width="1.7"/>
+                <path d="M10.4 9.3l4.4 2.7-4.4 2.7V9.3Z" fill="currentColor"/>
+              </svg>
+            </a>
+          </li>
+          <li>
+            <a class="footer-social__link" href="#footer" aria-label="Wellora on LinkedIn">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+                <rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="1.7"/>
+                <path d="M8 10.6V17M8 7.6v.1M12 17v-3.6a2 2 0 0 1 4 0V17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+    </div>
+  </footer>
+
+  <script>
+/* partial: 90-app.js */
+/* ============================================================================
+   90-app.js — Fase 6 · Motor de interacción de Wellora
+   Un único IIFE, sin dependencias, sin frameworks ni CDNs.
+   Implementa EXACTAMENTE los hooks de CONTRACT §3:
+     §3.1 revelado con IntersectionObserver + stagger de 70 ms (off con reduced-motion)
+     §3.4 navegación móvil (hidden, aria-expanded, aria-label, body.nav-open, Escape,
+          overlay, clic en link y devolución del foco)
+     §3.5 carril del blog (solo si .rail-prev / .rail-next existen)
+     §3.6 validación real del formulario (aria-invalid, mensajes, botón deshabilitado)
+     §3.7 acordeón de FAQ sobre <details>
+   Y scroll suave para enlaces internos, respetando prefers-reduced-motion, más
+   la pausa de la deriva decorativa cuando el hero o el CTA salen del viewport
+   (SPEC §4). Todo es defensivo: si un elemento no existe, el módulo se salta y
+   la página sigue completa y usable con JS desactivado.
+   ========================================================================== */
+
+(function () {
+  'use strict';
+
+  /* ------------------------------------------------------------- ayudas -- */
+
+  function prefersReducedMotion() {
+    return (
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
+  }
+
+  /** Ejecuta un módulo sin que un fallo aislado rompa el resto de la página. */
+  function safely(init) {
+    try {
+      init();
+    } catch (err) {
+      if (window.console && typeof window.console.warn === 'function') {
+        window.console.warn('[wellora] módulo omitido:', err);
+      }
+    }
+  }
+
+  /* ------------------------------------------- §3.1 · Revelado por scroll -- */
+
+  function safelyInitReveal() {
+    var groups = document.querySelectorAll('.js-reveal-group');
+    var singles = document.querySelectorAll('.js-reveal');
+    if (!groups.length && !singles.length) return;
+
+    // Con reduced-motion el estado final ya lo fija 05-base.css: todo visible,
+    // sin transición y sin observers.
+    if (prefersReducedMotion() || typeof window.IntersectionObserver !== 'function') return;
+
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        entry.target.classList.add('is-in');
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+    Array.prototype.forEach.call(groups, function (group) {
+      var children = group.children;
+      var step = 0;
+      for (var i = 0; i < children.length; i += 1) {
+        // Solo elementos: nodos de texto no admiten transitionDelay.
+        if (children[i].nodeType === 1) {
+          children[i].style.transitionDelay = (step * 70) + 'ms';
+          step += 1;
+        }
+      }
+      observer.observe(group);
+    });
+
+    Array.prototype.forEach.call(singles, function (el) {
+      observer.observe(el);
+    });
+  }
+
+  /* --------------- deriva decorativa fuera del viewport (SPEC §4, cierre) -- */
+
+  function safelyInitDriftPause() {
+    var heroClouds = document.querySelector('.hero-clouds');
+    var ctaClouds = document.querySelector('.cta-clouds');
+    var layers = [];
+    if (heroClouds) layers.push(heroClouds);
+    if (ctaClouds) layers.push(ctaClouds);
+    if (!layers.length || typeof window.IntersectionObserver !== 'function') return;
+
+    // SPEC §4 pide no dejar animaciones continuas fuera del viewport: cuando la
+    // capa de nubes sale de pantalla se pausa su deriva (solo `transform`).
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        entry.target.classList.toggle('is-paused', !entry.isIntersecting);
+      });
+    }, { threshold: 0 });
+
+    layers.forEach(function (layer) {
+      observer.observe(layer);
+    });
+  }
+
+  /* ------------------------------------------------ §3.4 · Navegación móvil -- */
+
+  function safelyInitNav() {
+    var toggle = document.querySelector('.nav-toggle');
+    if (!toggle) return;
+
+    var nav = document.getElementById('mobile-nav');
+
+    function setLabel(open) {
+      toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    }
+
+    function openNav() {
+      if (!nav) return;
+      nav.hidden = false;
+      toggle.setAttribute('aria-expanded', 'true');
+      document.body.classList.add('nav-open');
+      setLabel(true);
+    }
+
+    function closeNav() {
+      if (nav) nav.hidden = true;
+      toggle.setAttribute('aria-expanded', 'false');
+      document.body.classList.remove('nav-open');
+      setLabel(false);
+    }
+
+    function isOpen() {
+      return !!nav && nav.hidden === false;
+    }
+
+    toggle.addEventListener('click', function () {
+      if (isOpen()) closeNav();
+      else openNav();
+    });
+
+    if (nav) {
+      // Clic en un link del drawer: cierra el menú sin secuestrar la navegación.
+      nav.addEventListener('click', function (event) {
+        var target = event.target;
+        if (target && target.closest && target.closest('a[href]')) closeNav();
+      });
+    }
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key !== 'Escape' || !isOpen()) return;
+      closeNav();
+      toggle.focus();
+    });
+
+    // Al cruzar el breakpoint de desktop (1024px, el mismo que usa
+    // 14-hero.css para ocultar el botón y 35-mid2.css para el carril) el
+    // drawer deja de tener sentido. Cierre (QA M4): antes era 768px y en la
+    // franja 768–1023px el panel se cerraba sin devolver el foco al botón.
+    if (typeof window.matchMedia === 'function') {
+      var wide = window.matchMedia('(min-width: 1024px)');
+      var onWide = function (event) {
+        if (event.matches && isOpen()) closeNav();
+      };
+      if (typeof wide.addEventListener === 'function') wide.addEventListener('change', onWide);
+      else if (typeof wide.addListener === 'function') wide.addListener(onWide);
+    }
+  }
+
+  /* ---------------------------------------- scroll suave (enlaces internos) -- */
+
+  function safelyInitSmoothScroll() {
+    document.addEventListener('click', function (event) {
+      var node = event.target;
+      var anchor = node && node.closest ? node.closest('a[href]') : null;
+      if (!anchor || anchor.hasAttribute('download')) return;
+
+      var href = anchor.getAttribute('href');
+      if (!href || href.charAt(0) !== '#' || href === '#') return;
+
+      var target = document.getElementById(href.slice(1));
+      if (!target) return;
+
+      event.preventDefault();
+      var reduced = prefersReducedMotion();
+
+      // El target puede venir de un <details> recién abierto: dejamos que el
+      // layout se asiente antes de medir su posición.
+      window.setTimeout(function () {
+        target.scrollIntoView({
+          behavior: reduced ? 'auto' : 'smooth',
+          block: 'start'
+        });
+      }, reduced ? 0 : 20);
+
+      if (window.history && typeof window.history.pushState === 'function') {
+        window.history.pushState(null, '', href);
+      }
+    });
+  }
+
+  /* --------------------------------------------------- §3.5 · Carril blog -- */
+
+  function safelyInitRail() {
+    var rail = document.querySelector('.blog-rail');
+    var prev = document.querySelector('.rail-prev');
+    var next = document.querySelector('.rail-next');
+    if (!rail || (!prev && !next)) return;
+
+    var STEP = 340; /* ancho de card de escritorio (--rail-card-w) */
+
+    /* Los botones son honestos: cada uno se oculta cuando ya no queda recorrido
+       en su dirección. Antes ambos quedaban visibles a 1024px, donde el carril
+       sólo tiene 36px de recorrido, así que «anterior» no hacía nada. */
+    function syncButtons() {
+      var max = rail.scrollWidth - rail.clientWidth;
+      if (prev) prev.hidden = rail.scrollLeft <= 1;
+      if (next) next.hidden = max <= 1 || rail.scrollLeft >= max - 1;
+    }
+
+    function bind(button, direction) {
+      if (!button) return;
+      button.addEventListener('click', function () {
+        var amount = direction * STEP;
+        var behavior = prefersReducedMotion() ? 'auto' : 'smooth';
+        if (typeof rail.scrollBy === 'function') {
+          rail.scrollBy({ left: amount, behavior: behavior });
+        } else {
+          rail.scrollLeft += amount;
+        }
+      });
+    }
+
+    bind(prev, -1);
+    bind(next, 1);
+
+    rail.addEventListener('scroll', syncButtons, { passive: true });
+    window.addEventListener('resize', syncButtons);
+    window.addEventListener('load', syncButtons);
+    syncButtons();
+  }
+
+  /* ----------------------------------------------- §3.6 · Newsletter form -- */
+
+  function safelyInitNewsletter() {
+    var form = document.querySelector('.newsletter-form');
+    var input = document.getElementById('newsletter-email');
+    var msg = document.getElementById('newsletter-msg');
+    if (!form || !input) return;
+
+    var button = form.querySelector('button[type="submit"]');
+    var resetLabel = button ? button.textContent : '';
+    var timer = null;
+
+    function setState(state) {
+      if (!msg) return;
+      if (state) msg.setAttribute('data-state', state);
+      else msg.removeAttribute('data-state');
+    }
+
+    function setInvalid(invalid) {
+      if (invalid) input.setAttribute('aria-invalid', 'true');
+      else input.removeAttribute('aria-invalid');
+    }
+
+    function endPending() {
+      if (!button) return;
+      button.removeAttribute('aria-busy');
+      button.removeAttribute('aria-disabled');
+      button.textContent = resetLabel;
+    }
+
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+
+      var value = typeof input.value === 'string' ? input.value.trim() : '';
+      if (timer !== null) {
+        window.clearTimeout(timer);
+        timer = null;
+      }
+
+      var valid = /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(value);
+      if (!valid) {
+        endPending();
+        setInvalid(true);
+        setState('error');
+        if (msg) msg.textContent = 'Please enter a valid email address.';
+        input.focus();
+        return;
+      }
+
+      // Éxito simulado (no hay backend): bloquea el botón mientras "envía".
+      setInvalid(false);
+      setState('');
+      if (msg) msg.textContent = '';
+      if (button) {
+        button.setAttribute('aria-busy', 'true');
+        button.setAttribute('aria-disabled', 'true');
+        button.textContent = 'Subscribing…';
+      }
+
+      timer = window.setTimeout(function () {
+        timer = null;
+        endPending();
+        setInvalid(false);
+        setState('success');
+        if (msg) msg.textContent = "Thanks — you're on the list. (Demo)";
+        input.value = '';
+      }, 900);
+    });
+
+    input.addEventListener('input', function () {
+      if (input.getAttribute('aria-invalid') !== 'true') return;
+      setInvalid(false);
+      setState('');
+      if (msg) msg.textContent = '';
+    });
+
+    form.addEventListener('reset', function () {
+      if (timer !== null) {
+        window.clearTimeout(timer);
+        timer = null;
+      }
+      endPending();
+      setInvalid(false);
+      setState('');
+      if (msg) msg.textContent = '';
+    });
+  }
+
+  /* ----------------------------------------------------- §3.7 · FAQ acordeón -- */
+
+  function safelyInitFaq() {
+    var items = document.querySelectorAll('.faq-item');
+    if (!items.length) return;
+
+    // Solo uno abierto a la vez. La apertura por teclado del elemento activo
+    // nunca se interrumpe: solo se cierran sus hermanos.
+    Array.prototype.forEach.call(items, function (item) {
+      item.addEventListener('toggle', function () {
+        if (!item.open) return;
+        Array.prototype.forEach.call(items, function (other) {
+          if (other !== item && other.open) other.open = false;
+        });
+      });
+    });
+
+    // Sin estado inicial forzado: SPEC §2/S9 pide las respuestas colapsadas por
+    // defecto, y así el estado con JS coincide con el de sin JS, donde ningún
+    // <details> lleva `open`. (Antes el JS abría el primero al cargar, de modo
+    // que el primer clic del usuario lo cerraba en vez de abrirlo: verificado en
+    // Chrome, al cargar quedaba 1 abierto y el clic lo dejaba en 0, mientras que
+    // los otros cuatro sí abrían.)
+  }
+
+  /* --------------------------------------------------------------- arranque -- */
+
+  function boot() {
+    // De "no-js" a "js": el revelado solo puede ocultar nada si hay JS.
+    document.documentElement.classList.remove('no-js');
+    document.documentElement.classList.add('js');
+
+    safely(safelyInitReveal);
+    safely(safelyInitDriftPause);
+    safely(safelyInitNav);
+    safely(safelyInitSmoothScroll);
+    safely(safelyInitRail);
+    safely(safelyInitNewsletter);
+    safely(safelyInitFaq);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+  </script>
+</body>
+</html>

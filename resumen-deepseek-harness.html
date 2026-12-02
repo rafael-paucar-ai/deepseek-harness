@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeepSeek Harness (DSH) — Guía completa</title>
+<meta name="description" content="Guía completa en español sobre DeepSeek Harness (dsh): qué es, cómo se instala, perfiles, herramientas, sandbox, sesiones, extensiones y cómo se extiende.">
+<style>
+  :root{
+    --bg:#0b0f16;
+    --bg-soft:#111826;
+    --panel:#151d2c;
+    --panel-2:#1b2536;
+    --line:#26314a;
+    --text:#e7ecf5;
+    --muted:#9aa8c0;
+    --accent:#4d8dff;
+    --accent-2:#6ee7c8;
+    --warn:#ffb454;
+    --danger:#ff6b6b;
+    --ok:#57d38c;
+    --code-bg:#0d1420;
+    --radius:14px;
+    --maxw:1180px;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:
+      radial-gradient(1200px 600px at 15% -10%,rgba(77,141,255,.18),transparent 60%),
+      radial-gradient(900px 500px at 90% 0%,rgba(110,231,200,.12),transparent 55%),
+      var(--bg);
+    color:var(--text);font-family:var(--sans);line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  code{font-family:var(--mono);font-size:.88em;background:rgba(77,141,255,.12);border:1px solid rgba(77,141,255,.18);padding:.1em .38em;border-radius:6px;word-break:break-word}
+  pre{background:var(--code-bg);border:1px solid var(--line);border-radius:var(--radius);padding:1rem 1.1rem;overflow:auto;font-size:.86rem;line-height:1.55}
+  pre code{background:none;border:none;padding:0;font-size:1em}
+  h1,h2,h3,h4{line-height:1.25;margin:0 0 .5em}
+  h2{font-size:clamp(1.4rem,2.6vw,1.9rem);margin-top:0;letter-spacing:-.01em}
+  h3{font-size:clamp(1.08rem,1.8vw,1.25rem);margin-top:1.6em;color:#f2f6ff}
+  h4{font-size:1rem;margin-top:1.3em;color:var(--accent-2);text-transform:uppercase;letter-spacing:.06em;font-size:.78rem}
+  p{margin:.6em 0}
+  ul,ol{padding-left:1.3em;margin:.5em 0}
+  li{margin:.3em 0}
+  hr{border:0;border-top:1px solid var(--line);margin:2.5rem 0}
+
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 clamp(1rem,3vw,2rem)}
+
+  /* HERO */
+  header.hero{padding:clamp(2.5rem,7vw,5rem) 0 clamp(1.5rem,4vw,2.5rem);border-bottom:1px solid var(--line)}
+  .kicker{display:inline-flex;align-items:center;gap:.5em;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-2);border:1px solid rgba(110,231,200,.3);background:rgba(110,231,200,.07);padding:.3em .8em;border-radius:999px}
+  .hero h1{font-size:clamp(2rem,6vw,3.4rem);margin:.5em 0 .3em;letter-spacing:-.03em;background:linear-gradient(100deg,#fff 10%,#9dc0ff 55%,var(--accent-2) 95%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero .lead{font-size:clamp(1rem,1.6vw,1.18rem);color:var(--muted);max-width:60ch}
+  .hero .meta{margin-top:1.4rem;display:flex;flex-wrap:wrap;gap:.5rem}
+  .chip{font-size:.78rem;color:var(--muted);border:1px solid var(--line);background:var(--panel);padding:.32em .7em;border-radius:999px}
+  .chip b{color:var(--text);font-weight:600}
+
+  /* LAYOUT */
+  .columns{display:grid;grid-template-columns:250px minmax(0,1fr);gap:clamp(1.5rem,4vw,3.5rem);padding:2.5rem 0 4rem;align-items:start}
+  nav.toc{position:sticky;top:1rem;max-height:calc(100vh - 2rem);overflow:auto;font-size:.88rem;border:1px solid var(--line);border-radius:var(--radius);background:rgba(21,29,44,.7);backdrop-filter:blur(6px);padding:1rem}
+  nav.toc h2{font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:.8em}
+  nav.toc ol{list-style:none;padding:0;margin:0;counter-reset:t}
+  nav.toc li{counter-increment:t;margin:.15em 0}
+  nav.toc a{display:block;padding:.28em .5em;border-radius:8px;color:var(--muted);border-left:2px solid transparent}
+  nav.toc a:hover{background:rgba(77,141,255,.1);color:var(--text);text-decoration:none}
+  nav.toc a::before{content:counter(t) ". ";color:var(--accent);font-variant-numeric:tabular-nums}
+  main{min-width:0}
+  section{margin-bottom:3.2rem;scroll-margin-top:1rem}
+  section > .sec-head{display:flex;align-items:baseline;gap:.7rem;border-bottom:1px solid var(--line);padding-bottom:.6rem;margin-bottom:1.2rem}
+  .sec-num{font-family:var(--mono);font-size:.82rem;color:var(--accent);border:1px solid rgba(77,141,255,.35);border-radius:8px;padding:.1em .45em;background:rgba(77,141,255,.08)}
+
+  /* COMPONENTES */
+  .grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+  .card{background:linear-gradient(180deg,var(--panel),var(--bg-soft));border:1px solid var(--line);border-radius:var(--radius);padding:1.05rem 1.15rem}
+  .card h3{margin:0 0 .35em;font-size:1rem;color:#fff}
+  .card p{margin:.25em 0;color:var(--muted);font-size:.92rem}
+  .card .tag{font-family:var(--mono);font-size:.72rem;color:var(--accent-2)}
+  table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.9rem;display:block;overflow-x:auto}
+  thead th{text-align:left;background:var(--panel-2);color:#fff;font-weight:600;white-space:nowrap}
+  th,td{border:1px solid var(--line);padding:.55em .75em;vertical-align:top}
+  tbody tr:nth-child(even){background:rgba(255,255,255,.018)}
+  blockquote{margin:1rem 0;padding:.75rem 1rem;border-left:3px solid var(--accent);background:rgba(77,141,255,.07);border-radius:0 10px 10px 0;color:#d5deee}
+  blockquote p{margin:.2em 0}
+  .callout{border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--panel);border-radius:10px;padding:.85rem 1rem;margin:1rem 0}
+  .callout.warn{border-left-color:var(--warn)}
+  .callout.danger{border-left-color:var(--danger)}
+  .callout.ok{border-left-color:var(--ok)}
+  .callout strong{color:#fff}
+  .badge{display:inline-block;font-family:var(--mono);font-size:.72rem;padding:.15em .5em;border-radius:6px;border:1px solid var(--line);background:var(--panel-2);color:var(--muted)}
+  .badge.ok{color:var(--ok);border-color:rgba(87,211,140,.4)}
+  .badge.warn{color:var(--warn);border-color:rgba(255,180,84,.4)}
+  .badge.danger{color:var(--danger);border-color:rgba(255,107,107,.4)}
+  .lede{font-size:1.02rem;color:#cbd6e8}
+  footer{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--muted);font-size:.86rem}
+  .totop{position:fixed;right:1rem;bottom:1rem;background:var(--panel-2);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:.5em .9em;font-size:.8rem}
+  @media (max-width:900px){
+    .columns{grid-template-columns:1fr}
+    nav.toc{position:static;max-height:none}
+  }
+  @media print{
+    body{background:#fff;color:#000}
+    nav.toc,.totop{display:none}
+    .columns{grid-template-columns:1fr}
+    .card,pre,table{break-inside:avoid}
+    a{color:#000}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <span class="kicker">Guía completa · en español</span>
+    <h1>DeepSeek Harness</h1>
+    <p class="lead">Todo lo necesario para entender, usar y extender <strong>DSH</strong>: el arnés de agentes de DeepSeek. Instalación, perfiles, herramientas, sandbox, sesiones, extensiones y desarrollo de plugins.</p>
+    <div class="meta">
+      <span class="chip">Versión instalada: <b>0.1.5-rc.1</b></span>
+      <span class="chip">CLI: <b>dsh</b></span>
+      <span class="chip">GUI: <b>127.0.0.1:3080</b></span>
+      <span class="chip">Licencia: <b>MIT</b></span>
+      <span class="chip">Node: <b>v24.20.0</b></span>
+      <span class="chip">Informe: <b>16/09/2026</b></span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap columns">
+
+<nav class="toc">
+  <h2>Contenido</h2>
+  <ol>
+    <li><a href="#que-es">Qué es DSH</a></li>
+    <li><a href="#arquitectura">Arquitectura y modelo de plugins</a></li>
+    <li><a href="#instalacion">Instalación y arranque</a></li>
+    <li><a href="#cli">CLI y modos de entrada</a></li>
+    <li><a href="#perfiles">Perfiles, bundles y parches</a></li>
+    <li><a href="#estado">Dónde vive tu estado</a></li>
+    <li><a href="#agente">Bucle del agente, modelo y contexto</a></li>
+    <li><a href="#herramientas">Herramientas del agente</a></li>
+    <li><a href="#seguridad">Sandbox, permisos y aprobaciones</a></li>
+    <li><a href="#extensiones">Skills, subagentes, workflows y MCP</a></li>
+    <li><a href="#gui">La GUI web y cómo extenderla</a></li>
+    <li><a href="#plugins">Escribir tus propios plugins</a></li>
+    <li><a href="#practicas">Buenas prácticas y trampas</a></li>
+    <li><a href="#fuentes">Fuentes y metodología</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============================ 1 ============================ -->
+<section id="que-es">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Qué es DSH</h2></div>
+  <p class="lede"><strong>DeepSeek Harness (DSH)</strong> es el arnés de agentes de DeepSeek: una aplicación de Node que conecta un modelo de lenguaje con un conjunto de herramientas reales —archivos, shell, red, subagentes— sobre sesiones persistentes, y que se sirve principalmente como interfaz web local.</p>
+
+  <div class="grid">
+    <div class="card"><h3>Un agente, no un chat</h3><p>El modelo no sólo responde: ejecuta comandos, lee y escribe archivos, lanza trabajos en segundo plano y delega en subagentes. Su estado vive en sesiones durables.</p></div>
+    <div class="card"><h3>Todo es un plugin</h3><p>El CLI arranca un <em>perfil</em>: una pila ordenada de capas de parches de bundles de plugins Cordis. No hay un núcleo monolítico que configurar a mano.</p></div>
+    <div class="card"><h3>Varias superficies</h3><p>La misma base se expone como GUI web, modo <code>headless</code> de una sola orden, servidor <code>sdk</code> por JSON-RPC o servidor <code>acp</code> para clientes de automatización.</p></div>
+    <div class="card"><h3>Seguridad por diseño</h3><p>Las escrituras quedan confinadas al workspace, hay modos de sandbox, política de aprobaciones y un runner con ACL restringidas en Windows.</p></div>
+  </div>
+
+  <h3>La idea en una frase</h3>
+  <blockquote><p><code>dsh</code> arranca un perfil; un perfil es una pila ordenada de capas de parches de bundles de plugins, con tus propias sobrescrituras por encima.</p></blockquote>
+  <p>Esa definición, literal del <code>--help</code> del propio CLI, explica casi todo lo demás: qué se instala (paquetes npm), qué se configura (YAML por capas) y cómo se amplía (más bundles, o plugins propios).</p>
+
+  <h3>Piezas del ecosistema</h3>
+  <table>
+    <thead><tr><th>Pieza</th><th>Qué es</th></tr></thead>
+    <tbody>
+      <tr><td><code>@deepseek-ai/dsh</code></td><td>El paquete npm global: el CLI <code>dsh</code>, gestor de perfiles y alias de la UI web.</td></tr>
+      <tr><td><code>@deepseek-ai/dsh-base</code></td><td>El núcleo compartido: conexión al modelo, set completo de herramientas, sesiones durables y política de permisos por defecto. Es un documento de parches estático, no una librería que se importe.</td></tr>
+      <tr><td><code>@deepseek-ai/dsh-web-app</code></td><td>La aplicación web (GUI) que se sirve en el puerto local.</td></tr>
+      <tr><td>~239 paquetes <code>@deepseek-ai/dsh-*</code></td><td>Cada capacidad es un paquete independiente: una herramienta, un proveedor de modelo, un backend de sesión, un panel de UI…</td></tr>
+      <tr><td>Cordis</td><td>El framework de plugins (servicios, eventos, hooks) sobre el que se compone todo.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Estado del proyecto (datos del 16/09/2026)</h3>
+  <p>DSH es un proyecto <strong>abierto y muy joven</strong>. Estas cifras provienen del repositorio oficial y del registro de npm, no de estimaciones.</p>
+  <table>
+    <thead><tr><th>Dato</th><th>Valor</th></tr></thead>
+    <tbody>
+      <tr><td>Repositorio oficial</td><td><a href="https://github.com/deepseek-ai/deepseek-harness">github.com/deepseek-ai/deepseek-harness</a> — público, rama <code>master</code>, TypeScript</td></tr>
+      <tr><td>Lema oficial</td><td>«DeepSeek Harness: Everything is a Plugin»</td></tr>
+      <tr><td>Documentación</td><td><a href="https://deepseek-harness.github.io/deepseek-harness/">deepseek-harness.github.io/deepseek-harness</a> — sólo chino simplificado e inglés; <strong>no hay documentación oficial en español</strong></td></tr>
+      <tr><td>Licencia</td><td>MIT (las primeras versiones usaban BSD-3-Clause)</td></tr>
+      <tr><td>Etiquetas npm</td><td><code>latest = 0.1.5-rc.1</code> · <code>next = 0.1.5-rc.2</code> · <code>alpha = 0.1.6-alpha.1</code></td></tr>
+      <tr><td>Versión estable</td><td><strong>No existe</strong>: todas las publicaciones llevan sufijo <code>rc</code> o <code>alpha</code></td></tr>
+      <tr><td>Node recomendado</td><td><code>^22.19.0 || &gt;=24.0.0</code> (declarado en el <code>package.json</code> raíz del repositorio; el paquete de npm no declara <code>engines</code>)</td></tr>
+      <tr><td>Primera publicación</td><td><code>0.0.1-rc.1</code>, el 10 de agosto de 2026</td></tr>
+      <tr><td>Interfaz</td><td>Web local en <code>http://127.0.0.1:3080</code></td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout danger">
+    <p><strong>Es una <em>developer preview</em>.</strong> El propio README advierte de que habrá <strong>cambios que rompen compatibilidad</strong> y remite a <code>SAFETY.md</code> antes de ejecutarlo. Ese documento declara que DSH <strong>no ha pasado una auditoría de seguridad</strong> y que el sandbox, las aprobaciones y los permisos <strong>no garantizan aislamiento</strong>. Trátalo como una herramienta potente y en evolución, no como un entorno endurecido.</p>
+  </div>
+
+  <div class="callout warn">
+    <p><strong>Cuidado con las imitaciones.</strong> Existen repositorios y paquetes npm con nombres casi idénticos que <strong>no son oficiales</strong>. El único paquete oficial es <code>@deepseek-ai/dsh</code>, dentro del ámbito <code>@deepseek-ai</code>. Cualquier otro ámbito (<code>@otro/dsh-cli</code>, <code>@otro/dsh-base</code>…) no procede de DeepSeek.</p>
+  </div>
+
+  <h3>Qué cambió en las últimas versiones</h3>
+  <table>
+    <thead><tr><th>Versión</th><th>Fecha (UTC)</th><th>Novedades destacadas</th></tr></thead>
+    <tbody>
+      <tr><td><code>0.1.5-rc.1</code> <span class="badge ok">latest</span></td><td>10/09/2026</td><td>Modelo <code>deepseek-flash</code> (DeepSeek-V41-Flash) como predeterminado de sesiones nuevas; nuevos puntos de extensión de UI para plugins; <em>Code Mode</em> pasa a llamarse <strong>PTC mode</strong>.</td></tr>
+      <tr><td><code>0.1.5-rc.2</code> <span class="badge">next</span></td><td>10/09/2026</td><td>Segunda <em>release candidate</em> de la misma serie; algunos plugins de terceros la exigen como mínimo.</td></tr>
+      <tr><td><code>0.1.6-alpha.1</code> <span class="badge warn">alpha</span></td><td>15/09/2026</td><td>Terminal en la barra lateral, sesiones archivadas, recursos MCP, <code>headless</code> por stdin, <em>Browser Use</em> / <em>Computer Use</em> experimentales; cambios incompatibles (Ralph desactivado, retirada de E2B).</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================ 2 ============================ -->
+<section id="arquitectura">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Arquitectura y modelo de plugins</h2></div>
+  <p class="lede">DSH no tiene un núcleo monolítico. Tiene un <strong>árbol de plugins</strong> donde cada capacidad —una herramienta, un proveedor de modelo, un panel de la interfaz, un backend de sesiones— es una pieza que se monta, se configura y se puede reemplazar.</p>
+
+  <h3>2.1 Cordis: el framework sobre el que se compone todo</h3>
+  <p><strong>Cordis</strong> es un framework TypeScript de plugins con inyección explícita de dependencias y limpieza gestionada por ciclo de vida. El proyecto lo describe en el artículo <em>A Programming Paradigm for Spatiotemporal Composability</em> (<a href="https://arxiv.org/abs/2608.25512">arXiv 2608.25512</a>).</p>
+<pre><code>const root = new Context()
+await root.plugin(Counter)          // arranca un plugin; devuelve un Fiber
+await root.plugin(greeter)
+root.emit('app/ready', 'started')
+await root.fiber.dispose()          // desmonta efectos, listeners y servicios</code></pre>
+  <ul>
+    <li><strong>Todo lo que un plugin registra se retira cuando su <em>fiber</em> se dispone.</strong> Ese es el mecanismo que hace segura la recarga en caliente y la instalación/desinstalación de plugins.</li>
+    <li><code>inject</code> declara los servicios que el plugin necesita: si no están disponibles, el plugin no arranca.</li>
+    <li>Es <em>ESM-first</em> y su generador de proyectos exige <strong>Node 22+</strong>.</li>
+  </ul>
+
+  <h4>El cargador y el árbol de entradas</h4>
+  <p>El árbol que ves en <code>cordis.patch.yml</code> es un <strong>EntryTree</strong>: una lista de entradas con <code>id</code> estable, <code>name</code> (el módulo a importar), <code>config</code>, <code>disabled</code> e <code>inject</code>.</p>
+  <table>
+    <thead><tr><th>Pieza</th><th>Papel</th></tr></thead>
+    <tbody>
+      <tr><td><code>cordis-plugin-loader</code></td><td>Importa módulos, aplica configuración y mantiene el grafo sincronizado. Los ids anidados usan <code>:</code> (por ejemplo <code>a:b</code>).</td></tr>
+      <tr><td><code>cordis-plugin-include</code></td><td>Árbol respaldado por archivo: lee YAML o JSON y <strong>escribe las actualizaciones de vuelta</strong> si el archivo es escribible. Es lo que hace que <code>cordis.patch.yml</code> sea editable.</td></tr>
+      <tr><td><code>cordis-plugin-group</code></td><td>Agrupa entradas. Los grupos <strong>siempre se consideran habilitados</strong>, pero deshabilitar uno impide que corran sus hijos.</td></tr>
+      <tr><td><code>cordis-plugin-hmr</code></td><td>Vigila fuentes, traza el grafo de módulos y <strong>recarga sólo las entradas afectadas</strong> por un archivo de aplicación cambiado.</td></tr>
+      <tr><td><code>cordis-plugin-timer</code></td><td>Temporizadores ligados a la fiber: se limpian solos al disponerse el plugin que los creó.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>2.2 El patrón «capability seam»</h3>
+  <p>Casi toda capacidad de DSH se reparte en tres roles. Entenderlo explica por qué hay ~239 paquetes y por qué se pueden intercambiar.</p>
+  <table>
+    <thead><tr><th>Rol</th><th>Qué es</th><th>Ejemplos</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Contrato</strong></td><td>Define el servicio y sus garantías. No ejecuta nada.</td><td><code>dsh-fs</code>, <code>dsh-shell</code>, <code>dsh-jobs</code>, <code>dsh-sandbox</code>, <code>dsh-credentials</code></td></tr>
+      <tr><td><strong>Proveedor</strong></td><td>La implementación concreta. Suele llevar sufijo <code>-local</code> o <code>-worker-thread</code>.</td><td><code>dsh-fs-local</code>, <code>dsh-jobs-local</code>, <code>dsh-sandbox-windows-acl</code></td></tr>
+      <tr><td><strong>Consumidor</strong></td><td>Lo que ve el modelo. Posee todo el renderizado.</td><td>los paquetes <code>dsh-tool-*</code></td></tr>
+    </tbody>
+  </table>
+  <p>Reglas del patrón: cargar el contrato abstracto directamente <strong>lanza al arrancar</strong> en lugar de registrar un servicio vacío; <strong>una sola implementación se registra por contexto</strong> (cargar una segunda lanza); y el <em>seam</em> nunca es el ejecutor.</p>
+
+  <h3>2.3 Arranque: <code>dsh-app-boot</code></h3>
+  <p>Es la librería compartida que carga las capas de entorno, compone bundles y parches, arranca cada plugin y devuelve la aplicación viva… o identifica el plugin fallido y la causa.</p>
+  <ul>
+    <li><strong>El fallo nunca es silencioso</strong>: una línea etiquetada nombra el plugin y la etapa, y distingue «falló la preparación del host» de «el árbol de plugins no cargó».</li>
+    <li>En <strong>modo replay</strong> arranca el <code>cordis.snapshot.yml</code> hermano en lugar del archivo normal.</li>
+    <li>El descubrimiento de entorno es <strong>de alcance de lanzamiento</strong>: no busca en directorios padre.</li>
+  </ul>
+
+  <h3>2.4 Cómo habla el host con el navegador: Typert</h3>
+  <p>La GUI no es un cliente HTTP cualquiera: es un <strong>cliente remoto tipado</strong> del host.</p>
+  <ul>
+    <li>Un paquete marca métodos con <code>@Remote</code> (o <code>@RemoteScope</code> para receptores con alcance) y los expone al cliente. Los decoradores sólo aceptan <strong>métodos de instancia públicos, no estáticos y con nombre de cadena</strong>.</li>
+    <li>La cancelación es <strong>cooperativa</strong>: un <code>signal: AbortSignal</code> como último parámetro, inyectado —nunca un parámetro JSON—.</li>
+    <li>Los errores son <strong>una sola clase <code>RemoteError</code></strong> con un código estable con forma <code>&lt;dominio&gt;/&lt;razón&gt;</code> (por ejemplo <code>gateway/cancelled</code>). El llamador discrimina <strong>por código, nunca por <code>instanceof</code></strong>.</li>
+    <li><code>dsh-typert-registry</code> hace consultables los artefactos generados con claves <code>&lt;paquete&gt;#&lt;cara&gt;</code>, <code>&lt;paquete&gt;#&lt;nombre&gt;</code> y <code>&lt;namespace&gt;/&lt;método&gt;</code>.</li>
+  </ul>
+
+  <h3>2.5 Alcance por agente: <code>dsh-scope</code></h3>
+  <p>Cada agente o grupo recibe un conjunto aislado de contribuciones con un tiempo de vida compartido.</p>
+  <ul>
+    <li>Los hijos <strong>heredan</strong> contribuciones de sus ancestros y gana la definición más cercana.</li>
+    <li>Los ancestros pueden observar la actividad de sus descendientes; <strong>la relación inversa no funciona</strong>.</li>
+    <li>Disponer un alcance elimina todo lo que posee. El binding es único y <strong>rechaza ciclos</strong>.</li>
+    <li><strong>No es una frontera de seguridad</strong>: es para plugins confiables del mismo proceso. Sólo las APIs conscientes del alcance aíslan estado; un servicio Cordis cualquiera sigue siendo global.</li>
+  </ul>
+
+  <h3>2.6 Invariantes en tiempo de ejecución</h3>
+  <p>Cualquier paquete puede enviar un compañero <code>./invariant</code> que verifica sus propias relaciones durables (streams de eventos y snapshots mutables). Una violación lanza <code>InvariantError</code> con el código estable <code>INVARIANT</code>.</p>
+  <div class="callout"><p><strong>Dato contraintuitivo:</strong> el núcleo <code>dsh-base</code> <em>omite</em> deliberadamente el diagnóstico en runtime, mientras que el perfil «mínimo» <code>dsh-sdk-minimal</code> sí monta el registro con cuatro compañeros. En este aspecto, el perfil llamado mínimo está <strong>más</strong> instrumentado que el núcleo.</p></div>
+
+  <h3>2.7 Ajustes: <code>dsh-settings</code></h3>
+  <p>Cada <em>namespace</em> de ajustes combina tres capas y el lector recibe una instantánea congelada:</p>
+  <ol>
+    <li><strong>Defaults del esquema</strong> (los declara el plugin).</li>
+    <li><strong><code>base</code> de composición</strong> (lo que dice el árbol de parches).</li>
+    <li><strong>Overrides del usuario</strong> (lo que se escribe en <code>settings.yaml</code>).</li>
+  </ol>
+  <ul>
+    <li>Escribir sólo toca la capa de usuario, así que <code>replace({})</code> es un <strong>reset real</strong>. <code>update()</code> hace <em>deep-merge</em> únicamente en esa capa.</li>
+    <li>Toda escritura <strong>rechaza datos no compatibles con JSON</strong> (<code>Date</code>, <code>Map</code>, <code>BigInt</code>, números no finitos, referencias circulares) antes de persistir.</li>
+    <li>Con <code>expectedRevision</code>, una escritura sobre un namespace que avanzó falla con <code>SettingsConflictError</code>.</li>
+    <li>El proveedor de archivo (<code>dsh-settings-file</code>) guarda todo en <code>settings.yaml</code> bajo el home. <strong>Un archivo inválido hace fallar el arranque</strong>; ya en caliente, una edición ilegible avisa y conserva las últimas secciones buenas. Borrar el archivo resetea todo a defaults.</li>
+  </ul>
+
+  <h3>2.8 Dónde se resuelve el home y el entorno</h3>
+  <p><strong>Precedencia del home:</strong> ruta explícita en configuración &gt; <code>$DSH_HOME</code> &gt; <code>~/.dsh</code>. Un <code>$DSH_HOME</code> vacío o sólo con espacios se trata como <em>no definido</em> (nunca resuelve al directorio actual).</p>
+  <p><strong>Orden de confianza del entorno</strong> (gana el primero):</p>
+  <ol>
+    <li>El entorno del proceso heredado (lo que pasó el shell, el job de CI o el contenedor).</li>
+    <li>El <code>.env</code> del directorio de invocación.</li>
+    <li>El <code>.env</code> del home del arnés (<code>$DSH_HOME/.env</code>).</li>
+  </ol>
+  <div class="callout warn"><p><strong>Variables que deciden el arranque no se aceptan desde archivos.</strong> <code>PATH</code>, las <code>DSH_*</code> y las <code>XDG_*</code> deben exportarse en el entorno. Y los cuatro proxies (<code>HTTP_PROXY</code>, <code>HTTPS_PROXY</code>, <code>ALL_PROXY</code>, <code>NO_PROXY</code>) <strong>sólo</strong> se leen del <code>.env</code> del home del arnés.</p></div>
+
+  <h3>2.9 Paquetes dinámicos: el contrato host ↔ navegador</h3>
+  <p>Es la capacidad más singular de DSH: el modelo puede <strong>escribir y activar plugins en caliente</strong> durante la sesión. Se reparte en dos mitades:</p>
+  <table>
+    <thead><tr><th>Mitad</th><th>Paquete</th><th>Qué hace</th></tr></thead>
+    <tbody>
+      <tr><td>Host</td><td><code>dsh-cordis-host-runner</code></td><td>Guarda las definiciones, ejecuta las mitades de host en un sandbox <code>node:vm</code> y espera aprobación humana para los paquetes con mitad de navegador.</td></tr>
+      <tr><td>Navegador</td><td><code>dsh-cordis-client-runner</code></td><td>Responde a las peticiones de ejecución del host y carga el código de navegador como plugin vivo.</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li><code>vmTimeoutMs</code> vale <strong>5000 ms</strong> por defecto y limita sólo la porción <strong>sincrónica</strong> de una mitad de host (un cuerpo asíncrono lo esquiva).</li>
+    <li>Las definiciones <strong>viven sólo en memoria del proceso</strong>: nada se escribe en disco y son de alcance de sesión. Un reinicio las borra.</li>
+    <li>Una mitad de navegador se escribe en <strong>JavaScript plano</strong> —sin JSX, sin TypeScript, sin <code>import</code> de módulo— y corre como función asíncrona. Recibe <code>React</code>, <code>console</code>, <code>styles</code> y <code>host</code>; <strong>no</strong> tiene <code>fetch</code> ni <code>setTimeout</code>.</li>
+    <li>Un <em>refresh</em> de la página empieza limpio por diseño. Una resolución rechazada no se reintenta.</li>
+  </ul>
+  <div class="callout danger"><p><strong>Aviso literal de la documentación:</strong> «trata un paquete dinámico como acceso a <code>bash</code>». El sandbox aísla globales, pero <strong>no es una frontera de seguridad</strong>: los ayudantes del realm host son alcanzables y el código puede llegar a Node. Carga esta capacidad con la misma deliberación con que concederías una shell.</p></div>
+</section>
+
+<!-- ============================ 3 ============================ -->
+<section id="instalacion">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Instalación y arranque</h2></div>
+  <p>DSH se instala como un paquete global de npm y se arranca con <code>dsh</code>. Requiere Node.js (en esta máquina, <code>v24.20.0</code>).</p>
+
+  <h3>Tres formas de arrancarlo</h3>
+  <h4>1 · Sin instalar nada (la más rápida)</h4>
+<pre><code>npx @deepseek-ai/dsh web</code></pre>
+  <p>Descarga el paquete y abre la interfaz web en <code>http://127.0.0.1:3080</code>. Añade <code>--no-open</code> para que no abra el navegador (útil por SSH, donde sólo imprime la URL).</p>
+
+  <h4>2 · Instalación global (recomendada para uso diario)</h4>
+<pre><code>npm install -g @deepseek-ai/dsh@latest
+dsh web</code></pre>
+
+  <h4>3 · Desde el código fuente (para desarrollar DSH o plugins con build)</h4>
+<pre><code>git clone https://github.com/deepseek-ai/deepseek-harness.git
+cd deepseek-harness
+pnpm install
+pnpm run build      # los artefactos de producción son obligatorios
+pnpm dsh web        # ejecuta la entrada TypeScript y reenvía todos los argumentos</code></pre>
+
+  <p><code>dsh web</code> es un alias de <code>dsh --profile web</code>, arranca la interfaz en el puerto <strong>3080</strong> por defecto y abre la GUI en <code>http://127.0.0.1:3080</code>. Para otro puerto, se pasa el flag <em>de la aplicación</em> (no del lanzador):</p>
+
+<pre><code>dsh web --port 3090</code></pre>
+
+  <div class="callout"><p><strong>Launcher vs. app.</strong> El lanzador sólo interpreta sus propios flags y entrega el resto al perfil arrancado. El primer token que no reconoce marca el inicio de los argumentos de la aplicación, así que <code>dsh --profile web --help</code> muestra la ayuda de la app web, mientras que <code>dsh --help</code> muestra la del lanzador.</p></div>
+
+  <h3>Requisitos prácticos</h3>
+  <ul>
+    <li><strong>Node.js</strong> instalado y en el <code>PATH</code>; el paquete declara el binario <code>dsh</code> → <code>lib/bin.js</code>.</li>
+    <li><strong>pnpm</strong> para gestionar plugins de un perfil: <code>dsh plugin</code> reenvía sus argumentos a pnpm dentro del directorio del perfil.</li>
+    <li><strong>Red</strong> para la primera instalación y para que el modelo y la búsqueda web funcionen.</li>
+    <li><strong>Credenciales</strong> del proveedor de modelo, guardadas en <code>$DSH_HOME\.credentials.yaml</code>.</li>
+  </ul>
+
+  <h3>Actualizar y revertir</h3>
+  <p>Las versiones se publican con etiquetas de npm; una <em>release candidate</em> no es <code>latest</code>, así que hay que pedir la versión explícita:</p>
+<pre><code>npm install -g @deepseek-ai/dsh@0.1.5-rc.2   # versión concreta
+dsh --version                                 # comprobar
+npm install -g @deepseek-ai/dsh@0.1.5-rc.1   # revertir</code></pre>
+
+  <div class="callout warn"><p><strong>Orden importante al actualizar.</strong> Detén primero el servidor, luego actualiza, luego arranca: npm no debe reemplazar el paquete global mientras el proceso antiguo lo tiene cargado. Tus sesiones están persistidas en disco, así que al recargar la página todo vuelve.</p></div>
+</section>
+
+<!-- ============================ 4 ============================ -->
+<section id="cli">
+  <div class="sec-head"><span class="sec-num">04</span><h2>CLI y modos de entrada</h2></div>
+  <p>El ejecutable <code>dsh</code> hace dos cosas: <strong>arranca perfiles</strong> y <strong>gestiona sus plugins</strong>. Todo lo demás son modos de entrada del perfil elegido.</p>
+
+  <table>
+    <thead><tr><th>Comando</th><th>Para qué sirve</th></tr></thead>
+    <tbody>
+      <tr><td><code>dsh web</code></td><td>Alias de <code>--profile web</code>. Arranca la interfaz gráfica en el navegador. Es el uso habitual.</td></tr>
+      <tr><td><code>dsh --profile &lt;nombre&gt;</code></td><td>Arranca el perfil guardado en <code>$DSH_HOME/profiles/&lt;nombre&gt;</code>.</td></tr>
+      <tr><td><code>dsh --profile headless "tarea"</code></td><td>Ejecuta <strong>una</strong> tarea en una sesión nueva y persistida, imprime la respuesta final y termina. Ideal para automatizar.</td></tr>
+      <tr><td><code>dsh --profile sdk</code></td><td>Sirve clientes del SDK por JSON-RPC sobre stdio, hasta que se cierra.</td></tr>
+      <tr><td><code>dsh --profile sdk-minimal</code></td><td>Igual, pero con un árbol de agente mínimo e independiente (sin <code>dsh-base</code>).</td></tr>
+      <tr><td><code>dsh --profile acp</code></td><td>Sirve clientes de automatización por ACP sobre stdio.</td></tr>
+      <tr><td><code>dsh --profile &lt;nuevo&gt; --from-default-profile web</code></td><td>Crea un perfil nuevo a partir de una plantilla incluida y lo arranca.</td></tr>
+      <tr><td><code>dsh plugin --profile &lt;nombre&gt; &lt;args de pnpm&gt;</code></td><td>Instala, quita o lista plugins del perfil reenviando los argumentos a pnpm dentro de su directorio.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Flags del lanzador</h3>
+  <table>
+    <thead><tr><th>Flag</th><th>Efecto</th></tr></thead>
+    <tbody>
+      <tr><td><code>-V</code>, <code>--version</code></td><td>Muestra la versión y sale.</td></tr>
+      <tr><td><code>--profile &lt;nombre&gt;</code></td><td>Perfil a arrancar dentro de <code>$DSH_HOME/profiles</code>.</td></tr>
+      <tr><td><code>--from-default-profile &lt;plantilla&gt;</code></td><td>Inicializa un perfil nuevo desde una plantilla incluida.</td></tr>
+      <tr><td><code>--patch &lt;ruta&gt;</code></td><td>Capa extra de parches aplicada por encima del perfil. Se puede repetir.</td></tr>
+      <tr><td><code>--dump-config</code></td><td>Imprime el árbol de composición final y sale <strong>sin arrancar</strong>. Es la forma de verificar una instalación de plugin.</td></tr>
+      <tr><td><code>--dump-default-config</code></td><td>Imprime el árbol de composición sin tu capa de usuario ni los <code>--patch</code>.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <p><strong>La frontera entre lanzador y aplicación.</strong> El lanzador sólo entiende sus propios flags y entrega <em>todo lo demás</em> al perfil arrancado. El primer token que no reconoce inicia los argumentos de la aplicación, así que <code>dsh --profile web --port 8080</code> pasa <code>--port</code> a la app web, y <code>dsh --profile web --help</code> muestra la ayuda <em>de la app</em>, no la del lanzador.</p>
+  </div>
+
+  <h3>Comportamiento de salida</h3>
+  <ul>
+    <li>Los perfiles <code>web</code>, <code>headless</code>, <code>sdk</code>, <code>sdk-minimal</code> y <code>acp</code> <strong>se inicializan solos</strong> en el primer uso, a partir de plantillas incluidas.</li>
+    <li>Un comando inválido, un flag de otro modo, un error de configuración o un fallo de arranque terminan con <strong>código de salida distinto de cero</strong>. Es la señal fiable para scripts.</li>
+    <li>El nombre <code>desktop</code> está <strong>reservado</strong> al perfil que controla la aplicación de escritorio (Electron): el CLI rechaza arrancarlo, volcar su configuración o gestionar sus plugins.</li>
+    <li>El directorio desde el que invocas <code>dsh</code> es el <strong>workspace raíz por defecto</strong> de la sesión.</li>
+  </ul>
+
+  <h3>Comandos de barra dentro de la conversación</h3>
+  <p>Además del CLI, la sesión entiende comandos escritos por el usuario (<code>/compact</code>, <code>/goal</code>, <code>/feedback</code>, entre otros). Los aporta el paquete de comandos del perfil y son distintos de los flags del lanzador.</p>
+</section>
+
+<!-- ============================ 5 ============================ -->
+<section id="perfiles">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Perfiles, bundles y parches</h2></div>
+  <p class="lede">Un <strong>perfil</strong> no es un archivo de configuración gigante: es una <strong>pila ordenada de capas de parches</strong> sobre un árbol vacío. Entender el orden de esa pila es entender DSH.</p>
+
+  <h3>Qué contiene un perfil</h3>
+  <p>Cada perfil vive en <code>$DSH_HOME/profiles/&lt;nombre&gt;/</code> y consta de:</p>
+  <table>
+    <thead><tr><th>Archivo</th><th>Papel</th></tr></thead>
+    <tbody>
+      <tr><td><code>package.json</code></td><td>Dependencias de plugins externos al árbol de DSH y el manifiesto <code>dsh.profile</code>: la lista ordenada <code>bundles</code> y el ciclo de recarga <code>patchReload</code>.</td></tr>
+      <tr><td><code>cordis.patch.yml</code></td><td><strong>Tu</strong> capa de parches. Es el archivo que se edita.</td></tr>
+      <tr><td><code>cordis.yml</code></td><td>Lista raíz vacía. Sólo estructura: su propio comentario dice «Edit <code>cordis.patch.yml</code>, not this file».</td></tr>
+      <tr><td><code>node_modules/</code></td><td>Donde pnpm instala los plugins de terceros del perfil.</td></tr>
+    </tbody>
+  </table>
+
+  <h4>Ejemplo real de manifiesto (perfil <code>web</code> de esta máquina)</h4>
+<pre><code>{
+  "name": "dsh-profile-web",
+  "private": true,
+  "dependencies": {},
+  "dsh": {
+    "profile": {
+      "bundles": ["@deepseek-ai/dsh-base", "@deepseek-ai/dsh-web-app"],
+      "patchReload": "live"
+    }
+  }
+}</code></pre>
+
+  <h3>El orden de composición (lo importante)</h3>
+  <p>El árbol se compone sobre una raíz vacía aplicando capas en este orden exacto:</p>
+  <ol>
+    <li>El parche de cada bundle, en el orden de <code>dsh.profile.bundles</code>.</li>
+    <li>El <code>cordis.patch.yml</code> del perfil.</li>
+    <li>El <code>cordis.patch.yml</code> de nivel de <code>$DSH_HOME</code> (afecta a todos los perfiles).</li>
+    <li>Los overlays pasados con <code>--patch</code>, al final.</li>
+  </ol>
+  <div class="callout"><p><strong>Gana la última escritura, por fila.</strong> Las capas posteriores sobrescriben filas por <code>id</code>. Y como un parche <em>reemplaza el bloque <code>config</code> completo</em> de la fila destino en vez de fusionarse, tu sobrescritura debe <strong>repetir todos los ajustes que quieras conservar</strong>.</p></div>
+
+  <h3>Bundles: de dónde salen</h3>
+  <p>Los bundles nombrados en <code>dsh.profile.bundles</code> se resuelven primero desde la instalación de <code>dsh</code> y, si no están ahí, desde el <code>node_modules</code> del propio perfil:</p>
+  <ul>
+    <li>Incluidos: <code>@deepseek-ai/dsh-base</code>, <code>@deepseek-ai/dsh-web-app</code>, <code>@deepseek-ai/dsh-headless</code>, <code>@deepseek-ai/dsh-sdk-app</code>, <code>@deepseek-ai/dsh-sdk-minimal</code>, <code>@deepseek-ai/dsh-acp-app</code>.</li>
+    <li>De terceros: se instalan con <code>dsh plugin --profile &lt;nombre&gt; add &lt;paquete&gt;</code> y quedan en el <code>node_modules</code> del perfil.</li>
+  </ul>
+
+  <h3>Anatomía de una capa de parche</h3>
+  <p>Un <code>cordis.patch.yml</code> es un array YAML de entradas que insertan, sobrescriben o desactivan filas del árbol. Así se añade una herramienta a un perfil:</p>
+<pre><code>- insert:
+    - id: tool-str-replace-editor
+      name: '@deepseek-ai/dsh-tool-str-replace-editor'
+      config:
+        maxOutputChars: 16000</code></pre>
+
+  <p>Y así se desactiva una fila según la plataforma (expresiones <code>!!js</code> evaluadas en Node):</p>
+<pre><code>- disabled: !!js process.platform === 'win32'</code></pre>
+
+  <h3>Recarga de parches</h3>
+  <table>
+    <thead><tr><th>Valor de <code>patchReload</code></th><th>Comportamiento</th></tr></thead>
+    <tbody>
+      <tr><td><code>live</code></td><td>Vigila los archivos de parche del perfil y de <code>$DSH_HOME</code> y los reaplica en caliente sin reiniciar. Es el valor del perfil <code>web</code>.</td></tr>
+      <tr><td><code>startup</code></td><td>Los aplica una sola vez, al arrancar.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Reglas de integridad que debes conocer</h3>
+  <ul>
+    <li><strong>Un solo proveedor de sistema de archivos.</strong> Montar el proveedor de FS sin sandbox junto al que sí lo tiene hace que el perfil <strong>falle al cargar</strong>: registran el mismo servicio <code>ctx.fs</code>.</li>
+    <li><strong>El cambio de shell es todo o nada.</strong> En Windows se montan <code>pwsh-sandbox</code> y <code>tool-pwsh</code>; en macOS y Linux, sus gemelos <code>bash</code>. Para cambiar de pila hay que desactivar <em>las dos</em> filas de una y reactivar <em>las dos</em> de la otra; si no, el perfil no carga.</li>
+    <li><strong>Ajustes por superficie.</strong> Un valor que difiere entre la GUI web y <code>headless</code> vive en el bundle de esa superficie, no en el núcleo compartido.</li>
+    <li><strong>Verifica antes de confiar.</strong> <code>dsh --profile web --dump-config</code> muestra el árbol compuesto y confirma que tu capa se aplicó.</li>
+  </ul>
+
+  <h3>Perfiles útiles en la práctica</h3>
+  <pre><code>dsh --profile rescue --from-default-profile web   # perfil de rescate si rompes «web»
+dsh --profile mío --patch ./extra.yml             # probar un overlay sin tocar el perfil
+dsh --profile web --dump-config | Select-String mi-plugin</code></pre>
+</section>
+
+<!-- ============================ 6 ============================ -->
+<section id="estado">
+  <div class="sec-head"><span class="sec-num">06</span><h2>Dónde vive tu estado</h2></div>
+  <p class="lede">Todo lo que DSH recuerda vive bajo un único directorio: el <strong>home del arnés</strong>. En esta máquina es <code>C:\Users\User\.dsh</code>, resuelto desde la variable <code>DSH_HOME</code>.</p>
+
+  <p>Precedencia del home: <strong>ruta explícita en configuración</strong> &gt; <code>$DSH_HOME</code> &gt; <code>~/.dsh</code>. Un valor en blanco se ignora por completo.</p>
+
+  <h3>Mapa del home</h3>
+  <table>
+    <thead><tr><th>Ruta</th><th>Qué guarda</th></tr></thead>
+    <tbody>
+      <tr><td><code>profiles/&lt;nombre&gt;/</code></td><td>Cada perfil: su <code>package.json</code>, su <code>cordis.patch.yml</code> y su <code>node_modules</code> con los plugins de terceros.</td></tr>
+      <tr><td><code>cordis.patch.yml</code></td><td>La capa de parches de <strong>nivel de home</strong>: afecta a todos los perfiles.</td></tr>
+      <tr><td><code>settings.yaml</code></td><td>Los ajustes de usuario (tema, onboarding, y los que añada cada plugin).</td></tr>
+      <tr><td><code>.env</code></td><td>Los valores por defecto de la máquina. Único lugar del que se leen los proxies.</td></tr>
+      <tr><td><code>.credentials.yaml</code></td><td>Claves de API y concesiones OAuth (formato <code>version: 1</code>).</td></tr>
+      <tr><td><code>sessions/</code></td><td>El historial de todas las sesiones, agrupado por workspace.</td></tr>
+      <tr><td><code>storages/</code></td><td>Estado durable de los servicios: por ejemplo el registro de workspaces.</td></tr>
+      <tr><td><code>attachments/</code></td><td>Imágenes y archivos adjuntos, deduplicados por SHA-256.</td></tr>
+      <tr><td><code>.agent-presets/</code></td><td>Presets de agente propios, además de los que envía cada superficie.</td></tr>
+      <tr><td><code>.anonymous-user-id</code></td><td>Identificador anónimo local.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Las sesiones</h3>
+  <p>Cada sesión se guarda en su propia carpeta, dentro de un directorio cuyo nombre codifica el workspace (las barras y los dos puntos se sustituyen por guiones):</p>
+<pre><code>$DSH_HOME\sessions\--C-Users-User-Downloads-dsh-testing--\
+    session-f9d316ac-ae12-4603-b0d8-f9f1fedbd1cc\
+        session.v3.jsonl.zstd          (136,4 KB en esta sesión)</code></pre>
+  <ul>
+    <li>El historial es <strong>JSONL</strong> (un objeto JSON por línea) y en esta instalación viaja comprimido con zstd.</li>
+    <li>El <code>v3</code> del nombre del archivo es una <strong>versión de formato</strong>, y el proyecto publica migraciones encadenadas (<code>v0→v1</code>, <code>v1→v2</code>, <code>v2→v3</code>) para leer historiales antiguos.</li>
+    <li>El historial es la <strong>fuente de verdad</strong>: varias piezas del sistema (el estado de las tareas, los cambios de modo de sandbox, los objetivos) se reconstruyen por <em>replay</em> del log, no guardando un estado aparte.</li>
+    <li>Se puede exportar el log de una sesión a texto para leerlo o archivarlo.</li>
+  </ul>
+
+  <h3>El registro de workspaces</h3>
+  <p>En <code>storages/workspace.json</code> DSH mantiene la lista ordenada y persistente de tus directorios de proyecto y las sesiones de cada uno. Aquí se ve con datos reales:</p>
+<pre><code>{
+  "unit": { "name": "workspace", "version": 2 },
+  "global": { "initialized": true, "workspaceIds": ["6efa4348-…"], "archivedSessionIds": [] },
+  "tables": {
+    "workspaces": {
+      "6efa4348-…": {
+        "path": "C:\\Users\\User\\Downloads\\dsh-testing",
+        "title": "dsh-testing",
+        "sessionIds": ["session-f9d316ac-…", "session-79d8e392-…", "…"],
+        "createdAt": "2026-09-16T18:06:02.581Z",
+        "updatedAt": "2026-09-16T21:18:29.336Z"
+      }
+    }
+  }
+}</code></pre>
+  <ul>
+    <li>La unicidad se calcula por <strong>ruta real</strong> (<code>realpath</code>): un enlace simbólico al mismo directorio <em>colisiona</em>.</li>
+    <li>Se aceptan rutas absolutas existentes, incluso raíces como <code>C:\</code>. Se rechazan rutas relativas, rutas relativas a unidad (<code>C:work</code>), rutas inexistentes y archivos.</li>
+    <li><strong>Eliminar un proyecto nunca borra datos</strong>: la carpeta, los archivos y los historiales quedan intactos; esas sesiones pasan a no agrupadas. Volver a añadir el directorio crea un proyecto nuevo y vacío.</li>
+    <li>Ocultar una sesión la quita de la vista conservando historial y puesto; el archivado es unidireccional.</li>
+  </ul>
+
+  <h3>Los adjuntos</h3>
+  <ul>
+    <li>Se guardan bajo <code>attachments/v1/</code>: imágenes en <code>objects/</code>, archivos genéricos en <code>file-objects/</code> y enlaces de lectura en <code>files/</code>.</li>
+    <li>Los bytes iguales se guardan <strong>una sola vez</strong> (deduplicación por SHA-256) y cualquier archivo que no sea imagen se conserva tal cual, sin límite de tipo ni tamaño.</li>
+    <li>Las imágenes se validan y <strong>normalizan</strong> antes de aceptar el mensaje: se corrige la orientación EXIF, se eliminan metadatos y perfiles de color, se preserva la transparencia y se reduce el ráster. Un GIF animado <strong>queda estático</strong> (sólo el primer fotograma).</li>
+    <li>Topes por defecto: 20 MiB por imagen, 20 imágenes por mensaje, 200 MiB por mensaje, 8192 píxeles de lado.</li>
+  </ul>
+  <div class="callout warn"><p><strong>Los adjuntos nunca se borran.</strong> La documentación lo dice de forma explícita: las imágenes y archivos almacenados se conservan indefinidamente porque nada los elimina automáticamente. Son locales a esta máquina, así que borrarlos es una tarea manual.</p></div>
+
+  <h3>Qué no se guarda</h3>
+  <ul>
+    <li>El <strong>estado de observación de archivos</strong> (qué leíste antes de editar) no se persiste: una sesión reanudada debe volver a leer.</li>
+    <li>Los <strong>trabajos en segundo plano</strong> son locales al proceso y mueren con DSH.</li>
+    <li>Los <strong>plugins dinámicos</strong> viven sólo en memoria: un reinicio los borra.</li>
+    <li>El historial durable <strong>excluye</strong> rutas del navegador, URLs del proveedor, rutas de almacenamiento local y el base64 de las imágenes. Los borradores no enviados no se guardan.</li>
+  </ul>
+</section>
+
+<!-- ============================ 7 ============================ -->
+<section id="agente">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Bucle del agente, modelo y contexto</h2></div>
+  <p class="lede">Aquí está el corazón del sistema: cómo el agente decide, cuándo llama al modelo, cómo sobrevive el historial a un reinicio y qué pasa cuando el contexto se llena.</p>
+
+  <h3>7.1 Turnos y pasos</h3>
+  <p>El bucle lo implementa <code>dsh-agent-loop</code> (driver <code>ReactLoopAgent</code>). <code>dsh-agent</code> sólo aporta el contrato y el vocabulario de eventos: <strong>no crea peticiones de modelo</strong>.</p>
+  <ul>
+    <li>En el límite de <strong>turno</strong>, el driver abre el turno durable y reclama atómicamente la entrada pendiente <em>más</em> un mensaje encolado.</li>
+    <li>Cada <strong>paso</strong> (<em>step</em>) envía el historial derivado de la sesión más los esquemas de las herramientas visibles. Cada hecho aceptado se anexa al registro <strong>antes</strong> de que el siguiente paso derive de él.</li>
+    <li>Entre pasos sólo se reclama entrada: una decisión rechazada o un primer lote vacío <strong>no abre un paso</strong>.</li>
+    <li><code>maxParallelToolCalls</code> vale <strong>10</strong> por defecto (1 lo vuelve estrictamente serial). Las herramientas de sólo lectura pueden solaparse; las mutantes corren solas como barreras de orden.</li>
+    <li>La cancelación es <strong>cooperativa</strong>: un flujo cancelado conserva el texto ya entregado al usuario.</li>
+  </ul>
+  <div class="callout"><p><strong>La petición al modelo no lleva un campo <code>system</code>.</strong> El prompt de sistema viaja como un mensaje de rol <em>system</em> dentro del historial derivado. Eso es lo que permite que el prompt cambie sin reescribir el prefijo cacheado.</p></div>
+  <p>Puntos de extensión del bucle: <code>agent/pre-step</code> (puede rechazar o reemplazar mensajes), <code>agent/request</code>, <code>agent/request-error</code> (devolver <code>{ kind: 'retry' }</code> reintenta sin continuar la cadena), <code>agent/turn-stopping</code> (puede mantener el turno abierto) y <code>agent/assistant-stream</code>. Las APIs de colaboración son <code>followup()</code> (siguiente turno), <code>steer()</code> (siguiente paso), <code>inject()</code> (contexto sin despertar) y <code>whenIdle()</code>.</p>
+
+  <h3>7.2 El modelo y sus credenciales</h3>
+  <p>La única vía soportada es <code>ctx.llm.stream()</code>, que termina siempre con <strong>exactamente un <code>finish</code></strong>. No incluye reintentos, caché ni límite de tasa, y nunca re-ejecuta una petición.</p>
+  <table>
+    <thead><tr><th>Adaptador</th><th>Ruta</th><th>Notas</th></tr></thead>
+    <tbody>
+      <tr><td><code>dsh-llm-deepseek</code></td><td><code>deepseek-official</code></td><td>La clave se lee de <code>DEEPSEEK_API_KEY</code> y se resuelve <strong>en cada petición</strong>, así que rotarla no exige reiniciar. <code>baseURL</code> por defecto <code>https://api.deepseek.com</code>, pero <code>$DEEPSEEK_BASE_URL</code> gana. Esfuerzo de razonamiento por defecto <code>high</code>. Ventana de contexto declarada: <strong>1 000 000</strong>.</td></tr>
+      <tr><td><code>dsh-llm-pi-ai</code></td><td>multi-proveedor</td><td>Arranca <strong>dormido y con cero rutas</strong>: se activa cuando los ajustes añaden perfiles. Soporta APIs compatibles con OpenAI, OpenAI Responses y Anthropic. Cada credencial se guarda como <code>llm-pi-ai/&lt;proveedor&gt;</code>.</td></tr>
+    </tbody>
+  </table>
+  <p>Catálogo por defecto de la ruta oficial si no se configura: <code>deepseek-flash</code> y <code>deepseek-v4-flash-vision-exp</code> (texto e imagen), más <code>deepseek-v4-flash</code> y <code>deepseek-v4-pro</code> (sólo texto).</p>
+  <div class="callout warn"><p><strong>Los ejemplos de los README no son los valores reales.</strong> Los ejemplos muestran <code>deepseek</code>/<code>deepseek-chat</code>, pero la composición desplegada usa <code>deepseek-official</code> con el modelo <strong><code>deepseek-flash</code></strong>.</p></div>
+  <p><strong>Reintentos.</strong> Los aplica <code>dsh-llm-retry</code> en el gancho <code>agent/request-error</code>: 5 reintentos para respuesta vacía, límite de tasa, error de servidor, timeout y fallo de transporte, con espera exponencial de 500 ms a 10 s y 10 % de dispersión. <strong>Las llamadas directas a <code>ctx.llm.stream()</code> son de un solo intento</strong>, porque el reintento pertenece al bucle, no al transporte.</p>
+
+  <h3>7.3 El prompt de sistema y la persona</h3>
+  <ul>
+    <li>El prompt se ensambla por <strong>secciones ordenadas</strong> registradas por los plugins. El arranque literal es <code>You are an AI agent powered by DeepSeek Harness.</code></li>
+    <li>Las plantillas usan variables como <code>{{model}}</code> y <code>{{cwd}}</code>. Una referencia desconocida <strong>lanza</strong>: se prefiere un fallo ruidoso a un prompt malformado.</li>
+    <li>Una sección marcada como <code>complete: true</code> pasa a ser el prompt entero; dos completas hacen fallar el ensamblado.</li>
+    <li>La <strong>persona</strong> es una fila de alcance de preset: un prefijo (orden 0) y un sufijo (orden 10200). Montarla globalmente colisiona con la persona del despliegue y falla de forma ruidosa.</li>
+  </ul>
+
+  <h3>7.4 Presets de agente</h3>
+  <p>Un preset es un conjunto de composición predefinido. Vienen cuatro: <code>standard</code>, <code>ptc</code>, <code>cordis</code> y <code>minimal</code>. Se pueden añadir propios en <code>$DSH_HOME/.agent-presets</code>; crear uno <strong>copia</strong> el directorio completo y nunca sobrescribe.</p>
+  <div class="callout"><p><strong>Cambiar de preset sólo es posible mientras la sesión no ha producido nada</strong> —ni mensajes ni llamadas a herramientas—. Después, la composición queda fija.</p></div>
+
+  <h3>7.5 Instrucciones del proyecto: <code>AGENTS.md</code></h3>
+  <p>La primera petición incluye un mensaje durable con las instrucciones del proyecto. El mecanismo:</p>
+  <ul>
+    <li>Se lee el <code>AGENTS.md</code> global del home y luego la cadena de proyecto: <strong>cada archivo candidato existente desde la raíz del proyecto hasta el directorio de trabajo</strong>, en orden de más general a más específico. Ganan los más específicos.</li>
+    <li>Los candidatos por directorio son <code>AGENTS.md</code> y <code>CLAUDE.md</code>; los overlays locales, <code>AGENTS.local.md</code> y <code>CLAUDE.local.md</code>.</li>
+    <li>La raíz del proyecto se marca con <code>.git</code>. <strong>Si no hay repositorio git, la cadena no queda acotada</strong> y puede incorporar archivos de directorios superiores. Un <code>git init</code> lo vuelve determinista.</li>
+    <li>Un <code>CLAUDE.md</code> idéntico a su <code>AGENTS.md</code> no se repite (deduplicación por contenido).</li>
+    <li><strong>No hay vigilante de archivos</strong>: sólo una lectura o escritura posterior a un directorio más profundo descubre archivos nuevos; reanudar la sesión reconcilia la cadena. Un <code>cd</code> en un comando de shell <strong>no</strong> dispara el descubrimiento.</li>
+    <li>El presupuesto se controla con <code>maxBytes</code> (65536 en la base): se descartan archivos completos antes de truncar el más específico, y se avisa de lo omitido.</li>
+  </ul>
+
+  <h3>7.6 El historial en disco</h3>
+  <p>Cada sesión es un registro de eventos; el archivo es <strong>JSONL con una fila física por evento durable</strong>, comprimido con zstd (concatenación de tramas con suma de verificación).</p>
+  <ul>
+    <li>Cada generación empieza por una cabecera cuya versión iguala su nombre de archivo, y el runtime elige la <strong>generación canónica numéricamente más alta</strong>. Aquí se usa <code>session.v3.jsonl.zstd</code>.</li>
+    <li>El escritor es <strong>único</strong>: un bloqueo de kernel sobre <code>session.lock</code> garantiza que nadie más escriba esa sesión.</li>
+    <li>Crear una sesión <strong>no escribe nada</strong>: el archivo aparece con el primer anexado, que se sincroniza a disco.</li>
+    <li><strong>Guardar es «mejor esfuerzo»</strong>: sólo un <em>flush</em> confirmado promete supervivencia a una caída.</li>
+    <li>Las <strong>migraciones de formato</strong> son una cadena estática (v0→v1→v2→v3) que se aplica al abrir, nunca por un comando del usuario. La v3, por ejemplo, promovió el prompt de sistema a mensaje de superficie y renombró el preset <code>code</code> a <code>ptc</code>.</li>
+  </ul>
+  <p><strong>Reparación tras una caída:</strong> al reanudar se detectan dos situaciones y se cierran limpiamente —<code>TOOL_NOT_STARTED</code> (el modelo anunció una herramienta que no llegó a registrarse) y <code>TOOL_OUTCOME_UNKNOWN</code> (la llamada quedó registrada sin resultado)—. Como el punto de control guarda <strong>intención de ejecución, no efectos exactamente una vez</strong>, una herramienta con efectos laterales debería usar el identificador de la llamada como clave de idempotencia.</p>
+
+  <h3>7.7 Compactación del contexto</h3>
+  <p>Cuando la conversación crece, DSH la resume automáticamente. El motor por defecto es <code>dsh-compaction-basic</code>:</p>
+  <table>
+    <thead><tr><th>Ajuste</th><th>Valor por defecto</th></tr></thead>
+    <tbody>
+      <tr><td>Umbral de disparo</td><td><strong>80 %</strong> de la ventana de contexto del modelo enrutado</td></tr>
+      <tr><td>Contexto reciente que se conserva</td><td><strong>16 %</strong> de esa misma ventana</td></tr>
+      <tr><td>Tokens de salida del resumen</td><td>8192</td></tr>
+      <tr><td>Reintentos de compactación / de desbordamiento</td><td>1 / 1</td></tr>
+      <tr><td>Recorte de resultados de herramienta</td><td>Umbral 8192 caracteres · cabeza 4096 · cola 1024</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li>El resumen se inserta como un mensaje de usuario envuelto en <code>&lt;compacted-summary&gt;</code>, con un bracket durable en el registro (<code>compaction/start</code> → resumen → <code>compaction/end</code>). Un <code>start</code> sin emparejar <strong>es el bloqueo durable</strong>.</li>
+    <li>Tras un error de ventana de contexto confirmado por el proveedor, recupera con una reducción máxima y reintenta.</li>
+    <li><strong>El recortador de resultados sólo actúa si una compactación cualifica.</strong> Una conversación por debajo del umbral no se toca nunca. No hace llamadas al modelo.</li>
+  </ul>
+  <div class="callout warn"><p><strong>El medidor de tokens es una estimación, no una medida.</strong> Usa una heurística fija de <strong>4 caracteres por token</strong> y <strong>no impone ningún presupuesto</strong>: sólo informa a la compactación. Subestima gravemente el texto CJK y los esquemas JSON.</p></div>
+
+  <h3>7.8 Qué se guarda de cada sesión</h3>
+  <p>Además del registro de eventos, DSH mantiene <em>proyecciones</em>: vistas derivadas que se reconstruyen por replay. Las que existen en esta instalación son <code>title</code>, <code>titleInput</code>, <code>llmRetry</code>, <code>sandboxMode</code>, <code>goal</code>, <code>tokenUsage</code>, <code>contextPressure</code>, <code>contextBreakdown</code>, <code>turnBoundary</code>, <code>sessionStats</code>, <code>turnOutline</code> y <code>agentPreset</code>.</p>
+  <ul>
+    <li><code>sessionStats</code> cuenta turnos, pasos, milisegundos de modelo y de herramientas, tiempo hasta el primer token y tokens decodificados. Se pliega sobre el registro completo, así que la compactación no la altera.</li>
+    <li>El <strong>título</strong> de la sesión tiene tres fuentes y gana la más nueva: reserva determinista, generación por modelo o renombrado manual. Es <strong>sólo para el registro</strong>: nunca entra en la entrada del modelo.</li>
+    <li>Una caché durable de proyecciones (<code>storages/session_projcache/sessions/&lt;id&gt;.json</code>) evita recalcular al abrir. Un registro inválido se aparta a un <code>.bak</code> en lugar de perderse.</li>
+  </ul>
+
+  <h3>7.9 Referencias entre sesiones</h3>
+  <p>Se puede citar otra sesión, pero <strong>no con la sintaxis <code>@ruta</code></strong>: la mención es <code>@[etiqueta](dsh-session:&lt;id-codificado&gt;)</code>. Tras el mensaje que cita sesiones se añade un bloque <code>## Referenced sessions</code> marcado como <strong>fondo no confiable</strong>. Las referencias son instantáneas, no enlaces vivos.</p>
+
+  <h3>7.10 Telemetría y privacidad</h3>
+  <ul>
+    <li>El modo por defecto es <strong><code>FEEDBACK_ONLY</code></strong>: sólo la retroalimentación nueva que tú envías autoriza la subida del prefijo canónico completo. El modo <code>FULL</code> <strong>se rechaza</strong>.</li>
+    <li>Las tres variables que constan son <code>DSH_TELEMETRY_MODE</code>, <code>DSH_TELEMETRY_OTLP_URL</code> y <code>DSH_TELEMETRY_DISABLED</code>. Cualquier valor no vacío en la última —incluidos <code>0</code> y <code>false</code>— opta fuera.</li>
+    <li>La identidad es un identificador anónimo local (<code>.anonymous-user-id</code>).</li>
+    <li>El <em>contribuidor</em> opcional que sube el registro de sesión a la API de DeepSeek está <strong>desactivado por defecto</strong> (<code>enabled: false</code>).</li>
+    <li>Las claves de API están estructuralmente ausentes de la telemetría: son parámetros de construcción, no eventos de sesión.</li>
+  </ul>
+
+  <h3>7.11 Salidas largas y resultados volcados</h3>
+  <p>Cuando un resultado no cabe, DSH lo <strong>derrama a un archivo</strong> y deja en el contexto una referencia con la pista literal <code>Use read with offset/limit, or grep this path to search within it.</code> Los volcados viven en una raíz privada y se limpian a los 30 días.</p>
+  <ul>
+    <li>Un fallo al derramar <strong>conserva el resultado original en línea</strong>: nunca convierte una llamada exitosa en error.</li>
+    <li>La política de derrame <strong>salta la herramienta <code>read</code></strong>, precisamente para evitar el bucle leer → derramar → leer.</li>
+    <li>Existe además un recordatorio <em>advisory</em> que avisa cuando el modelo repite la misma llamada con los mismos argumentos (a los 3, 5 y 8 intentos). <strong>Nunca bloquea</strong>, vive sólo en memoria y un mensaje tuyo reinicia la cuenta.</li>
+  </ul>
+</section>
+
+<!-- ============================ 8 ============================ -->
+<section id="herramientas">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Herramientas del agente</h2></div>
+  <p class="lede">Las herramientas son la superficie real del producto: lo que el modelo puede <em>hacer</em>. Cada una vive en su propio paquete y se puede añadir, quitar o configurar por perfil.</p>
+
+  <h3>8.1 El registro: <code>dsh-tools</code></h3>
+  <p>No es una herramienta invocable, sino el registro (<code>ctx.tools</code>) y la tubería de ejecución: valida llamadas, aplica política <em>allow</em>/<em>deny</em>/<em>ask</em> y devuelve resultados. Un fallo ordinario de herramienta <strong>no termina el turno</strong>.</p>
+  <p>La tubería es fija y en este orden:</p>
+<pre><code>tools/pre-execute → guards → tools/execute → tools/post-execute → finalizeContent → tools/result</code></pre>
+  <div class="callout"><p><strong>Los <em>guards</em> son monotónicos.</strong> Un guard que devuelve un motivo deniega la llamada y <strong>ningún listener posterior puede convertir esa denegación en permiso</strong>.</p></div>
+
+  <h4>Modos de presentación: <code>native</code>, <code>ptc</code> y <code>both</code></h4>
+  <table>
+    <thead><tr><th>Modo</th><th>Qué ve el modelo</th></tr></thead>
+    <tbody>
+      <tr><td><code>native</code> <span class="badge ok">por defecto</span></td><td>El esquema de cada herramienta, una por una.</td></tr>
+      <tr><td><code>ptc</code></td><td>Sólo <code>run_code</code> más un SDK generado. Las demás herramientas se llaman desde dentro del programa.</td></tr>
+      <tr><td><code>both</code></td><td>Las dos formas a la vez.</td></tr>
+    </tbody>
+  </table>
+  <p>En modo <code>ptc</code> puro, llamar directamente a otra herramienta visible se resuelve como <code>UNKNOWN_TOOL</code> <strong>antes</strong> de la política. Las subllamadas usan ids <code>&lt;padre&gt;:ptc:&lt;n&gt;</code> y su concurrencia la limita <code>maxParallelSubCalls</code> (por defecto <strong>10</strong>). El modo <code>ptc</code> lo aporta <code>dsh-agent-tool-presentation</code> y exige un runtime de código compuesto.</p>
+
+  <h3>8.2 Catálogo de herramientas</h3>
+  <table>
+    <thead><tr><th>Paquete</th><th>Herramientas</th><th>Para qué</th></tr></thead>
+    <tbody>
+      <tr><td><code>dsh-tool-fs</code></td><td><code>read</code>, <code>read_image</code>, <code>write</code>, <code>edit</code></td><td>Leer UTF-8 con numeración de líneas, leer imágenes, crear/reemplazar y editar por reemplazo literal.</td></tr>
+      <tr><td><code>dsh-tool-fs-search</code></td><td><code>glob</code>, <code>grep</code></td><td>Descubrir archivos y buscar contenido. Trae ripgrep empaquetado: <strong>no necesitas <code>rg</code> instalado</strong>.</td></tr>
+      <tr><td><code>dsh-tool-str-replace-editor</code></td><td><code>str_replace_editor</code></td><td>Editor estilo Claude Code (<code>view</code>/<code>create</code>/<code>str_replace</code>/<code>insert</code>) sobre rutas absolutas. Es <em>opt-in</em>.</td></tr>
+      <tr><td><code>dsh-tool-pwsh</code></td><td><code>pwsh</code></td><td>Ejecutar PowerShell en un proceso nuevo por llamada (Windows).</td></tr>
+      <tr><td><code>dsh-tool-pwsh-persistent</code></td><td><code>pwsh</code></td><td>Shell persistente: conserva directorio, variables, funciones y jobs entre llamadas.</td></tr>
+      <tr><td><code>dsh-tool-bash</code></td><td><code>bash</code></td><td>Igual que la anterior en macOS/Linux.</td></tr>
+      <tr><td><code>dsh-tool-bash-persistent</code></td><td><code>bash</code></td><td>Shell bash persistente por agente.</td></tr>
+      <tr><td><code>dsh-tool-jobs</code></td><td><code>job_output</code>, <code>job_list</code>, <code>job_kill</code></td><td>Inspeccionar y controlar trabajos en segundo plano.</td></tr>
+      <tr><td><code>dsh-tool-web</code></td><td><code>web_search</code>, <code>web_fetch</code></td><td>Buscar en la web y recuperar páginas.</td></tr>
+      <tr><td><code>dsh-tool-todo</code></td><td><code>todo_write</code></td><td>Lista de tareas visible que sobrevive entre turnos.</td></tr>
+      <tr><td><code>dsh-tool-skill</code></td><td><code>skill</code></td><td>Catálogo de skills de la sesión y cargador de sus instrucciones completas.</td></tr>
+      <tr><td><code>dsh-tool-subagent</code></td><td><code>subagent</code>, <code>list_subagent_models</code></td><td>Delegar trabajo en agentes hijos.</td></tr>
+      <tr><td><code>dsh-tool-subagent-control</code></td><td><code>send_message</code>, <code>interrupt_agent</code>, <code>list_agents</code></td><td>Mensajería, interrupción de turno y listado de hijos.</td></tr>
+      <tr><td><code>dsh-tool-workflow</code></td><td><code>workflow</code></td><td>Script de orquestación que reparte trabajo entre muchos subagentes.</td></tr>
+      <tr><td><code>dsh-tool-goal</code></td><td><code>get_goal</code>, <code>create_goal</code>, <code>update_goal</code></td><td>Objetivo persistente de la sesión con rondas autónomas.</td></tr>
+      <tr><td><code>dsh-tool-ralph</code></td><td><code>ralph</code></td><td>Bucle de agentes frescos hacia un objetivo inmutable.</td></tr>
+      <tr><td><code>dsh-tool-cordis</code></td><td>7 herramientas <code>cordis_*</code></td><td>Inspeccionar el runtime y crear/ejecutar/detener plugins dinámicos.</td></tr>
+      <tr><td><code>dsh-tool-present</code></td><td><code>present</code></td><td>Declarar archivos existentes como entregables de la sesión.</td></tr>
+      <tr><td><code>dsh-tool-ask-user</code></td><td><code>ask_user_question</code></td><td>Pausar y preguntar al humano.</td></tr>
+      <tr><td><code>dsh-tool-call-timeout-policy</code></td><td>— (política)</td><td>Plazo cooperativo por herramienta y error <code>TOOL_TIMEOUT</code>.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>8.3 Archivos: <code>read</code>, <code>write</code>, <code>edit</code></h3>
+  <p>Los nombres de los campos están en <code>snake_case</code> deliberadamente, para coincidir con Claude Code.</p>
+  <table>
+    <thead><tr><th>Herramienta</th><th>Campos</th><th>Notas</th></tr></thead>
+    <tbody>
+      <tr><td><code>read</code></td><td><code>file_path</code>, <code>offset</code>, <code>limit</code></td><td><code>offset</code> es <strong>1-based</strong>. Por defecto lee 2000 líneas.</td></tr>
+      <tr><td><code>read_image</code></td><td><code>file_path</code></td><td>PNG/JPEG/WebP/GIF; detecta el formato por firma, así que una ruta sin extensión también vale. Exige un modelo que declare entrada de imagen.</td></tr>
+      <tr><td><code>write</code></td><td><code>file_path</code>, <code>content</code></td><td>Crea o reemplaza por completo.</td></tr>
+      <tr><td><code>edit</code></td><td><code>file_path</code>, <code>old_string</code>, <code>new_string</code>, <code>replace_all</code></td><td>Reemplazo literal; exige coincidencia <strong>única</strong> salvo <code>replace_all: true</code>.</td></tr>
+    </tbody>
+  </table>
+  <p>Topes por defecto: <code>readLimit</code> 2000 líneas · <code>readMaxLineLength</code> 2000 caracteres · <code>readMaxBytes</code> 51200 · <code>readStreamMinSize</code> 10 MiB (a partir de ahí se transmite en flujo).</p>
+  <div class="callout warn"><p><strong>No existe herramienta de listado de directorios.</strong> Para explorar se usa <code>glob</code>. Y <code>read</code> sólo entiende UTF-8: PDF, audio y vídeo no están soportados.</p></div>
+
+  <h3>8.4 Búsqueda: <code>glob</code> y <code>grep</code></h3>
+  <ul>
+    <li><code>glob</code> incluye archivos ocultos e ignorados y <strong>excluye metadatos de control de versiones</strong>; devuelve sólo archivos, nunca directorios. Un patrón sin <code>/</code> casa nombres base a cualquier profundidad, así que <code>*</code> recorre todo el árbol.</li>
+    <li><code>grep</code> usa regex de ripgrep y agrupa las coincidencias como <code>Line N: &lt;vista previa&gt;</code>. El campo <code>include</code> acepta <strong>un</strong> filtro glob positivo: las listas separadas por comas y los valores negados se rechazan.</li>
+    <li>Topes: 100 resultados de <code>glob</code>, 250 coincidencias de <code>grep</code>, 2000 bytes por línea de vista previa, tiempo de 30 s.</li>
+    <li><strong>Exit 1 significa «búsqueda vacía exitosa»</strong>, no error. Y <strong>no hay paginación con offset</strong>: para acotar hay que afinar el patrón o el <code>path</code>.</li>
+    <li>Ninguna de las dos expone un trabajo en segundo plano: la llamada vuelve cuando ripgrep termina, expira o se cancela.</li>
+  </ul>
+
+  <h3>8.5 Shell y trabajos en segundo plano</h3>
+  <p>La herramienta de shell ejecuta un proceso nuevo por llamada: <strong>el estado no sobrevive</strong>, así que se pasa <code>workdir</code> en lugar de hacer <code>cd</code>. Las variantes persistentes sí conservan directorio, variables y funciones, pero ejecutan los comandos de un agente <strong>en serie</strong> y no soportan entrada interactiva.</p>
+  <table>
+    <thead><tr><th>Presupuesto por defecto</th><th>Valor</th></tr></thead>
+    <tbody>
+      <tr><td>Timeout por llamada</td><td>120 000 ms (máximo configurable 600 000)</td></tr>
+      <tr><td>Salida máxima antes de derivar a archivo</td><td>64 000 bytes</td></tr>
+      <tr><td>Gracia de terminación</td><td>3 000 ms</td></tr>
+      <tr><td>Shell persistente: timeout / salida</td><td>300 000 ms / 16 000 caracteres</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li>Un exit distinto de cero se reporta como <code>[exit code: N]</code> <strong>para que el modelo lo interprete</strong>, no como error de herramienta. Un comando forzado a terminar en Windows da <code>[exit code: 1]</code> sin marcador de señal.</li>
+    <li>La salida larga se trunca <strong>a la cola</strong>, con la salida completa guardada en un archivo cuya ruta se informa. Las shells persistentes, en cambio, conservan el <strong>prefijo más temprano</strong>.</li>
+    <li>Los trabajos en segundo plano se identifican como <code>&lt;tipo&gt;-N</code> (por ejemplo <code>bash-1</code>), tienen estados <code>running</code>, <code>stopping</code>, <code>completed</code>, <code>killed</code> y <code>failed</code>, y el tope por dueño es <strong>10</strong>.</li>
+    <li>Los trabajos son <strong>locales al proceso</strong>: mueren con DSH. Y pertenecen a la sesión que los lanzó: otro agente no puede leerlos ni detenerlos (los ids son predecibles, así que eso es <em>autorización, no secreto</em>).</li>
+    <li>Una espera que expira devuelve <code>[status: running]</code> y <strong>deja el trabajo vivo</strong>.</li>
+  </ul>
+
+  <h3>8.6 Web: <code>web_search</code> y <code>web_fetch</code></h3>
+  <ul>
+    <li><code>web_search</code> acepta entre 1 y 4 consultas; las consultas se ejecutan en paralelo y sus fuentes se fusionan. <strong>Si una sola consulta falla, se descartan los resultados de las que sí funcionaron</strong> y se devuelve el error.</li>
+    <li><code>web_fetch</code> convierte HTML a markdown, elimina elementos activos y ocultos, y marca el contenido como dato externo no confiable. Un estado que no sea 2xx se <strong>informa</strong> en el resultado, no lanza error.</li>
+    <li>Topes: 8 resultados, 200 000 caracteres por fetch, 30 s de timeout en ambas.</li>
+  </ul>
+  <div class="callout danger"><p><strong><code>web_fetch</code> no pide aprobación por llamada.</strong> El proveedor bloquea destinos no públicos, pero el modelo <strong>puede enviar datos a una URL pública</strong>. Si eso te importa, hay que añadir una política <code>tools/pre-execute</code> o deshabilitar el fetch en la configuración.</p></div>
+
+  <h3>8.7 Planificación y objetivos</h3>
+  <ul>
+    <li><code>todo_write</code> reemplaza la lista <strong>entera</strong> en cada llamada: no hay actualizaciones parciales ni edición por ítem. La lista pertenece a un único agente; los subagentes tienen cada uno la suya y <strong>no se pueden compartir</strong>.</li>
+    <li><code>goal</code> da un objetivo persistente con rondas autónomas. Crear, editar, pausar o reanudar exige un <strong>mensaje humano directo</strong> en el turno actual: un subagente no puede. Marcar <code>blocked</code> se rechaza mecánicamente hasta pasar 3 rondas consecutivas.</li>
+  </ul>
+
+  <h3>8.8 Delegación</h3>
+  <p><code>subagent</code> tiene dos modos y una instancia equivale a un proveedor más un nombre de herramienta:</p>
+  <ul>
+    <li><strong><code>one-shot</code></strong>: sin <code>run_in_background</code> espera y devuelve el texto final del hijo; con él arranca un trabajo en segundo plano que se recoge con <code>job_output</code>.</li>
+    <li><strong><code>continuable</code></strong>: arranca un hijo <em>durable</em> y devuelve su id sin esperar. Después se le escribe con <code>send_message</code>.</li>
+    <li><code>maxDepth</code> vale 3 por defecto; <strong>0 prohíbe delegar</strong>. Alcanzado el tope, la herramienta sigue visible y cada intento se rechaza.</li>
+    <li><code>send_message</code> sólo devuelve la <strong>confirmación de entrega</strong>, nunca una respuesta: la respuesta es otro mensaje. Sólo pueden comunicarse agentes adyacentes (hijo directo, y el padre si el hijo es residente).</li>
+    <li><code>interrupt_agent</code> detiene <strong>sólo el turno actual</strong>: los mensajes en cola quedan aparcados, los descendientes siguen corriendo y el hijo sigue disponible.</li>
+    <li><code>list_agents</code> devuelve una <em>instantánea</em>, no una promesa de entrega, y no tiene paginación.</li>
+  </ul>
+
+  <h3>8.9 Entregables, preguntas y tiempo</h3>
+  <ul>
+    <li><code>present</code> declara archivos (hasta <strong>8</strong> por llamada) como entregables. <strong>Registra la ruta, no copia el contenido</strong>: el usuario abre el archivo de origen. Mencionar la ruta en la respuesta no sustituye la llamada. Un padre debe llamarlo él mismo para archivos creados por un subagente.</li>
+    <li><code>ask_user_question</code> bloquea la llamada hasta que el humano responde y <strong>no declara presupuesto de timeout</strong>. Los subagentes propiedad del runtime no pueden usarla: deben reportar la pregunta en su resultado final.</li>
+    <li>El plazo de las herramientas es <strong>cooperativo, nunca una muerte dura</strong>: el temporizador sólo notifica por señal, y una herramienta que la ignore no se detiene. Además <strong>no hay presupuesto global</strong>: sólo lo reciben las herramientas que declaran un límite. <code>bash</code>, <code>read</code>, <code>write</code> y <code>edit</code> <strong>no declaran ninguno</strong>, así que nunca se cortan (la E/S de archivos va sin reloj).</li>
+  </ul>
+</section>
+
+<!-- ============================ 9 ============================ -->
+<section id="seguridad">
+  <div class="sec-head"><span class="sec-num">09</span><h2>Sandbox, permisos y aprobaciones</h2></div>
+  <p class="lede">DSH ejecuta comandos y escribe archivos en tu máquina. Tres piezas controlan eso: los <strong>modos de sandbox</strong> (qué archivos se pueden tocar), las <strong>aprobaciones</strong> (cuándo se te pregunta) y la <strong>política de observación</strong> (leer antes de editar).</p>
+
+  <h3>9.1 Los tres modos de sandbox</h3>
+  <p>Los nombres son un vocabulario cerrado y exacto:</p>
+  <table>
+    <thead><tr><th>Modo</th><th>Qué permite</th><th>Qué bloquea</th></tr></thead>
+    <tbody>
+      <tr><td><code>read-only</code> <span class="badge warn">por defecto</span></td><td>Leer cualquier archivo que tu usuario pueda leer. Escribir sólo en sumideros requeridos, como el nodo <code>/dev/null</code>.</td><td>Toda otra escritura.</td></tr>
+      <tr><td><code>workspace-write</code></td><td>Escribir bajo la raíz del workspace de la sesión y bajo el área temporal que define el backend.</td><td>Escrituras fuera de esas raíces.</td></tr>
+      <tr><td><code>danger-full-access</code></td><td>Todo: el proveedor de sandbox ni se consulta.</td><td>Nada. Es un modo <em>sin confinar</em>, no un sandbox más amplio.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout warn">
+    <p><strong>Los modos gobiernan <em>sólo efectos de archivo</em>.</strong> No expresan restricciones de red, de procesos, de syscalls, de dispositivos ni de credenciales. Un proceso confinado puede seguir abriendo sockets y leyendo tus secretos: la contención es de escritura en disco, no un aislamiento integral.</p>
+  </div>
+
+  <h3>9.2 Qué pasa cuando algo se deniega</h3>
+  <p>El sistema es <strong>fail-closed</strong>: si ningún backend puede aplicar el modo pedido, el comando <strong>no se ejecuta sin confinar</strong>; falla con <code>SANDBOX_UNAVAILABLE</code> y un mensaje que explica cómo arreglarlo (instalar bubblewrap o un kernel con Landlock en Linux, comprobar <code>sandbox-exec</code> en macOS, o el runner de token restringido en Windows).</p>
+  <p>Cuando la denegación es legítima, el agente recibe este marcador exacto:</p>
+<pre><code>[sandbox: file access denied under &lt;mode&gt; mode]</code></pre>
+  <p>Y si existe un modo más amplio al que escalar, la pista correspondiente:</p>
+<pre><code>[sandbox: escalation available — retry this exact command once with
+ sandbox_permissions (the narrowest wider mode that suffices) + justification;
+ the approval prompt asks the user]</code></pre>
+
+  <h4>La escalera de escalada es cerrada</h4>
+  <ul>
+    <li><code>read-only</code> → <code>workspace-write</code> <em>o</em> <code>danger-full-access</code>.</li>
+    <li><code>workspace-write</code> → <strong>sólo</strong> <code>danger-full-access</code>.</li>
+    <li>El modo pedido debe ser <strong>estrictamente más amplio</strong> que el efectivo, y se aplica <strong>sólo a esa llamada</strong>.</li>
+    <li>La escalada viaja en dos campos: <code>sandbox_permissions</code> y una <code>justification</code> de una frase. <strong>La aprobación la concede el usuario</strong>, no el modelo.</li>
+  </ul>
+
+  <h3>9.3 Cómo se implementa en cada sistema</h3>
+  <table>
+    <thead><tr><th>Plataforma</th><th>Backend</th><th>Notas</th></tr></thead>
+    <tbody>
+      <tr><td>Linux</td><td><code>bwrap</code>, y si no, Landlock</td><td>El perfil bwrap da raíz de sólo lectura, un <code>/dev</code> limpio y <code>/proc</code> de un namespace PID privado; <code>workspace-write</code> añade un <code>/tmp</code> efímero.</td></tr>
+      <tr><td>macOS</td><td>Seatbelt (<code>sandbox-exec</code>)</td><td>Perfil <em>allow-default</em> con <code>(deny file-write*)</code> y listas blancas. Las rutas se canonicalizan porque Seatbelt compara rutas resueltas.</td></tr>
+      <tr><td>Windows</td><td>Runner de token restringido con ACL</td><td>Duplica tu token a uno <code>WRITE_RESTRICTED</code>; Windows comprueba el acceso dos veces y concede escritura sólo donde ambas pasan.</td></tr>
+    </tbody>
+  </table>
+
+  <h4>Lo que debes saber si usas Windows</h4>
+  <ul>
+    <li>El SID de escritura del workspace se <strong>deriva de forma determinista</strong> de su ruta; el de la carpeta temporal es aleatorio por par sesión/workspace. Los permisos del workspace quedan <em>permanentes</em> (se cachean y no se revocan); los de la carpeta temporal sí se revocan al terminar.</li>
+    <li>La carpeta temporal concedida es una <strong>subcarpeta privada</strong> (<code>&lt;temp&gt;\dsh-&lt;hash&gt;</code>) y <code>TMP</code>/<code>TEMP</code> se reescriben para los hijos confinados. Con <code>read-only</code> no se concede nada.</li>
+    <li>La completitud se reporta como <code>full</code> o <code>partial</code>. <strong>En Windows el modo es <code>partial</code></strong> por dos límites conocidos: <em>Everyone</em> sigue siendo autoridad ambiente (si una DACL externa concede escritura a Everyone, se puede escribir) y los <em>hard links</em> propagan el permiso al objeto subyacente.</li>
+    <li><code>WRITE_RESTRICTED</code> sólo intersecta <strong>escrituras</strong>: un hijo confinado puede leer cualquier archivo que tú puedas leer y abrir sockets.</li>
+    <li>Bajo <code>read-only</code>, PowerShell arranca en <strong>ConstrainedLanguage</strong> (no puede crear sus archivos de sonda): fallan <code>Add-Type</code>, las llamadas estáticas de .NET que no son de tipo básico, COM y la reflexión. En <code>workspace-write</code> recupera FullLanguage.</li>
+    <li>Los procesos confinados <strong>no pueden usar stdio por tubería</strong> dentro del proceso: un <code>spawn</code> con <code>stdio: 'pipe'</code> falla con <code>EPERM</code> (libuv usa named pipes). <code>inherit</code> e <code>ignore</code> sí funcionan, y las tuberías anónimas de PowerShell no se ven afectadas.</li>
+    <li>Los cmdlets CIM y <code>Get-ComputerInfo</code> no están disponibles en ningún modo confinado.</li>
+    <li>Si el propio runner falla, sale con <strong>código 127</strong> y escribe <code>windows-acl-run: &lt;detalle&gt;</code> en stderr. Eso es «sandbox roto», no «denegación»: no lo confundas al depurar.</li>
+  </ul>
+
+  <h3>9.4 Política por sesión</h3>
+  <p>La precedencia es: <strong>una concesión explícita aprobada</strong> &gt; <strong>el último evento de modo de la sesión</strong> &gt; <strong>el valor por defecto del despliegue</strong>.</p>
+  <ul>
+    <li>El cambio de modo <em>es</em> un evento del registro de sesión (<code>sandbox/mode</code>): sobrevive al reinicio por <em>replay</em> y dos sesiones nunca ven el estado de la otra.</li>
+    <li>El workspace de la sesión es su directorio de trabajo registrado al crearla, y es <strong>inmutable</strong>. Hay <strong>una sola raíz de workspace por sesión</strong>.</li>
+    <li>Un modo mal escrito en la configuración <strong>se rechaza al cargar el plugin</strong>: falla ruidosamente en lugar de cambiar la política en silencio.</li>
+  </ul>
+  <p>El modelo recibe un texto estable por modo. Con <code>workspace-write</code>, por ejemplo:</p>
+<pre><code>Current DSH file policy: workspace-write. Any available operation enforced by
+the DSH file sandbox may modify files under the session workspace: "&lt;raíz&gt;".
+Some platform temporary areas may also be writable.</code></pre>
+
+  <h3>9.5 Aprobaciones</h3>
+  <table>
+    <thead><tr><th>Política</th><th>Comportamiento</th></tr></thead>
+    <tbody>
+      <tr><td><code>ask</code> <span class="badge ok">por defecto</span></td><td>Delega en los <em>answerers</em> configurados. Si no hay ninguno disponible, la petición <strong>falla cerrado</strong>.</td></tr>
+      <tr><td><code>never</code></td><td>Rechaza toda petición de forma determinista antes de cualquier despacho interactivo. Es la postura estricta para CI y ejecuciones desatendidas.</td></tr>
+    </tbody>
+  </table>
+  <p>Resultados posibles de una petición: <code>allowed-once</code>, <code>rejected</code>, <code>cancelled</code> y <code>unavailable</code>.</p>
+  <div class="callout"><p><strong>No existe «permitir siempre».</strong> No hay reglas recordadas, ni almacén de concesiones, ni revocación: cada permiso es de una sola vez. La petición no lleva los argumentos de la herramienta —el aprobador ve el nombre de la herramienta, el motivo y un identificador de llamada—, y sólo puede plantearse <strong>dentro de un turno abierto</strong>.</p></div>
+
+  <h3>9.6 Presets de permisos</h3>
+  <p>Un <em>preset</em> combina un modo de sandbox con una política de aprobación bajo un único selector. Ejemplo de la tabla por defecto:</p>
+<pre><code>presets:
+  workspace-write:
+    sandbox: workspace-write
+    approval: ask
+  danger-full-access:
+    sandbox: danger-full-access
+    approval: never
+defaultPreset: workspace-write</code></pre>
+  <ul>
+    <li>El comando de usuario es <code>/permission</code>: sin argumentos informa el preset actual y la tabla; con argumento cambia a él.</li>
+    <li>Cambiar un preset <strong>sólo toca los ajustes cuyo valor efectivo difiere</strong>.</li>
+    <li><code>custom</code> es un estado derivado («esto no es un preset»): no puede nombrarse en la tabla ni persistirse.</li>
+    <li>Cambiar el valor por defecto <strong>no altera las sesiones existentes</strong>.</li>
+  </ul>
+
+  <h3>9.7 Leer antes de editar</h3>
+  <p>Esta es la regla que más veces te vas a encontrar en la práctica:</p>
+  <blockquote><p>El agente debe <strong>leer un archivo antes de sobrescribirlo o editarlo</strong>, y la escritura se rechaza si el archivo cambió desde esa lectura.</p></blockquote>
+  <ul>
+    <li>Si intentas editar sin leer, el error es <code>FS_NOT_OBSERVED</code> con la razón literal <code>edit requires reading "&lt;ruta&gt;" first</code>.</li>
+    <li>Si el archivo cambió después de leerlo, es <code>FS_STALE_VERSION</code> y hay que releer.</li>
+    <li><strong>El estado observado no se persiste.</strong> Una sesión reanudada empieza sin observaciones: hay que volver a leer antes de editar.</li>
+    <li>Leer una ruta que no existe <em>autoriza su creación</em> con guarda: el proveedor rechaza atómicamente a cualquier creador concurrente.</li>
+    <li>Sobrescribir un archivo existente exige haberlo observado; un llamador sin sesión de agente nunca puede sobrescribir por esta puerta.</li>
+  </ul>
+  <div class="callout danger"><p><strong>La valla es una política, no un límite del kernel.</strong> El propio paquete lo dice: es una comprobación de política en código confiable sobre una ruta controlada por el modelo, con una ventana TOCTOU residual que se estrecha pero no se elimina. Aísla de errores y de descuidos, no de código hostil.</p></div>
+
+  <h3>9.8 Credenciales</h3>
+  <p>Se guardan en <code>&lt;home del arnés&gt;/.credentials.yaml</code> (aquí, <code>C:\Users\User\.dsh\.credentials.yaml</code>) con <code>version: 1</code> y dos secciones: <code>refs:</code> para valores tipo variable de entorno y <code>records:</code> para credenciales direccionadas <code>&lt;owner&gt;/&lt;id&gt;</code> (claves de API o concesiones OAuth).</p>
+  <p>Precedencia al resolver un valor (gana el primero que tenga valor):</p>
+  <ol>
+    <li>El entorno con el que lanzaste DSH (<code>$env:DEEPSEEK_API_KEY = "…"; dsh web</code>) — se reporta como <em>sólo lectura</em>.</li>
+    <li>El archivo <code>.credentials.yaml</code> (escribible con <code>set</code>/<code>unset</code>).</li>
+    <li>El <code>.env</code> del proyecto (directorio de invocación).</li>
+    <li>El <code>.env</code> del home (<code>$DSH_HOME/.env</code>).</li>
+  </ol>
+  <ul>
+    <li>Un valor guardado <strong>anula</strong> los valores más antiguos de los <code>.env</code>.</li>
+    <li>Un valor vacío se considera ausente. Las lecturas describen <code>{ configured, source, writable }</code> y <strong>nunca devuelven el valor</strong>.</li>
+    <li>En POSIX, DSH <strong>se niega a cargar</strong> el archivo si otro usuario puede leerlo y te pide <code>chmod 600</code>. En Windows esa comprobación se omite en lugar de simularse.</li>
+  </ul>
+  <div class="callout warn"><p><strong>Las credenciales no están aisladas del agente.</strong> Los procesos de sus herramientas corren <em>como tú</em>, con tu mismo UID: pueden leer el archivo como cualquier otro tuyo. Es discreción, no una frontera. Si quieres contenerlo, el límite real es tu sistema operativo (otro usuario, contenedor, máquina virtual).</p></div>
+
+  <h3>9.9 Referencia rápida de cadenas exactas</h3>
+  <table>
+    <thead><tr><th>Elemento</th><th>Valor literal</th></tr></thead>
+    <tbody>
+      <tr><td>Modos</td><td><code>read-only</code> · <code>workspace-write</code> · <code>danger-full-access</code></td></tr>
+      <tr><td>Políticas de aprobación</td><td><code>ask</code> · <code>never</code></td></tr>
+      <tr><td>Resultados de aprobación</td><td><code>allowed-once</code> · <code>rejected</code> · <code>cancelled</code> · <code>unavailable</code></td></tr>
+      <tr><td>Campos de escalada</td><td><code>sandbox_permissions</code> · <code>justification</code></td></tr>
+      <tr><td>Denegación de sandbox</td><td><code>[sandbox: file access denied under &lt;mode&gt; mode]</code></td></tr>
+      <tr><td>Sin backend usable</td><td><code>SANDBOX_UNAVAILABLE</code></td></tr>
+      <tr><td>Valla del sistema de archivos</td><td><code>FS_SANDBOX_DENIED</code></td></tr>
+      <tr><td>Editar sin leer</td><td><code>FS_NOT_OBSERVED</code></td></tr>
+      <tr><td>Archivo cambiado</td><td><code>FS_STALE_VERSION</code></td></tr>
+      <tr><td>Salida de un comando</td><td><code>[exit code: N]</code> · <code>[killed by signal: X]</code></td></tr>
+      <tr><td>Comando de usuario</td><td><code>/permission</code></td></tr>
+      <tr><td>Eventos de política</td><td><code>sandbox/mode</code> · <code>permission/preset</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================ 10 ============================ -->
+<section id="extensiones">
+  <div class="sec-head"><span class="sec-num">10</span><h2>Skills, subagentes, workflows y MCP</h2></div>
+  <p class="lede">Todo lo que amplía al agente sin tocar su núcleo: instrucciones reutilizables, delegación, orquestación, integraciones y automatizaciones.</p>
+
+  <h3>10.1 Skills</h3>
+  <p>Una <em>skill</em> es un conjunto de instrucciones que el agente carga cuando le hace falta. En DSH son <strong>archivos en disco</strong>, y el catálogo se construye fusionando lo que reporten todos los proveedores.</p>
+  <ul>
+    <li>Formato: un <em>bundle</em> <code>&lt;nombre&gt;/SKILL.md</code> o un archivo plano <code>&lt;nombre&gt;.md</code>, <strong>sólo en el primer nivel</strong> de una raíz escaneada. Los <code>SKILL.md</code> anidados <strong>no se descubren</strong>, a propósito.</li>
+    <li>El <em>frontmatter</em> exige <code>name</code> (en kebab-case) y <code>description</code>. Opcionales: <code>whenToUse</code>, <code>metadata</code>, <code>disable-model-invocation</code> y <code>user-invocable</code>.</li>
+    <li>Una skill malformada <strong>desaparece con un aviso</strong>: el modelo no recibe diagnóstico y no distingue «ausente» de «inválida».</li>
+    <li>El cuerpo <strong>nunca se cachea</strong>: cada carga vuelve a leer el archivo. Editar sólo los recursos del bundle (referencias, scripts, imágenes) <strong>no</strong> refresca el catálogo.</li>
+  </ul>
+  <p>Las raíces se ordenan por <em>rank</em> de prioridad. En esta máquina, con <code>$DSH_HOME=C:\Users\User\.dsh</code>:</p>
+  <table>
+    <thead><tr><th>Rank</th><th>Ruta</th></tr></thead>
+    <tbody>
+      <tr><td>100</td><td><code>&lt;raíz del proyecto&gt;/.dsh/skills</code></td></tr>
+      <tr><td>200</td><td><code>&lt;raíz del proyecto&gt;/.agents/skills</code></td></tr>
+      <tr><td>300</td><td>Los directorios de <code>customSkillDirs</code></td></tr>
+      <tr><td>400</td><td><code>$DSH_HOME/skills</code> (se omite su subcarpeta <code>.system</code>)</td></tr>
+      <tr><td>500</td><td><code>~/.agents/skills</code> (<code>$DSH_AGENTS_HOME</code>)</td></tr>
+      <tr><td>600</td><td>El directorio de skills empaquetadas</td></tr>
+    </tbody>
+  </table>
+  <p>La raíz del proyecto es el ancestro más cercano que contiene <code>.git</code>; sin repositorio, se usa el directorio de trabajo.</p>
+  <div class="callout"><p><strong>El catálogo que ve el modelo omite <code>whenToUse</code></strong>, el origen y los metadatos: el enrutamiento se basa sólo en nombre y descripción. Y los cuerpos <strong>no tienen tope de tamaño</strong>: una skill enorme puede consumir buena parte del contexto del siguiente paso.</p></div>
+
+  <h3>10.2 Subagentes</h3>
+  <p>Delegar trabajo es una capacidad de primera clase, con registro de proveedores: una misma composición puede ofrecer hijos en proceso, ACP, SDK, Codex o Claude Code en paralelo.</p>
+  <table>
+    <thead><tr><th>Forma</th><th>Comportamiento</th></tr></thead>
+    <tbody>
+      <tr><td><strong>one-shot</strong> (por defecto)</td><td>Corre una vez y devuelve un resultado único, con salida estructurada opcional. El padre recibe <strong>sólo la salida final</strong>.</td></tr>
+      <tr><td><strong>continuable</strong></td><td>Sesión durable, con id estable, que acepta mensajes posteriores. Interrumpir su turno no destruye al hijo.</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li><strong>spawn</strong> arranca un hijo con la conversación vacía: el encargo debe ser autosuficiente. <strong>fork</strong> le pasa el prefijo de turnos completados del padre, como una <em>instantánea única</em>: los turnos posteriores del padre nunca llegan.</li>
+    <li>El hijo hereda el directorio de trabajo, el linaje, el proveedor, el modelo y el esfuerzo de razonamiento; recibe un <strong>ámbito de registro nuevo</strong> y no hereda restricciones ni autoridad del padre. Se le fija la política de aprobación en <code>never</code>.</li>
+    <li>Cada hijo nace con esta declaración: <em>«Eres un subagente delegado: tu ámbito de permisos se fijó al arrancar y no puede ampliarse desde dentro de esta sesión; las operaciones que requieren aprobación se rechazan automáticamente.»</em></li>
+    <li>La comunicación exige <strong>adyacencia exacta</strong>: un agente vivo puede escribir a su hijo directo continuable, y un hijo residente a su padre directo. Los hermanos y los descendientes más profundos no son destinos.</li>
+    <li>La autoridad es la adyacencia viva, <strong>no el linaje durable</strong>: una sesión con historial de delegación puede preguntar al humano tras reanudarse como raíz, mientras un hijo vivo de otro agente se rechaza aunque su profundidad registrada sea cero.</li>
+    <li>La salida estructurada se obtiene con una herramienta dedicada: el hijo <strong>debe</strong> llamarla y sólo esa llamada cuenta como resultado; no hay re-pregunta si termina sin confirmarla.</li>
+    <li>Al terminar, el padre recibe el aviso <code>Background subagent &lt;id&gt; finished…</code> seguido del mensaje de cierre del hijo, o <code>It left no closing message.</code></li>
+  </ul>
+
+  <h3>10.3 Workflows</h3>
+  <p>Un <em>workflow</em> es un script de orquestación que reparte trabajo entre muchos subagentes y devuelve un valor.</p>
+<pre><code>// JavaScript plano, con await de nivel superior, termina en return
+const reviews = await parallel([
+  () =&gt; agent('Revisa src/a.ts buscando errores'),
+  () =&gt; agent('Revisa src/b.ts buscando errores'),
+])
+return { revisados: reviews.length }</code></pre>
+  <ul>
+    <li>Hooks disponibles: <code>agent()</code>, <code>parallel()</code>, <code>pipeline()</code>, <code>phase()</code>, <code>log()</code>, más <code>args</code>. El uso incorrecto de un hook <strong>mata el script</strong>; un fallo ordinario de un subagente lo resuelve como <code>null</code> para que el script decida.</li>
+    <li>El motor corre en un <strong>hilo trabajador</strong>, así que un bucle síncrono no bloquea DSH y un script que ignora la cancelación se puede terminar. Topes por defecto: 1000 agentes en total por ejecución y 4096 ítems por llamada a <code>parallel()</code> o <code>pipeline()</code>.</li>
+    <li><strong>El turno del padre se bloquea</strong> hasta que todo el workflow termina: el modelo ve un único desenlace final y nunca los mensajes intermedios. <strong>La cancelación nunca se reporta como éxito parcial.</strong></li>
+    <li>No hay reanudación tras un reinicio, ni workflows guardados, ni workflows anidados.</li>
+  </ul>
+  <div class="callout danger"><p><strong>Aislamiento no es seguridad.</strong> El script corre en un contexto <code>node:vm</code> <em>escapable</em> dentro del hilo trabajador: sin temporizadores ni API de archivos inyectadas, pero el código que escape alcanza Node con la autoridad del trabajador. Para código hostil hace falta un proceso separado o un contenedor.</p></div>
+
+  <h3>10.4 El bucle Ralph</h3>
+  <p><code>ralph</code> es un bucle en primer plano de agentes <strong>frescos</strong> contra un objetivo inmutable: cada ronda recibe sólo el informe acotado anterior y el estado del workspace compartido. Termina cuando un trabajador reporta finalización o bloqueo, o al agotar las rondas (por defecto y como techo, 256).</p>
+  <ul>
+    <li><strong>La finalización es autodeclaración del trabajador</strong>: no hay evaluador ni verificador independiente.</li>
+    <li>La conversación del padre y las sesiones de rondas previas <strong>nunca</strong> se copian: el workspace es la única memoria a largo plazo.</li>
+    <li>Sin <em>fan-out</em> dentro de una ronda, sin cambio de modelo, sin proveedor elegido por llamada. Un fallo ordinario de un hijo es terminal para esa ejecución (no hay reintento).</li>
+    <li>Sólo lo acota el recuento de rondas: no hay presupuesto de tokens, dinero ni tiempo.</li>
+  </ul>
+  <p>Úsalo sólo si lo pides explícitamente: es un patrón caro y de propósito muy específico.</p>
+
+  <h3>10.5 Objetivos y continuación automática</h3>
+  <p>Un <strong>objetivo</strong> es una meta de larga duración que persiste entre turnos, reanudaciones, bifurcaciones y reinicios. Almacena estado; <strong>no planifica trabajo</strong>.</p>
+  <ul>
+    <li>Fases: <code>active</code>, <code>paused</code>, <code>blocked</code> y <code>complete</code>, más un distintivo de continuación armada que <strong>nunca se persiste</strong>. Cada arranque de sesión lo desarma: el agente no continúa solo hasta que alguien lo reanude explícitamente.</li>
+    <li>El tope de rondas por defecto es <strong>256</strong>; al agotarlo registra el bloqueo <code>round-limit</code>.</li>
+    <li>Toda mutación es <em>compare-and-set</em> sobre la revisión exacta: una referencia obsoleta da error en lugar de sobrescribir.</li>
+    <li>Comandos humanos: <code>/goal</code>, <code>/goal &lt;objetivo&gt;</code>, <code>/goal edit|pause|resume|clear</code>. Las palabras de control sólo se reconocen si ocupan la entrada completa, así que <code>/goal pause after verification</code> crea ese objetivo literal.</li>
+    <li>Sin evaluador independiente, y el presupuesto es <strong>sólo de rondas</strong>: no hay límites de tokens, dinero ni tiempo.</li>
+  </ul>
+
+  <h3>10.6 Modo plan</h3>
+  <p>Pide al agente <strong>explorar y diseñar antes de ejecutar</strong>, y presentar el plan para aprobación humana.</p>
+  <ul>
+    <li>Se activa con <code>/plan</code> (y envía instrucción con <code>/plan &lt;mensaje&gt;</code>), se desactiva con <code>/plan off</code>.</li>
+    <li>Es una sección de prompt obligatoria (<code>plan:policy</code>), no una restricción de capacidades: <strong>todas las herramientas siguen disponibles</strong>. Para límites exigibles hay que configurar el sandbox y las aprobaciones aparte.</li>
+    <li>El agente presenta el plan llamando a <code>exit_plan_mode</code>; el usuario aprueba o pide seguir planificando. Sin revisión interactiva, esa llamada no puede ejecutarse.</li>
+    <li><code>/plan off</code> con adjuntos <strong>se rechaza</strong> antes de cambiar el modo.</li>
+  </ul>
+
+  <h3>10.7 Tareas programadas</h3>
+  <p>Recordatorios durables que vuelven como mensajes de seguimiento en la misma conversación: <code>schedule_create</code>, <code>schedule_list</code>, <code>schedule_delete</code>.</p>
+  <ul>
+    <li>Una vez tras un retardo, en una hora absoluta con desplazamiento explícito, o repetido a <strong>intervalo fijo mínimo de 5 minutos</strong>. <strong>No hay reglas de calendario ni Cron.</strong></li>
+    <li>La superposición debe habilitarse <strong>antes</strong> de iniciar la sesión objetivo, y los agentes que ya estaban vivos no la reciben. Un hijo <strong>nunca hereda</strong> recordatorios del padre.</li>
+    <li>Los vencidos llegan cuando la conversación queda inactiva: el agente <strong>nunca interrumpe un turno en curso</strong>.</li>
+    <li><strong>No hay correo, SMS, notificación push ni aviso del navegador.</strong> Si la sesión está cerrada, el recordatorio queda pendiente hasta que se reanude.</li>
+  </ul>
+
+  <h3>10.8 MCP (Model Context Protocol)</h3>
+  <p>Los servidores MCP externos aportan herramientas que se registran con el nombre estable <code>mcp__&lt;servidor&gt;__&lt;herramienta&gt;</code>, la misma forma que usan Claude Code y Codex.</p>
+<pre><code>- id: mcp-github
+  name: '@deepseek-ai/dsh-mcp-client'
+  config:
+    serverName: github
+    transport: stdio
+    command: npx
+    args: ['-y', '@modelcontextprotocol/server-github']
+    env:
+      GITHUB_TOKEN: !!js process.env.GITHUB_TOKEN</code></pre>
+  <ul>
+    <li>Transportes: <code>stdio</code> y <code>streamable-http</code>. El nombre del servidor debe casar <code>[A-Za-z0-9_-]{1,32}</code> y ser único.</li>
+    <li><strong>Sólo se puentean herramientas</strong>: los recursos y los <em>prompts</em> de MCP no están soportados.</li>
+    <li>El entorno del hijo se <strong>depura</strong>: se descartan los nombres que parecen credenciales y las variables <code>DSH_*</code>; los valores que configures explícitamente se fusionan encima.</li>
+    <li>Sincronización «todo o nada» por generación: una actualización que choca con un nombre ya registrado se revierte completa.</li>
+    <li>Tiempo de espera de llamada: 60 s. Reconexión: de 500 ms a 30 s, 10 intentos. Durante una caída, las herramientas siguen listadas pero sus llamadas fallan.</li>
+  </ul>
+
+  <h3>10.9 Hooks de Claude Code y Codex</h3>
+  <p>DSH puede ejecutar los <em>hooks</em> que ya tengas escritos para esos dos agentes, a partir de su <code>hooks.json</code>.</p>
+  <table>
+    <thead><tr><th>Puente</th><th>Archivo</th><th>Eventos soportados</th></tr></thead>
+    <tbody>
+      <tr><td><code>dsh-hooks-claude-code</code></td><td><code>./.claude/hooks.json</code></td><td>7: <code>SessionStart</code>, <code>UserPromptSubmit</code>, <code>PreToolUse</code>, <code>PostToolUse</code>, <code>Stop</code>, <code>SubagentStart</code>, <code>SubagentStop</code>. Faltan 23.</td></tr>
+      <tr><td><code>dsh-hooks-codex</code></td><td><code>./.codex/hooks.json</code></td><td>5: <code>SessionStart</code>, <code>UserPromptSubmit</code>, <code>PreToolUse</code>, <code>PostToolUse</code>, <code>Stop</code>. Faltan 5.</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li>Un hook puede <strong>bloquear</strong> una acción (salir con código 2), <strong>adjuntar contexto</strong>, o <strong>pedir detener la ejecución</strong>. Cualquier otro código de salida <strong>no bloquea</strong>: se registra y la acción continúa.</li>
+    <li><strong>Sólo corren hooks de comando</strong>: los manejadores <code>http</code>, <code>mcp_tool</code>, <code>prompt</code> y <code>agent</code> se omiten con un aviso.</li>
+    <li>El campo <code>updatedInput</code> se lee pero <strong>no se aplica</strong>, y un <code>{"continue": false}</code> a nivel de ejecución <strong>no</strong> detiene el run.</li>
+    <li>El tiempo de espera por defecto es de 600 000 ms y los hooks corren <strong>en serie</strong>, en orden de configuración (Claude Code los lanza en paralelo).</li>
+    <li>La ruta del transcript es siempre vacía: el registro comprimido no es legible por scripts de hook.</li>
+  </ul>
+
+  <h3>10.10 Webhooks</h3>
+  <ul>
+    <li>El runtime genérico permite registrar reglas programáticas que, ante una entrega verificada, <strong>crean una sesión raíz</strong> en un workspace con un título, un prompt y presets de agente y permisos.</li>
+    <li>El adaptador de GitHub registra una ruta HTTP exacta, exige <code>X-Hub-Signature-256</code>, <code>X-GitHub-Delivery</code> y <code>X-GitHub-Event</code>, y <strong>verifica el HMAC antes de interpretar el JSON</strong>. Responde <code>202</code> sin esperar a las reglas.</li>
+    <li>Es «dispara y olvida» local al proceso: sin cola, sin reintentos y sin estado de finalización. Un <code>202</code> no promete que alguna regla casara.</li>
+    <li>La guía oficial usa <code>127.0.0.1:3081/github</code> detrás de un proxy TLS, dejando la interfaz en el 3080.</li>
+  </ul>
+
+  <h3>10.11 Proxy de salida</h3>
+  <p>No hay nada que montar ni configurar: el lanzador instala la política antes de cargar el primer plugin.</p>
+  <ul>
+    <li>Lee <code>http_proxy</code>, <code>https_proxy</code>, <code>no_proxy</code> y <code>all_proxy</code> del entorno o del <code>.env</code> del home. <strong>El <code>.env</code> del proyecto no puede llevarlas</strong>: el lanzador se niega a arrancar antes de que un repositorio decida a dónde envía tráfico la herramienta.</li>
+    <li>Cubre el <code>fetch</code> incorporado de Node —incluido el tráfico al modelo, la búsqueda web y MCP por HTTP—. <strong>No</strong> cubre SDK que construyen su propio transporte.</li>
+    <li><strong>Los trabajadores de código y de workflow no reciben proxy</strong>, porque ahí corren scripts del modelo y una URL de proxy puede contener credenciales.</li>
+    <li>Sin detección del proxy del sistema operativo: en Windows y macOS hay que exportar las variables.</li>
+  </ul>
+
+  <h3>10.12 Comandos y retroalimentación</h3>
+  <ul>
+    <li>Los comandos de barra se ejecutan <strong>sin convertirse en mensajes del modelo</strong> ni contaminar su contexto.</li>
+    <li><code>/compact</code> condensa el historial a demanda antes de que se dispare la presión automática. Sólo funciona con el agente inactivo: si hay un turno en curso, el comando <strong>no se encola</strong>.</li>
+    <li><code>/feedback &lt;texto&gt;</code> registra una observación y responde con la sesión y el usuario anónimo. En la interfaz abre un diálogo con <strong>siete categorías</strong>: resultado, seguimiento de instrucciones, interacción de producto, estabilidad del servicio, coste de recursos, seguridad y privacidad, y otros.</li>
+    <li>El acuse significa que la entrada llegó al registro, <strong>no al disco</strong>.</li>
+    <li>Los comandos con ámbito de agente <strong>sombrean</strong> al global del mismo nombre para ese agente.</li>
+  </ul>
+
+  <h3>10.13 Búsqueda y obtención web</h3>
+  <ul>
+    <li>El servicio web no hace peticiones por sí mismo: delega en proveedores. Sin ninguno usable, toda llamada falla con un error estructurado. Se puede fijar el proveedor con <code>searchProvider</code>/<code>fetchProvider</code> o con las variables <code>DSH_WEB_SEARCH_PROVIDER</code> y <code>DSH_WEB_FETCH_PROVIDER</code>.</li>
+    <li>El backend de obtención HTTP es anónimo y muy estricto: sólo <code>http</code> y <code>https</code> sin credenciales embebidas, resuelve cada nombre <strong>una vez</strong>, rechaza la respuesta entera si alguna dirección no es pública, y <strong>fija la conexión</strong> a ese conjunto validado. Las redirecciones a otro origen fallan y exigen una llamada nueva.</li>
+    <li>Sólo decodifica contenido textual (HTML, <code>text/*</code>, JSON, XML). El juego de caracteres sale <strong>sólo</strong> de la cabecera <code>Content-Type</code>: un <code>&lt;meta charset&gt;</code> en el HTML se ignora.</li>
+    <li>La búsqueda nativa de DeepSeek reutiliza <code>DEEPSEEK_API_KEY</code> y <strong>cuesta un turno de modelo completo</strong>, porque no existe un endpoint dedicado de búsqueda.</li>
+  </ul>
+</section>
+
+<!-- ============================ 11 ============================ -->
+<section id="gui">
+  <div class="sec-head"><span class="sec-num">11</span><h2>La GUI web y cómo extenderla</h2></div>
+  <p class="lede">La interfaz no es un monitor: es un <strong>cliente remoto tipado</strong> del host, compuesto por plugins que se registran en <em>slots</em>. Eso significa que casi cualquier parte de la interfaz se puede sustituir o ampliar sin tocar el núcleo.</p>
+
+  <h3>11.1 Cómo se sirve</h3>
+  <table>
+    <thead><tr><th>Pieza</th><th>Papel</th></tr></thead>
+    <tbody>
+      <tr><td><code>dsh-host-webserver</code></td><td>Transporte HTTP puro. No conoce conceptos del arnés ni sirve archivos: sólo mantiene tablas de rutas y un asiento <em>fallback</em>. Se elige por coincidencia exacta, luego prefijo más largo, luego fallback.</td></tr>
+      <tr><td><code>dsh-host-frontend-static</code></td><td>Reclama el asiento fallback y sirve la aplicación compilada, con un único propietario.</td></tr>
+      <tr><td><code>dsh-web-frontend</code></td><td>La entrada Vite que construye esa aplicación. Es <strong>el único paquete sin README</strong> de todo el conjunto.</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li>El host acepta exactamente <code>127.0.0.1</code> (por defecto) o <code>0.0.0.0</code>, y <strong><code>dsh web --host 0.0.0.0</code> sigue sin estar soportado</strong>.</li>
+    <li>El servidor <strong>no lleva TLS ni autenticación propios</strong>: eso lo imponen los dueños de ruta.</li>
+    <li>Ningún README del conjunto menciona el puerto <code>3080</code>: es el valor por defecto del código, no una constante documentada. Aquí la GUI responde en <code>http://127.0.0.1:3080</code>.</li>
+  </ul>
+
+  <h3>11.2 Cómo entra el navegador (y por qué es seguro en local)</h3>
+  <ol>
+    <li>Cada proceso genera un <strong>token aleatorio de arranque</strong> y lo imprime en la URL raíz como <code>?token=…</code>.</li>
+    <li>Ese token se acepta <strong>sólo en <code>GET /</code></strong>. Si es válido, el servidor responde <code>303</code>, escribe una <strong>cookie firmada</strong> y redirige a la raíz limpia.</li>
+    <li>La cookie dura <strong>30 días</strong>, está ligada a host y puerto, y es <code>Path=/</code>, <code>HttpOnly</code> y <code>SameSite=Strict</code>. Omite <code>Secure</code> a propósito, porque el transporte es HTTP en loopback.</li>
+    <li>Antes de autenticar hay una <strong>barrera de confianza</strong>: si el <code>Host</code> no es loopback ni está en la lista de confianza, o si el <code>Origin</code> no coincide, la respuesta es <code>403</code>; si es de confianza pero no está autenticado, <code>401</code>. Eso defiende contra <em>DNS rebinding</em>.</li>
+  </ol>
+  <div class="callout warn"><p><strong>No hay «cerrar sesión».</strong> Borrar la cookie termina una sesión de navegador; para revocar todas hay que borrar el registro de credencial y reiniciar DSH.</p></div>
+  <p>El arranque del cliente se inyecta en el <code>&lt;head&gt;</code> como <code>window.__DSH_BOOT__</code> (el grafo de módulos), precedido de una fachada de cola <code>window.__ModuleLoader__</code> y de los <em>scripts</em> de bootstrap. El router <strong>no hace fallback a SPA</strong>: una ruta desconocida devuelve <code>404</code> de forma explícita.</p>
+
+  <h3>11.3 Endpoints internos</h3>
+  <table>
+    <thead><tr><th>Ruta</th><th>Para qué</th></tr></thead>
+    <tbody>
+      <tr><td><code>/api</code></td><td>Canal de llamadas remotas (HTTP POST). Una ruta no reclamada devuelve <code>404</code>.</td></tr>
+      <tr><td><code>/api/remote.mux</code></td><td>WebSocket multiplexado para los flujos lógicos. El host envía <em>ping</em> cada 2 s y cierra el socket que no respondió al anterior.</td></tr>
+      <tr><td><code>GET|HEAD /api/file?path=&lt;ruta absoluta&gt;</code></td><td>Sirve bytes de un archivo, con tope de 20 MiB (si se excede, <code>413</code>). Ignora <code>Range</code> y aplica cabeceras de no caché y <code>nosniff</code>.</td></tr>
+      <tr><td><code>/plugins</code> y <code>/plugins/??…&amp;rev=…</code></td><td>Bundles de plugins de cliente, agrupados en URLs <em>combo</em>.</td></tr>
+      <tr><td><code>/plugins/events</code></td><td>Canal SSE que anuncia reconstrucciones para la recarga en caliente.</td></tr>
+      <tr><td><code>GET /open-in-app/apps</code> · <code>GET /open-in-app/icon/&lt;id&gt;</code> · <code>POST /open-in-app/open</code></td><td>Catálogo de editores y aplicaciones externas, sus iconos y su lanzamiento.</td></tr>
+    </tbody>
+  </table>
+  <p>La reconexión del cliente usa retroceso exponencial con esperas de 500 ms, 1 s, 2 s, 4 s, 8 s y 10 s, y declara <em>timeout</em> de preparación a los 15 s.</p>
+
+  <h3>11.4 El sistema de slots</h3>
+  <p>Un <em>slot</em> es un punto de extensión con nombre. Un plugin se registra en él y su componente se renderiza ahí.</p>
+<pre><code>ctx.slots.register({ name: 'tool.call.toolview', key: 'mi-herramienta' }, MiComponente)
+ctx.slots.inject('conversation.input.overlay', () =&gt; ctx.slots.register(…))</code></pre>
+  <ul>
+    <li><code>register</code> devuelve un <em>disposer</em>; <code>inject</code> es «consciente de la declaración»: espera a que otro paquete declare el slot y se retira con esa declaración.</li>
+    <li>Los componentes reciben props tipadas con hooks ya inyectados (<code>useStore</code>, <code>useResource</code>, <code>useProjection</code>, <code>useTabInfo</code>…). <strong>Un plugin nunca cablea suscripciones a mano.</strong></li>
+  </ul>
+  <table>
+    <thead><tr><th>Tipo</th><th>Semántica</th></tr></thead>
+    <tbody>
+      <tr><td><code>single</code></td><td>Un único ocupante (por ejemplo, la marca del sidebar).</td></tr>
+      <tr><td><code>list</code></td><td>Varios ocupantes ordenados (filas de ajustes, acciones de cabecera).</td></tr>
+      <tr><td><code>keyed</code></td><td>Un ocupante por clave (vista de cada herramienta, cuerpo de cada pestaña lateral).</td></tr>
+      <tr><td><code>chain</code></td><td>Toma de control temporal: gana la prioridad más baja y luego el orden de registro (el <em>composer</em>, usado por las preguntas al usuario y la aprobación).</td></tr>
+    </tbody>
+  </table>
+  <p>El <em>scope</em> puede ser <code>root</code>, <code>session</code> o <code>session-maybe</code>.</p>
+
+  <h4>Los slots más útiles para empezar</h4>
+  <table>
+    <thead><tr><th>Slot</th><th>Tipo</th><th>Para qué</th></tr></thead>
+    <tbody>
+      <tr><td><code>tool.call.toolview</code></td><td>keyed</td><td>Render propio de una herramienta. El punto de entrada más limpio.</td></tr>
+      <tr><td><code>conversation.composer</code></td><td>chain</td><td>Tomar el control del cuadro de entrada (aprobaciones, preguntas, revisión de plan).</td></tr>
+      <tr><td><code>conversation.input.overlay</code></td><td>list</td><td>Menús y emergentes del composer (como el selector de modelo o el de <code>@</code>).</td></tr>
+      <tr><td><code>settings.section</code> / <code>settings.general.item</code></td><td>list</td><td>Añadir una página de ajustes propia o una fila en General (que <strong>no trae filas integradas</strong>).</td></tr>
+      <tr><td><code>settings.plugins.tab</code> / <code>settings.plugin.item</code></td><td>list / keyed</td><td>Pestaña y tarjeta de configuración de un plugin.</td></tr>
+      <tr><td><code>sidebar.brand.mark</code> / <code>sidebar.brand.name</code></td><td>single</td><td>Sustituir la marca del sidebar.</td></tr>
+      <tr><td><code>conversation.session.header.actions</code></td><td>list</td><td>Añadir acciones a la cabecera de la sesión.</td></tr>
+      <tr><td><code>conversation.chat.node</code> / <code>conversation.chat.turnTail</code></td><td>keyed / hole</td><td>Insertar contenido en el transcript o al cerrar el turno.</td></tr>
+      <tr><td><code>sidebar.right.pane.tab</code> y <code>.title</code></td><td>keyed</td><td>Añadir un tipo de pestaña al panel lateral derecho.</td></tr>
+      <tr><td><code>sidebar.right.tab.document</code></td><td>keyed</td><td>Añadir un visor para un tipo de documento.</td></tr>
+    </tbody>
+  </table>
+  <p>El índice completo de slots vive en los paquetes <code>dsh-client-ui-*</code> y se puede consultar en caliente con <code>cordis_inspect_query</code>.</p>
+
+  <h3>11.5 Temas, tokens e idiomas</h3>
+  <ul>
+    <li>El tema se elige entre <code>light</code>, <code>dark</code> y <code>system</code>, con un tamaño de contenido de <strong>12 a 17 px</strong> (14 por defecto). Se guarda en el namespace <code>ui-theme</code> y, en loopback, se persiste en <code>$DSH_HOME/settings.yaml</code>.</li>
+    <li>El color vive en <strong>tokens</strong> con prefijo <code>--dsw-*</code>. Las hojas del sistema de diseño son la única autoridad: lo que no existe allí no se inventa, gana el token semántico más cercano.</li>
+    <li>La configuración de tema se <strong>incrusta en la respuesta del índice</strong> y el navegador la aplica antes del primer pintado, de modo que no hay destello de tema incorrecto.</li>
+    <li>Un plugin puede registrar su propio tema: <code>ctx.theme</code> acepta un identificador con sobrescrituras de tokens. <strong>No se valida que la sobrescritura esté completa.</strong></li>
+    <li>Idiomas incluidos: <strong>chino y inglés</strong>. Se añaden con <code>ctx.locale.register(ns, { zh, en })</code>, que exige <strong>ambos</strong> idiomas, más <code>ctx.locale.addLanguage({ id, label, fallback })</code> para un idioma nuevo.</li>
+  </ul>
+<pre><code>export const inject = ['locale']
+export function apply(ctx) {
+  ctx.effect(() =&gt; ctx.locale.addLanguage({ id: 'ja', label: '日本語', fallback: 'en' }),
+    'my-locale: language')
+  ctx.effect(() =&gt; ctx.locale.register('common', 'ja', { cancel: 'キャンセル' }),
+    'my-locale: common dictionary')
+}</code></pre>
+
+  <h3>11.6 Recarga en caliente de plugins de cliente</h3>
+  <ul>
+    <li>La cadena sólo es <strong>de desarrollo</strong>: sin un proceso de reconstrucción no ocurre nada. Se activa con <code>pnpm run dev:web</code> (o cualquier vigilante que reescriba <code>lib/client.js</code>).</li>
+    <li>El host sirve el canal SSE y el navegador recarga el bundle sin refrescar la página. La sesión, el workspace y la conexión <strong>sobreviven</strong>.</li>
+    <li><strong>El estado React del plugin se pierde</strong> en cada recarga, y <strong>no hay vuelta atrás</strong>: si la importación falla, la entrada queda sin <em>fiber</em>; si falla la activación, queda marcada como fallida.</li>
+    <li>Para que esto funcione, los bundles de cliente deben estar <strong>construidos</strong> antes de arrancar: si falta un <code>lib/client.js</code>, la activación falla ruidosamente y te dice qué construir.</li>
+  </ul>
+
+  <h3>11.7 Detalles del comportamiento de la interfaz</h3>
+  <ul>
+    <li>El armazón es de tres columnas: sidebar de 264–420 px (280 por defecto), contenido central y panel derecho que abre al 45 % del ancho de la ventana.</li>
+    <li>Por debajo de 1024 px el sidebar colapsa solo.</li>
+    <li><strong>La geometría es transitoria</strong>: la mayoría de estados de superficie viven sólo en memoria, así que recargar restaura el sidebar por defecto y el panel derecho cerrado.</li>
+    <li>El visor de documentos incrusta HTML en un <em>iframe</em> con <code>sandbox="allow-scripts"</code> <strong>sin</strong> <code>allow-same-origin</code>: es previsualización, no edición.</li>
+    <li>El panel de trabajos es de <strong>sólo lectura</strong> y no usa RPC: se alimenta de un espejo en memoria.</li>
+  </ul>
+</section>
+
+<!-- ============================ 12 ============================ -->
+<section id="plugins">
+  <div class="sec-head"><span class="sec-num">12</span><h2>Escribir tus propios plugins</h2></div>
+  <p class="lede">Hay dos caminos, y conviene elegir bien desde el principio: un <strong>plugin estático</strong> instalado en un perfil, o un <strong>plugin dinámico</strong> que el propio agente escribe en caliente.</p>
+
+  <h3>12.1 Comparación</h3>
+  <table>
+    <thead><tr><th></th><th>Plugin estático (bundle)</th><th>Plugin dinámico (Cordis)</th></tr></thead>
+    <tbody>
+      <tr><td>Dónde vive</td><td>Disco: <code>node_modules</code> del perfil</td><td>Memoria del proceso</td></tr>
+      <tr><td>Persistencia</td><td>Sobrevive reinicios</td><td>Se borra al reiniciar DSH</td></tr>
+      <tr><td>Alcance</td><td>Todas las sesiones del perfil</td><td>Sólo la sesión que lo definió</td></tr>
+      <tr><td>Instalación</td><td><code>dsh plugin --profile web add …</code></td><td><code>cordis_define</code> + <code>cordis_run</code></td></tr>
+      <tr><td>Lenguaje</td><td>TypeScript compilado a <code>lib/</code></td><td>JavaScript plano, sin imports</td></tr>
+      <tr><td>Aprobación</td><td>No requiere</td><td>Sí, si tiene mitad de navegador</td></tr>
+    </tbody>
+  </table>
+
+  <h3>12.2 Anatomía de un plugin estático</h3>
+  <p>Esta es la estructura real de un plugin de cliente tuyo, <code>dsh-shimmer-plugin</code>:</p>
+<pre><code>dsh-shimmer-plugin/
+  package.json       ← declara dsh.bundle.patch y dsh.client
+  cordis.patch.yml   ← la capa que el perfil aplica
+  lib/index.js       ← mitad host (apply vacío si es sólo cliente)
+  lib/client.js      ← mitad navegador, exportada como "./client"</code></pre>
+
+<pre><code>{
+  "name": "dsh-shimmer-plugin",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "inject": ["@deepseek-ai/dsh-client-ui-workspace"]
+    }
+  }
+}</code></pre>
+
+<pre><code># cordis.patch.yml — la capa que se aplica al listar el bundle
+- insert:
+    - id: ui-shimmer
+      name: dsh-shimmer-plugin</code></pre>
+
+  <ul>
+    <li><code>dsh.bundle.patch</code> convierte el paquete en un <strong>bundle instalable</strong>.</li>
+    <li><code>dsh.client</code> registra la mitad de navegador; <code>inject</code> declara <strong>de qué paquete depende</strong>, para que el cliente lo cargue después.</li>
+    <li>En <code>cordis.patch.yml</code>, el <code>name</code> es el nombre del paquete, de modo que la resolución de módulos encuentre <code>lib/index.js</code>. La mitad de cliente se descubre aparte, por <code>dsh.client</code> y la exportación <code>./client</code>.</li>
+    <li>La mitad de host puede ser un <code>apply</code> vacío: sirve sólo para mantener el plugin en el registro del host.</li>
+    <li>Sólo se exporta <strong>el cuerpo del plugin</strong> (<code>apply</code> e <code>inject</code>) y los tipos de contrato; los componentes quedan internos tras el registro del slot.</li>
+  </ul>
+
+  <h4>Instalar, verificar y quitar</h4>
+<pre><code>dsh plugin --profile web add ./mi-plugin
+dsh --profile web --dump-config      # comprueba que la capa aparece
+# reinicia dsh web
+dsh plugin --profile web remove mi-plugin</code></pre>
+  <div class="callout"><p><strong>Los bundles de cliente deben estar construidos antes de arrancar.</strong> El host sirve <code>lib/client.js</code> ya compilado; si falta, la activación falla ruidosamente y te indica exactamente qué construir.</p></div>
+
+  <h4>Registrar interfaz desde la mitad de cliente</h4>
+<pre><code>export const inject = ['slots']
+
+export function apply(ctx) {
+  ctx.effect(
+    () =&gt; ctx.slots.inject('tool.call.toolview', () =&gt;
+      ctx.slots.register({ name: 'tool.call.toolview', key: 'mi-herramienta' }, MiComponente)),
+    'mi-plugin: vista de herramienta')
+}</code></pre>
+  <p>Envolver el registro en <code>ctx.effect</code> hace que <strong>viva lo que vive el plugin</strong>: es lo que permite que la recarga en caliente y la desinstalación limpien sin fugas.</p>
+
+  <h3>12.3 Plugins dinámicos: extensión en caliente</h3>
+  <p>El agente puede <strong>crear y activar plugins durante la conversación</strong> con las herramientas <code>cordis_*</code>. El flujo recomendado es inspeccionar, definir y ejecutar:</p>
+  <ol>
+    <li><code>cordis_inspect_query</code> — leer el contrato exacto del servicio o slot que se va a usar.</li>
+    <li><code>cordis_define</code> — registrar el paquete. Un plugin nuevo usa <code>plugin.kind: "new"</code> con un prefijo de 3 a 6 letras; una corrección se añade como versión nueva de un plugin existente. <strong>Sólo valida parámetros y sintaxis: nada se ejecuta y no se pide aprobación.</strong></li>
+    <li><code>cordis_run</code> — activar. Un paquete con mitad de navegador puede devolver <code>awaiting-approval</code> hasta que una persona lo permita en la interfaz.</li>
+    <li><code>cordis_inspect_self</code> — leer diagnósticos si algo falla; luego se añade una versión corregida y se actualiza.</li>
+  </ol>
+  <p>Para detener y olvidar: <code>cordis_stop</code> (detiene la ejecución y conserva las versiones) y <code>cordis_undefine</code> (elimina el plugin y todos sus paquetes).</p>
+
+  <h4>Un caso real: notificaciones de escritorio</h4>
+  <p>El plugin <code>notificaciones-escritorio</code> de esta colección muestra los patrones que hay que conocer:</p>
+  <ul>
+    <li><strong>Dos mitades</strong>: <code>host.js</code> detecta eventos y encola notificaciones; <code>client.js</code> las recoge y las muestra.</li>
+    <li><strong>No existe empuje del host al navegador</strong> en plugins dinámicos: el cliente <strong>sondea</strong> (aquí <code>ntfy.drain</code> cada 1,2 s).</li>
+    <li>El manejador de drenado <strong>debe devolver una copia</strong> de la cola; devolver la referencia y vaciarla en el sitio hace que el cliente reciba un array vacío.</li>
+    <li>El plugin se filtra por sesión con <code>agents.currentInitiator()</code>; si devuelve <code>undefined</code>, notifica para todos los agentes del proceso.</li>
+    <li>Para compartirlo no hay instalación: se comparte la carpeta y cada persona lo recrea en su propia sesión, porque los plugins dinámicos son <strong>por sesión y por proceso</strong>.</li>
+  </ul>
+
+  <div class="callout danger">
+    <p><strong>Los límites que debes asumir.</strong> El código de un plugin dinámico es <strong>JavaScript plano</strong>: sin TypeScript, sin JSX y sin <code>import</code>. El sandbox <strong>no es una frontera de seguridad</strong>: el código puede llegar a Node, así que hay que cargar esta capacidad con la misma deliberación con que se concedería una shell. Y una mitad de host asíncrona <strong>escapa</strong> al tiempo máximo de la máquina virtual.</p>
+  </div>
+
+  <h3>12.4 Publicar un plugin</h3>
+  <ul>
+    <li>El paquete se publica en npm con normalidad e incluye <code>lib/</code> y <code>cordis.patch.yml</code> en la lista <code>files</code>.</li>
+    <li>Si tiene mitad de cliente, el consumidor necesita <strong>reconstruir los artefactos web</strong> o instalar la versión con <code>lib/client.js</code> ya compilado.</li>
+    <li>El repositorio oficial usa la etiqueta <code>dsh-plugin</code> en GitHub para que los plugins de la comunidad se descubran.</li>
+    <li>Existe una lista curada comunitaria, <a href="https://github.com/awesome-deepseekharness/awesome-deepseek-harness">awesome-deepseek-harness</a>, con plugins, herramientas y skills.</li>
+  </ul>
+</section>
+
+<!-- ============================ 13 ============================ -->
+<section id="practicas">
+  <div class="sec-head"><span class="sec-num">13</span><h2>Buenas prácticas y trampas</h2></div>
+  <p class="lede">Todo lo que sigue está tomado de la documentación oficial o comprobado en esta instalación. Son los puntos donde es fácil equivocarse.</p>
+
+  <h3>13.1 Configuración y perfiles</h3>
+  <ul>
+    <li><strong>Un parche reemplaza el bloque <code>config</code> entero.</strong> No hay fusión: si sobrescribes una fila, <strong>repites todos los ajustes que quieras conservar</strong>. Es el error más caro y el más frecuente.</li>
+    <li><strong>Un <code>cordis.patch.yml</code> vacío o sólo con comentarios hace fallar el arranque.</strong> Para dejarlo inactivo, escribe una lista vacía explícita: <code>[]</code>.</li>
+    <li><strong>Nunca montes dos proveedores de sistema de archivos.</strong> Añadir el proveedor plano junto al que está en sandbox registra dos veces el mismo servicio y el perfil <strong>se niega a cargar</strong>.</li>
+    <li><strong>El cambio de pila de shell es todo o nada.</strong> En Windows hay que desactivar <em>ambas</em> filas de PowerShell y reactivar <em>ambas</em> de bash; a medias, el perfil no carga.</li>
+    <li><strong>Recuerda qué perfiles recargan en caliente.</strong> Sólo la plantilla <code>web</code> usa recarga en vivo; el resto aplican los parches al arrancar, así que <strong>requieren reinicio</strong>.</li>
+    <li><strong>Antes de instalar un plugin, mira el árbol.</strong> <code>dsh --profile web --dump-config</code> te dice exactamente qué se va a cargar, sin arrancar nada.</li>
+    <li><strong>Ten un perfil de rescate.</strong> <code>dsh --profile rescue --from-default-profile web</code> crea uno limpio si rompes el principal.</li>
+  </ul>
+
+  <h3>13.2 Seguridad</h3>
+  <ul>
+    <li><strong>El sandbox no es una frontera de seguridad</strong>, y menos en Windows, donde la completitud se reporta como <code>partial</code>. Aísla de descuidos, no de código hostil. Para eso hace falta otro usuario, un contenedor o una máquina virtual.</li>
+    <li><strong>Los modos de sandbox sólo gobiernan archivos.</strong> No hay política de red, procesos ni credenciales: un proceso confinado puede abrir sockets y leer tus secretos.</li>
+    <li><strong>Las credenciales no están aisladas del agente.</strong> Sus procesos corren como tú y pueden leer <code>.credentials.yaml</code>. Es discreción, no una barrera.</li>
+    <li><strong><code>web_fetch</code> no pide aprobación</strong> en los presets habituales: el modelo puede enviar datos a cualquier URL pública. Si eso te importa, añade una política o deshabilita el fetch.</li>
+    <li><strong>Los plugins dinámicos equivalen a acceso a shell.</strong> El sandbox <code>node:vm</code> es contención para código honesto, no un límite de seguridad.</li>
+    <li><strong>Las aprobaciones son de una sola vez.</strong> No hay «permitir siempre», ni reglas recordadas, ni revocación. Cada permiso se concede para esa llamada.</li>
+    <li><strong>La escalada de sandbox nunca es especulativa</strong>: requiere una denegación real previa, debe ser estrictamente más amplia y un rechazo es definitivo para ese comando.</li>
+  </ul>
+
+  <h3>13.3 Trabajo diario</h3>
+  <ul>
+    <li><strong>Lee antes de editar.</strong> <code>FS_NOT_OBSERVED</code> significa exactamente eso. Además, el estado de lectura <strong>no sobrevive a reanudar la sesión</strong>: hay que volver a leer.</li>
+    <li><strong>Un <code>[exit code: N]</code> no es un error de la herramienta</strong>: es información para que el agente la interprete. Sólo los fallos de infraestructura son errores.</li>
+    <li><strong>En Windows, un <code>[exit code: 1]</code> sin marcador de señal</strong> suele ser un proceso terminado a la fuerza, no un fallo del comando.</li>
+    <li><strong>Los trabajos en segundo plano mueren con DSH</strong> y son locales al proceso. No los uses como cola de trabajo durable.</li>
+    <li><strong>Los adjuntos nunca se borran.</strong> Se acumulan indefinidamente en el home y no hay limpieza automática.</li>
+    <li><strong>El contador de tokens es una estimación</strong> de 4 caracteres por token y no impone ningún límite: no lo uses para decidir presupuestos de coste.</li>
+    <li><strong>La búsqueda de sesiones está desactivada</strong> en la composición desplegada (base de datos en memoria y sin apertura): falla con <code>SESSION_QUERY_SEARCH_DISABLED</code>. Las lecturas exactas y los filtros sí funcionan.</li>
+  </ul>
+
+  <h3>13.4 Windows: lo que cambia</h3>
+  <ul>
+    <li>Bajo <code>read-only</code>, PowerShell arranca en <strong>ConstrainedLanguage</strong> y fallan <code>Add-Type</code>, las llamadas estáticas de .NET, COM y la reflexión. <strong>Desde dentro no se puede elevar el modo.</strong></li>
+    <li>En ambos modos confinados, un proceso con <strong>stdio por tubería falla con <code>EPERM</code></strong>. Si necesitas capturar salida, reestructura el comando.</li>
+    <li>Los permisos de escritura del workspace se conceden de forma <strong>permanente</strong> (se cachean y no se revocan); los de la carpeta temporal sí se revocan al terminar.</li>
+    <li>La carpeta temporal concedida es privada por sesión y <code>TMP</code>/<code>TEMP</code> se reescriben para los hijos confinados.</li>
+  </ul>
+
+  <h3>13.5 Instrucciones del proyecto</h3>
+  <ul>
+    <li><strong>Sin repositorio git, la cadena de instrucciones no queda acotada</strong> y puede arrastrar <code>AGENTS.md</code> de directorios superiores. Un <code>git init</code> lo vuelve determinista.</li>
+    <li><strong>No hay vigilante de archivos</strong>: después de editar un <code>AGENTS.md</code> puede hacer falta una operación de archivo o reanudar la sesión para que el cambio surta efecto. Un <code>cd</code> en un comando de shell no lo descubre.</li>
+    <li>Mantén el archivo por debajo del presupuesto de 64 KB: lo que sobra se descarta, y se descartan archivos completos antes de truncar el más específico.</li>
+    <li>Usa <code>AGENTS.local.md</code> para reglas personales que no quieras versionar.</li>
+  </ul>
+
+  <h3>13.6 Versiones y procedencia</h3>
+  <ul>
+    <li><strong>Esto es una <em>developer preview</em></strong>: el propio proyecto avisa de que habrá cambios que rompen compatibilidad. Fija la versión que uses en lugar de perseguir <code>latest</code> a ciegas.</li>
+    <li><strong>No existe una versión estable.</strong> Todas las publicaciones llevan sufijo <code>rc</code> o <code>alpha</code>, y cada etiqueta de npm apunta a una distinta.</li>
+    <li><strong>Ojo con las imitaciones.</strong> Sólo <code>@deepseek-ai/dsh</code> es oficial. Hay repositorios y paquetes con nombres casi idénticos que no lo son.</li>
+    <li><strong>Parte de la documentación no viaja en el paquete:</strong> la referencia del CLI, los catálogos de herramientas y de configuración, y los ejemplos de superposiciones viven sólo en el repositorio. Los enlaces cruzados de los README apuntan a rutas del repositorio que no resuelven en la instalación aplanada.</li>
+  </ul>
+
+  <h3>13.7 Coste y rendimiento</h3>
+  <ul>
+    <li><strong>Los workflows y Ralph bloquean el turno</strong> y consumen muchos subagentes. Úsalos sólo cuando el trabajo sea genuinamente paralelizable o cuando lo pidas explícitamente.</li>
+    <li><strong>La compactación se dispara al 80 % de la ventana</strong> y conserva el 16 % reciente. Si ves resúmenes apareciendo pronto, el problema suele ser un modelo con ventana menor de la que supones.</li>
+    <li><strong>Un resultado de herramienta enorme se derrama a un archivo</strong> y deja sólo una referencia. Es normal y no pierde información: la ruta queda en el contexto.</li>
+    <li><strong>La búsqueda nativa cuesta un turno de modelo completo</strong> por llamada, porque no hay endpoint dedicado.</li>
+  </ul>
+</section>
+
+<!-- ============================ 14 ============================ -->
+<section id="fuentes">
+  <div class="sec-head"><span class="sec-num">14</span><h2>Fuentes y metodología</h2></div>
+  <p>Todo lo afirmado en este informe procede de una de estas tres fuentes, en este orden de autoridad.</p>
+
+  <h3>1. Documentación oficial empaquetada</h3>
+  <p>Los <code>README.md</code> de los paquetes instalados en esta máquina. Son documentación mantenida por el propio proyecto y viajan dentro de cada paquete:</p>
+  <ul>
+    <li><code>C:\Users\User\AppData\Roaming\npm\node_modules\@deepseek-ai\dsh\README.md</code> — README del CLI.</li>
+    <li><code>…\@deepseek-ai\dsh\node_modules\@deepseek-ai\dsh-*\README.md</code> — READMEs de los paquetes que componen DSH.</li>
+  </ul>
+
+  <h3>2. Fuentes públicas oficiales (consultadas el 16/09/2026)</h3>
+  <ul>
+    <li>Repositorio: <a href="https://github.com/deepseek-ai/deepseek-harness">github.com/deepseek-ai/deepseek-harness</a> — README, <code>apps/cli/README.md</code>, <code>docs/user/guide/index.md</code>, <code>package.json</code> raíz.</li>
+    <li>Documentación: <a href="https://deepseek-harness.github.io/deepseek-harness/">deepseek-harness.github.io/deepseek-harness</a> y su índice <a href="https://deepseek-harness.github.io/deepseek-harness/llms.txt">llms.txt</a>.</li>
+    <li>Versiones: <a href="https://github.com/deepseek-ai/deepseek-harness/releases">releases de GitHub</a> · <a href="https://registry.npmjs.org/@deepseek-ai/dsh">registro de npm</a> · <a href="https://unpkg.com/@deepseek-ai/dsh@0.1.5-rc.1/package.json">package.json publicado</a>.</li>
+    <li>Seguridad: <code>SAFETY.md</code> en la raíz del repositorio.</li>
+    <li>Base teórica de Cordis: <a href="https://arxiv.org/abs/2608.25512">arXiv 2608.25512</a>, <em>A Programming Paradigm for Spatiotemporal Composability</em>.</li>
+    <li>Integración de terceros verificada: <a href="https://docs.ollama.com/integrations/deepseek-harness">Ollama</a>.</li>
+  </ul>
+
+  <h3>3. Observación directa de esta instalación</h3>
+  <ul>
+    <li>Salida literal de <code>dsh --version</code>, <code>dsh --help</code> y las variables de entorno <code>DSH_*</code>.</li>
+    <li>Contenido real de <code>$DSH_HOME</code>: <code>profiles\web\package.json</code>, <code>cordis.patch.yml</code>, <code>settings.yaml</code>, <code>storages\workspace.json</code> y el archivo de sesión <code>session.v3.jsonl.zstd</code>.</li>
+    <li>Notas y plugins propios del usuario: <code>Downloads\dsh\referencia-api-cliente.txt</code> (116 tipos de la API cliente), <code>Downloads\dsh\dsh-browser-notas.md</code> y la colección <code>Downloads\plugins-extra\</code>.</li>
+  </ul>
+
+  <h3>Advertencias de fiabilidad</h3>
+  <ul>
+    <li>La ficha de npm en el navegador no se pudo leer (bloqueo anti-bot <code>403</code>); los datos de versiones proceden del registro de npm y de unpkg, que son las fuentes autoritativas.</li>
+    <li>El paquete publicado <strong>no declara</strong> <code>engines</code>: el rango de Node citado es el del <code>package.json</code> raíz del repositorio.</li>
+    <li>Las cifras de estrellas y forks son una foto del 16/09/2026 y cambian a diario.</li>
+    <li>El sitio de documentación no expone español; las secciones de este informe se redactaron a partir de los READMEs en inglés y del índice oficial.</li>
+    <li>No se encontró anuncio oficial de DeepSeek en su blog ni en redes: la cobertura existente es de terceros.</li>
+  </ul>
+
+  <div class="callout">
+    <p><strong>Convención de este documento.</strong> Cuando un dato no se pudo comprobar, se dice explícitamente en lugar de rellenarlo con una suposición. Ninguna cifra, ruta ni comando de este informe es inventado.</p>
+  </div>
+
+  <h3>Ficha del informe</h3>
+  <table>
+    <tbody>
+      <tr><td>Autor</td><td>Agente DSH (DeepSeek Harness), a petición del usuario</td></tr>
+      <tr><td>Fecha y hora</td><td>16 de septiembre de 2026, 16:18 (America/Lima, GMT-5)</td></tr>
+      <tr><td>Versión analizada</td><td><code>0.1.5-rc.1</code> (etiqueta <code>latest</code> en npm)</td></tr>
+      <tr><td>Entorno</td><td>Windows · Node <code>v24.20.0</code> · <code>DSH_HOME=C:\Users\User\.dsh</code></td></tr>
+      <tr><td>Formato</td><td>HTML único y autocontenido: sin CDN, sin JavaScript, sin fuentes remotas</td></tr>
+    </tbody>
+  </table>
+</section>
+
+</main>
+</div>
+
+<footer>
+  <div class="wrap">
+    <p><strong>DeepSeek Harness — guía completa.</strong> Documento único y autocontenido: sin CDN, sin JavaScript, sin fuentes remotas.</p>
+    <p>Generado el 16 de septiembre de 2026 a las 16:18 (America/Lima, GMT-5). Versión de DSH analizada: <code>0.1.5-rc.1</code>.</p>
+  </div>
+</footer>
+
+<a class="totop" href="#top">↑ Arriba</a>
+</body>
+</html>

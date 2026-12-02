@@ -1,0 +1,264 @@
+/* ============================================================================
+   25-mid.css — Fase 3 · S3 Philosophy, S4 Conversation, S5 Process
+   Solo tokens de 00-tokens.css: ningún valor de color literal, solo var().
+   Prefijos propios: .philosophy-*, .conversation-*, .process-*.
+   No redefine :root, html, body, * ni clases de 05-base.css: las combina y,
+   al ir después en el ensamblaje (CONTRACT §2), ajusta lo que necesita.
+   ========================================================================== */
+
+/* ==========================================================================
+   S3 · Philosophy — pausa centrada tras el hero (SPEC §2 S3)
+   El aire vertical es el de .section: 80px móvil / 120px desktop (SPEC §1.4).
+   ========================================================================== */
+
+.philosophy {
+  background-color: var(--color-bg-main);
+}
+
+/* S3 no tiene contenido después de la cabecera: el margen inferior de 48px
+   de .section-head sería espacio fantasma al final de la sección. */
+.philosophy .section-head {
+  margin-bottom: 0;
+}
+
+/* Dos líneas exactas: cada <span> ocupa su propia línea y el tope de 20ch de
+   .section-head__title no debe forzar un tercer quiebre. */
+.philosophy-title {
+  max-width: 36ch;
+}
+
+.philosophy-title > span {
+  display: block;
+}
+
+/* ==========================================================================
+   S4 · Conversation — grid 60/40 con la foto vertical 4:5 (SPEC §2 S4)
+   Stack completo por debajo de 1024px; la imagen va primero en el DOM.
+   ========================================================================== */
+
+.conversation {
+  background-color: var(--color-bg-main);
+}
+
+/* Cabecera a la izquierda, cerrada por un filete editorial. */
+.conversation-head {
+  padding-bottom: var(--gap-md);
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* Sobrescribe el tope de 24ch de .section-head--start .section-head__title:
+   el titular ya viene partido en dos líneas y no debe quebrar más. */
+.section-head--start .conversation-title {
+  max-width: 34ch;
+}
+
+.conversation-title > span {
+  display: block;
+}
+
+.conversation-grid {
+  gap: var(--gap-lg);
+  align-items: center;
+}
+
+@media (min-width: 1024px) {
+  .conversation-grid {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 4fr);
+    column-gap: calc(var(--gap-lg) * 2);
+  }
+}
+
+/* La foto manda: vertical 4:5 y radio de 20px (SPEC §1.4). */
+.conversation-media {
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius-card-lg);
+}
+
+/* Ritmo interno de la columna: titular → párrafo (12px) → mock (32px). */
+.conversation-intro {
+  --flow-space: var(--gap-sm);
+}
+
+.conversation-subtitle {
+  font-size: var(--text-h3-sm);
+}
+
+.conversation-lede {
+  line-height: var(--leading-read);
+}
+
+/* --- Mock de chat (decorativo: aria-hidden en el HTML, nunca un campo) ---- */
+
+.conversation-mock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+  margin-top: var(--gap-lg);
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background-color: var(--color-bg-main);
+  box-shadow: var(--shadow-card);
+}
+
+.conversation-bubble {
+  max-width: 88%;
+  padding: 12px 16px;
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+}
+
+.conversation-bubble--coach {
+  align-self: flex-start;
+  border-radius: var(--radius-card) var(--radius-card) var(--radius-card) var(--radius-sm);
+  background-color: var(--color-primary-ultralight);
+  color: var(--color-text-secondary);
+}
+
+.conversation-bubble--user {
+  align-self: flex-end;
+  border-radius: var(--radius-card) var(--radius-card) var(--radius-sm) var(--radius-card);
+  background-color: var(--color-primary);
+  color: var(--color-text-on-dark);
+}
+
+.conversation-input {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-sm);
+  padding: 6px 6px 6px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-bg-main);
+}
+
+/* min-width:0 + ellipsis: el placeholder nunca desborda a 320–360px. */
+.conversation-input__placeholder {
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--text-small);
+  color: var(--color-text-tertiary);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.conversation-send {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-circle);
+  background-color: var(--color-primary);
+  color: var(--color-text-on-dark);
+}
+
+/* ==========================================================================
+   S5 · Process — tres pasos sobre fondo de sección (SPEC §2 S5)
+   ========================================================================== */
+
+.process {
+  background-color: var(--color-bg-section);
+}
+
+/* Titular en una línea y párrafo a 600px (SPEC §2 S5). */
+.process-title {
+  max-width: 32ch;
+}
+
+.process-lede {
+  max-width: 600px;
+}
+
+/* Una columna hasta 1024px; tres en desktop. Las cards se estiran a la misma
+   altura por el align-items:stretch por defecto de la rejilla. */
+.process-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 1024px) {
+  .process-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.process-card {
+  display: flex;
+  flex-direction: column;
+  padding: var(--gap-lg);
+}
+
+/* --- Visual: maqueta de UI en azules y grises (decorativa) ---------------- */
+
+.process-visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--media-process-h);
+  margin-bottom: var(--gap-md);
+}
+
+.process-visual svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Rellenos y trazos en un solo sitio: el HTML no lleva ni un color literal. */
+.process-visual__surface { fill: var(--color-bg-section); }
+.process-visual__ink { fill: var(--color-text-tertiary); }
+.process-visual__track { fill: var(--color-border); }
+.process-visual__panel { fill: var(--color-primary-ultralight); }
+.process-visual__bar { fill: var(--color-primary); }
+.process-visual__bar--dark { fill: var(--color-primary-dark); }
+.process-visual__bar--grey { fill: var(--color-text-tertiary); }
+.process-visual__node { fill: var(--color-primary); }
+.process-visual__node--soft { fill: var(--color-primary-light); }
+.process-visual__area { fill: var(--color-primary-ultralight); }
+
+.process-visual__ring {
+  fill: none;
+  stroke: var(--color-border);
+  stroke-width: 1.5;
+}
+
+.process-visual__grid {
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+
+.process-visual__line {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* --- Texto de la card (SPEC §2 S5) --------------------------------------- */
+
+.process-step {
+  font-size: 0.875rem;              /* 14px */
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  color: var(--color-text-tertiary);
+}
+
+.process-card__title {
+  margin-top: 6px;
+  font-size: clamp(1.25rem, 1.2rem + 0.2vw, 1.375rem);   /* 20 → 22px */
+}
+
+.process-card__text {
+  margin-top: 8px;
+  font-size: 0.9375rem;             /* 15px */
+  line-height: var(--leading-body);
+}
+
+/* Nota honesta sobre los visuales (mismo criterio que "Sample data" en S6). */
+.process-note {
+  margin-top: var(--gap-lg);
+  font-size: var(--text-small);
+  text-align: center;
+  color: var(--color-text-secondary);
+}

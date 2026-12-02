@@ -1,0 +1,46 @@
+<!-- Fase 2 · S1 Cabecera (SPEC §2/S1 · CONTRACT §3.4).
+     Contrato de anclas que consumen las fases 3–6:
+     #hero (S2) · #philosophy (S3) · #conversation (S4) · #process (S5) ·
+     #metrics (S6) · #pricing (S7) · #blog (S8) · #faq (S9).
+     El drawer móvil expone .mobile-nav__panel: el clic fuera del panel llega a
+     #mobile-nav (event.target === mobileNav) para cerrar desde 90-app.js. -->
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="site-header__logo" href="#hero">wellora</a>
+
+    <nav class="nav" aria-label="Primary">
+      <ul class="nav__list">
+        <li><a class="nav__link" href="#philosophy">Wellness</a></li>
+        <li><a class="nav__link" href="#process">Programs</a></li>
+        <li><a class="nav__link" href="#blog">Blog</a></li>
+        <li>
+          <a class="nav__link" href="#faq">
+            More
+            <svg class="nav__chevron" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+              <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </a>
+        </li>
+      </ul>
+      <a class="btn btn--primary btn--sm nav__cta" href="#pricing">Start Your Journey</a>
+    </nav>
+
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu">
+      <span class="nav-toggle-bar" aria-hidden="true"></span>
+      <span class="nav-toggle-bar" aria-hidden="true"></span>
+      <span class="nav-toggle-bar" aria-hidden="true"></span>
+    </button>
+  </div>
+
+  <div id="mobile-nav" class="mobile-nav" hidden>
+    <div class="mobile-nav__panel">
+      <ul class="mobile-nav__list">
+        <li><a class="mobile-nav__link" href="#philosophy">Wellness</a></li>
+        <li><a class="mobile-nav__link" href="#process">Programs</a></li>
+        <li><a class="mobile-nav__link" href="#blog">Blog</a></li>
+        <li><a class="mobile-nav__link" href="#faq">More</a></li>
+      </ul>
+      <a class="btn btn--primary btn--wide mobile-nav__cta" href="#pricing">Start Your Journey</a>
+    </div>
+  </div>
+</header>

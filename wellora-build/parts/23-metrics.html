@@ -1,0 +1,250 @@
+<!-- ============================================================================
+     23-metrics.html — Fase 4 · S6 "Metrics bento" (SPEC §2 / S6)
+     Dataviz: 6 gráficos SVG dibujados a mano (viewBox 0 0 260 120; dona 140).
+     Rejilla común: líneas en y=16 / y=56 / y=96 (base), etiquetas a 10px
+     (≈11–13px reales al escalar la tarjeta), trazo de dato 1.5, retícula 1.
+     Las barras se dibujan con radio 4px: la tapa sube 4px sobre el `y` inicial
+     del path, de modo que el valor se lee en `y - 4` (así lo confirman las
+     etiquetas de pico y los totales que declara cada aria-label).
+     El nombre accesible de cada gráfico lo da `role="img"` + `aria-label`
+     (sin <title> duplicado: QA m8).
+     Datos de demostración; sin afirmaciones médicas.
+     ========================================================================== -->
+<section class="section metrics" id="metrics" aria-labelledby="metrics-title">
+  <div class="container">
+    <div class="section-head section-head--start section-head--split metrics-head js-reveal">
+      <span class="overline-chip"><span class="overline-chip__glyph" aria-hidden="true">✦</span>Holistic Tracking</span>
+      <h2 class="section-head__title" id="metrics-title">Better health starts with understanding the whole picture.</h2>
+      <!-- Cierre (QA B3): sin destino real. Antes era <a href="#metrics">, que
+           apuntaba a la sección que ya lo contiene (un tab-stop que no hacía
+           nada). Conserva el aspecto con <span>. -->
+      <span class="section-head__action metrics-link">Explore all metrics →</span>
+    </div>
+
+    <div class="grid metrics-grid js-reveal-group">
+
+      <!-- 01 · Sleep & Recovery — barras azul-celeste + media grande -->
+      <article class="card metrics-card metrics-card--lead">
+        <div class="metrics-card__head">
+          <span class="metrics-card__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.6A8 8 0 0 1 9.4 4 8 8 0 1 0 20 14.6Z"/></svg>
+          </span>
+          <h3 class="metrics-card__title">Sleep &amp; Recovery</h3>
+        </div>
+        <p class="metrics-card__value">8h 23m</p>
+        <div class="metrics-card__visual">
+          <svg class="metrics-svg" viewBox="0 0 260 120" role="img" aria-label="Sleep averaged 8 hours 23 minutes over the last 7 nights, ranging from 7 hours 45 minutes to 9 hours 20 minutes.">
+            <g class="metrics-svg__grid">
+              <line x1="28" y1="16" x2="256" y2="16"/>
+              <line x1="28" y1="56" x2="256" y2="56"/>
+              <line class="metrics-svg__axis" x1="28" y1="96" x2="256" y2="96"/>
+            </g>
+            <text class="metrics-svg__label" x="24" y="19.5" text-anchor="end">10h</text>
+            <text class="metrics-svg__label" x="24" y="59.5" text-anchor="end">5h</text>
+            <text class="metrics-svg__label" x="24" y="99.5" text-anchor="end">0h</text>
+            <path class="metrics-svg__bar" d="M28 38 a4 4 0 0 1 4 -4 h10 a4 4 0 0 1 4 4 V96 H28 Z"/>
+            <path class="metrics-svg__bar" d="M63 32 a4 4 0 0 1 4 -4 h10 a4 4 0 0 1 4 4 V96 H63 Z"/>
+            <path class="metrics-svg__bar" d="M98 36 a4 4 0 0 1 4 -4 h10 a4 4 0 0 1 4 4 V96 H98 Z"/>
+            <path class="metrics-svg__bar" d="M133 27.34 a4 4 0 0 1 4 -4 h10 a4 4 0 0 1 4 4 V96 H133 Z"/>
+            <path class="metrics-svg__bar" d="M168 34 a4 4 0 0 1 4 -4 h10 a4 4 0 0 1 4 4 V96 H168 Z"/>
+            <path class="metrics-svg__bar metrics-svg__bar--peak" d="M203 25.34 a4 4 0 0 1 4 -4 h10 a4 4 0 0 1 4 4 V96 H203 Z"/>
+            <path class="metrics-svg__bar" d="M238 37.86 a4 4 0 0 1 4 -4 h10 a4 4 0 0 1 4 4 V96 H238 Z"/>
+            <text class="metrics-svg__label" x="37" y="112" text-anchor="middle">M</text>
+            <text class="metrics-svg__label" x="72" y="112" text-anchor="middle">T</text>
+            <text class="metrics-svg__label" x="107" y="112" text-anchor="middle">W</text>
+            <text class="metrics-svg__label" x="142" y="112" text-anchor="middle">T</text>
+            <text class="metrics-svg__label" x="177" y="112" text-anchor="middle">F</text>
+            <text class="metrics-svg__label" x="212" y="112" text-anchor="middle">S</text>
+            <text class="metrics-svg__label" x="247" y="112" text-anchor="middle">S</text>
+          </svg>
+        </div>
+        <dl class="metrics-card__split">
+          <div class="metrics-card__split-item"><dt>Deep</dt><dd>1h 52m</dd></div>
+          <div class="metrics-card__split-item"><dt>REM</dt><dd>1h 41m</dd></div>
+          <div class="metrics-card__split-item"><dt>Awake</dt><dd>24m</dd></div>
+        </dl>
+        <p class="metrics-card__footer">Last 7 nights · +12% vs last week</p>
+      </article>
+
+      <!-- 02 · Mental Wellbeing — sparkline ascendente -->
+      <article class="card metrics-card metrics-card--lead">
+        <div class="metrics-card__head">
+          <span class="metrics-card__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12h3.5l2.5-6 3.5 12 2.5-6H21"/></svg>
+          </span>
+          <h3 class="metrics-card__title">Mental Wellbeing</h3>
+        </div>
+        <p class="metrics-card__value">78/100</p>
+        <div class="metrics-card__visual">
+          <svg class="metrics-svg" viewBox="0 0 260 120" role="img" aria-label="Mental wellbeing score rose from 62 to 78 out of 100 over the last 7 days, averaging 69.">
+            <g class="metrics-svg__grid">
+              <line x1="28" y1="16" x2="256" y2="16"/>
+              <line x1="28" y1="56" x2="256" y2="56"/>
+              <line class="metrics-svg__axis" x1="28" y1="96" x2="256" y2="96"/>
+            </g>
+            <text class="metrics-svg__label" x="24" y="19.5" text-anchor="end">100</text>
+            <text class="metrics-svg__label" x="24" y="59.5" text-anchor="end">70</text>
+            <text class="metrics-svg__label" x="24" y="99.5" text-anchor="end">40</text>
+            <polyline class="metrics-svg__line" points="28,66.67 66,62.67 104,64 142,56 180,53.33 218,49.33 256,45.33"/>
+            <circle class="metrics-svg__dot" cx="256" cy="45.33" r="3.2"/>
+          </svg>
+        </div>
+        <dl class="metrics-card__split">
+          <div class="metrics-card__split-item"><dt>Check-ins</dt><dd>7/7</dd></div>
+          <div class="metrics-card__split-item"><dt>Calm days</dt><dd>5/7</dd></div>
+          <div class="metrics-card__split-item"><dt>Current streak</dt><dd>12 days</dd></div>
+        </dl>
+        <p class="metrics-card__footer">Last 7 days · +6% vs last week</p>
+      </article>
+
+      <!-- 03 · Movement — barras verdes por día -->
+      <article class="card metrics-card metrics-card--lead">
+        <div class="metrics-card__head">
+          <span class="metrics-card__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 6.5v11M17.5 6.5v11M3 10v4M21 10v4M6.5 12h11"/></svg>
+          </span>
+          <h3 class="metrics-card__title">Movement</h3>
+        </div>
+        <p class="metrics-card__value">43 min/day</p>
+        <div class="metrics-card__visual">
+          <svg class="metrics-svg" viewBox="0 0 260 120" role="img" aria-label="Movement averaged 43 minutes of activity per day over the last 7 days, 300 minutes in total, peaking at 64 minutes on Saturday.">
+            <g class="metrics-svg__grid">
+              <line x1="28" y1="16" x2="256" y2="16"/>
+              <line x1="28" y1="56" x2="256" y2="56"/>
+              <line class="metrics-svg__axis" x1="28" y1="96" x2="256" y2="96"/>
+            </g>
+            <text class="metrics-svg__label" x="24" y="19.5" text-anchor="end">80</text>
+            <text class="metrics-svg__label" x="24" y="59.5" text-anchor="end">40</text>
+            <text class="metrics-svg__label" x="24" y="99.5" text-anchor="end">0</text>
+            <path class="metrics-svg__bar-move" d="M28 68 a4 4 0 0 1 4 -4 h10 a4 4 0 0 1 4 4 V96 H28 Z"/>
+            <path class="metrics-svg__bar-move" d="M63 55 a4 4 0 0 1 4 -4 h10 a4 4 0 0 1 4 4 V96 H63 Z"/>
+            <path class="metrics-svg__bar-move" d="M98 72 a4 4 0 0 1 4 -4 h10 a4 4 0 0 1 4 4 V96 H98 Z"/>
+            <path class="metrics-svg__bar-move" d="M133 48 a4 4 0 0 1 4 -4 h10 a4 4 0 0 1 4 4 V96 H133 Z"/>
+            <path class="metrics-svg__bar-move" d="M168 62 a4 4 0 0 1 4 -4 h10 a4 4 0 0 1 4 4 V96 H168 Z"/>
+            <path class="metrics-svg__bar-move metrics-svg__bar-move--peak" d="M203 36 a4 4 0 0 1 4 -4 h10 a4 4 0 0 1 4 4 V96 H203 Z"/>
+            <path class="metrics-svg__bar-move" d="M238 59 a4 4 0 0 1 4 -4 h10 a4 4 0 0 1 4 4 V96 H238 Z"/>
+            <text class="metrics-svg__value" x="212" y="28" text-anchor="middle">64</text>
+            <text class="metrics-svg__label" x="37" y="112" text-anchor="middle">M</text>
+            <text class="metrics-svg__label" x="72" y="112" text-anchor="middle">T</text>
+            <text class="metrics-svg__label" x="107" y="112" text-anchor="middle">W</text>
+            <text class="metrics-svg__label" x="142" y="112" text-anchor="middle">T</text>
+            <text class="metrics-svg__label" x="177" y="112" text-anchor="middle">F</text>
+            <text class="metrics-svg__label" x="212" y="112" text-anchor="middle">S</text>
+            <text class="metrics-svg__label" x="247" y="112" text-anchor="middle">S</text>
+          </svg>
+        </div>
+        <dl class="metrics-card__split">
+          <div class="metrics-card__split-item"><dt>Steps</dt><dd>6,240/day</dd></div>
+          <div class="metrics-card__split-item"><dt>Workouts</dt><dd>4</dd></div>
+          <div class="metrics-card__split-item"><dt>Rest days</dt><dd>2</dd></div>
+        </dl>
+        <p class="metrics-card__footer">Last 7 days · +18% vs last week</p>
+      </article>
+
+      <!-- 04 · Nutrition — dona parcial con el score en el centro -->
+      <article class="card metrics-card metrics-card--compact">
+        <div class="metrics-card__head">
+          <span class="metrics-card__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 20.5c-.8-9 5.4-15.6 15-16.2.9 9.5-4.9 16.7-13 16.4"/><path d="M6.5 18.5c2.7-4 6-6.4 10.5-7.6"/></svg>
+          </span>
+          <h3 class="metrics-card__title">Nutrition</h3>
+        </div>
+        <div class="metrics-card__visual">
+          <svg class="metrics-svg metrics-donut" viewBox="0 0 140 140" role="img" aria-label="Nutrition score 82 out of 100 across the last 21 days, with whole-food meals on target on 18 of those days.">
+            <circle class="metrics-svg__track" cx="70" cy="70" r="48"/>
+            <circle class="metrics-svg__arc" cx="70" cy="70" r="48" stroke-dasharray="247.31 54.29" transform="rotate(-90 70 70)"/>
+            <text class="metrics-svg__score" x="70" y="80" text-anchor="middle">82</text>
+            <text class="metrics-svg__label" x="70" y="96" text-anchor="middle">/100</text>
+          </svg>
+        </div>
+        <p class="metrics-card__caption">Whole-food meals on 18 of 21 days</p>
+        <p class="metrics-card__footer">Last 21 days · +5% vs last week</p>
+      </article>
+
+      <!-- 05 · Daily Habits — heatmap de puntos (3 semanas × 7 días) -->
+      <article class="card metrics-card metrics-card--compact">
+        <div class="metrics-card__head">
+          <span class="metrics-card__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6.5l2 2 3-3.5M4 17l2 2 3-3.5M12.5 7h7.5M12.5 17.5h7.5"/></svg>
+          </span>
+          <h3 class="metrics-card__title">Daily Habits</h3>
+        </div>
+        <p class="metrics-card__value">16/21</p>
+        <div class="metrics-card__visual">
+          <svg class="metrics-svg" viewBox="0 0 260 120" role="img" aria-label="Daily habits over the last 21 days: 16 days met the target, with a best streak of 9 days.">
+            <text class="metrics-svg__label" x="34" y="14" text-anchor="middle">M</text>
+            <text class="metrics-svg__label" x="66" y="14" text-anchor="middle">T</text>
+            <text class="metrics-svg__label" x="98" y="14" text-anchor="middle">W</text>
+            <text class="metrics-svg__label" x="130" y="14" text-anchor="middle">T</text>
+            <text class="metrics-svg__label" x="162" y="14" text-anchor="middle">F</text>
+            <text class="metrics-svg__label" x="194" y="14" text-anchor="middle">S</text>
+            <text class="metrics-svg__label" x="226" y="14" text-anchor="middle">S</text>
+            <circle class="metrics-svg__cell-1" cx="34" cy="38" r="6"/>
+            <circle class="metrics-svg__cell-2" cx="66" cy="38" r="6"/>
+            <circle class="metrics-svg__cell-0" cx="98" cy="38" r="6"/>
+            <circle class="metrics-svg__cell-2" cx="130" cy="38" r="6"/>
+            <circle class="metrics-svg__cell-3" cx="162" cy="38" r="6"/>
+            <circle class="metrics-svg__cell-2" cx="194" cy="38" r="6"/>
+            <circle class="metrics-svg__cell-2" cx="226" cy="38" r="6"/>
+            <circle class="metrics-svg__cell-2" cx="34" cy="64" r="6"/>
+            <circle class="metrics-svg__cell-2" cx="66" cy="64" r="6"/>
+            <circle class="metrics-svg__cell-2" cx="98" cy="64" r="6"/>
+            <circle class="metrics-svg__cell-3" cx="130" cy="64" r="6"/>
+            <circle class="metrics-svg__cell-2" cx="162" cy="64" r="6"/>
+            <circle class="metrics-svg__cell-0" cx="194" cy="64" r="6"/>
+            <circle class="metrics-svg__cell-1" cx="226" cy="64" r="6"/>
+            <circle class="metrics-svg__cell-2" cx="34" cy="90" r="6"/>
+            <circle class="metrics-svg__cell-3" cx="66" cy="90" r="6"/>
+            <circle class="metrics-svg__cell-1" cx="98" cy="90" r="6"/>
+            <circle class="metrics-svg__cell-2" cx="130" cy="90" r="6"/>
+            <circle class="metrics-svg__cell-3" cx="162" cy="90" r="6"/>
+            <circle class="metrics-svg__cell-2" cx="194" cy="90" r="6"/>
+            <circle class="metrics-svg__cell-3" cx="226" cy="90" r="6"/>
+            <text class="metrics-svg__label" x="100" y="113" text-anchor="end">Less</text>
+            <circle class="metrics-svg__cell-0" cx="112" cy="109" r="5"/>
+            <circle class="metrics-svg__cell-1" cx="130" cy="109" r="5"/>
+            <circle class="metrics-svg__cell-2" cx="148" cy="109" r="5"/>
+            <text class="metrics-svg__label" x="158" y="113" text-anchor="start">More</text>
+          </svg>
+        </div>
+        <p class="metrics-card__footer">Last 21 days · best streak 9 days</p>
+      </article>
+
+      <!-- 06 · Energy & Vitality — área suave con degradado -->
+      <article class="card metrics-card metrics-card--compact">
+        <div class="metrics-card__head">
+          <span class="metrics-card__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 2.5 5.5 13.5H10l-1 8 8-11.5h-4.5l.5-7.5Z"/></svg>
+          </span>
+          <h3 class="metrics-card__title">Energy &amp; Vitality</h3>
+        </div>
+        <p class="metrics-card__value">72/100</p>
+        <div class="metrics-card__visual">
+          <svg class="metrics-svg" viewBox="0 0 260 120" role="img" aria-label="Energy and vitality averaged 67 out of 100 over the last 7 days, ending the week at 76.">
+            <defs>
+              <linearGradient id="metrics-energy-fill" x1="0" y1="0" x2="0" y2="1">
+                <stop class="metrics-svg__stop-a" offset="0"/>
+                <stop class="metrics-svg__stop-b" offset="1"/>
+              </linearGradient>
+            </defs>
+            <g class="metrics-svg__grid">
+              <line x1="28" y1="16" x2="256" y2="16"/>
+              <line x1="28" y1="56" x2="256" y2="56"/>
+              <line class="metrics-svg__axis" x1="28" y1="96" x2="256" y2="96"/>
+            </g>
+            <text class="metrics-svg__label" x="24" y="19.5" text-anchor="end">100</text>
+            <text class="metrics-svg__label" x="24" y="59.5" text-anchor="end">70</text>
+            <text class="metrics-svg__label" x="24" y="99.5" text-anchor="end">40</text>
+            <path class="metrics-svg__area" d="M28.00 72.00 C34.33 71.11 53.33 67.11 66.00 66.67 C78.67 66.22 91.33 70.67 104.00 69.33 C116.67 68.00 129.33 61.33 142.00 58.67 C154.67 56.00 167.33 53.78 180.00 53.33 C192.67 52.89 205.33 56.89 218.00 56.00 C230.67 55.11 249.67 49.33 256.00 48.00 L256.00 96.00 L28.00 96.00 Z"/>
+            <path class="metrics-svg__line" d="M28.00 72.00 C34.33 71.11 53.33 67.11 66.00 66.67 C78.67 66.22 91.33 70.67 104.00 69.33 C116.67 68.00 129.33 61.33 142.00 58.67 C154.67 56.00 167.33 53.78 180.00 53.33 C192.67 52.89 205.33 56.89 218.00 56.00 C230.67 55.11 249.67 49.33 256.00 48.00"/>
+            <circle class="metrics-svg__dot" cx="256" cy="48" r="3.2"/>
+          </svg>
+        </div>
+        <p class="metrics-card__footer">Last 7 days · +8% vs last week</p>
+      </article>
+
+    </div>
+
+    <p class="metrics-note">Sample data for illustration — not medical advice.</p>
+  </div>
+</section>

@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LaLiga EA Sports · Jornada 6 — Partidos del miércoles 16 de septiembre de 2026</title>
+<style>
+  :root{
+    --tinta:#0f1720;
+    --tinta-suave:#48566b;
+    --linea:#dde4ec;
+    --fondo:#f4f6fa;
+    --tarjeta:#ffffff;
+    --acento:#0b6e4f;
+    --acento-2:#d97706;
+    --rojo:#b91c1c;
+    --azul:#1d4ed8;
+    --sombra:0 1px 2px rgba(15,23,32,.06),0 8px 24px rgba(15,23,32,.07);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:var(--fondo);
+    color:var(--tinta);
+    font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    line-height:1.55;
+    font-size:clamp(15px,.55vw + 13.4px,17px);
+  }
+  .envoltura{max-width:1080px;margin:0 auto;padding:clamp(14px,2.4vw,32px)}
+
+  header.hero{
+    background:linear-gradient(135deg,#0b2545 0%,#123a63 48%,#0b6e4f 100%);
+    color:#fff;
+    border-radius:18px;
+    padding:clamp(20px,3.4vw,38px);
+    box-shadow:var(--sombra);
+  }
+  .eyebrow{
+    display:inline-block;
+    font-size:.74rem;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    background:rgba(255,255,255,.16);
+    border:1px solid rgba(255,255,255,.28);
+    border-radius:999px;
+    padding:.3rem .75rem;
+    margin-bottom:.9rem;
+    font-weight:600;
+  }
+  header.hero h1{
+    margin:0 0 .35rem;
+    font-size:clamp(1.4rem,3.6vw,2.2rem);
+    line-height:1.15;
+    letter-spacing:-.01em;
+  }
+  header.hero p.sub{margin:0;color:#d6e4f5;font-size:clamp(.95rem,1.6vw,1.05rem)}
+  .meta-hero{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+    gap:.55rem 1.4rem;
+    margin-top:1.2rem;
+    padding-top:1.1rem;
+    border-top:1px solid rgba(255,255,255,.22);
+    font-size:.9rem;
+  }
+  .meta-hero div{color:#e7eefb}
+  .meta-hero b{color:#fff;display:block;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;opacity:.72;font-weight:700}
+
+  .tira{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:clamp(10px,1.6vw,16px);
+    margin:clamp(16px,2.6vw,26px) 0;
+  }
+  .kpi{
+    background:var(--tarjeta);
+    border:1px solid var(--linea);
+    border-radius:14px;
+    padding:.9rem 1.05rem;
+    box-shadow:var(--sombra);
+  }
+  .kpi span{display:block;font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--tinta-suave);font-weight:700}
+  .kpi strong{font-size:clamp(1.25rem,2.6vw,1.7rem);line-height:1.2}
+
+  h2{
+    font-size:clamp(1.08rem,2.1vw,1.35rem);
+    margin:clamp(22px,3vw,34px) 0 .8rem;
+    padding-bottom:.4rem;
+    border-bottom:2px solid var(--linea);
+  }
+
+  .partido{
+    background:var(--tarjeta);
+    border:1px solid var(--linea);
+    border-left:6px solid var(--acento);
+    border-radius:14px;
+    box-shadow:var(--sombra);
+    padding:clamp(14px,2.2vw,20px);
+    margin-bottom:clamp(12px,2vw,18px);
+  }
+  .partido.finalizado{border-left-color:var(--azul)}
+  .partido.en-juego{border-left-color:var(--acento-2)}
+  .partido.suspendido{border-left-color:var(--rojo)}
+
+  .cabecera-partido{
+    display:flex;
+    flex-wrap:wrap;
+    gap:.5rem .9rem;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:.75rem;
+  }
+  .insignia{
+    font-size:.72rem;
+    font-weight:700;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    border-radius:999px;
+    padding:.28rem .7rem;
+    border:1px solid transparent;
+  }
+  .insignia.finalizado{background:#e8effd;color:#17357f;border-color:#c7d7fa}
+  .insignia.en-juego{background:#fef3e2;color:#8a4b06;border-color:#f6dcb4}
+  .insignia.suspendido{background:#fdeaea;color:#8f1717;border-color:#f6c9c9}
+
+  .hora{font-size:.86rem;color:var(--tinta-suave)}
+  .hora b{color:var(--tinta)}
+
+  .marcador{
+    display:grid;
+    grid-template-columns:1fr auto 1fr;
+    align-items:center;
+    gap:clamp(8px,2vw,20px);
+    margin:.35rem 0 .55rem;
+  }
+  .equipo{display:flex;align-items:center;gap:.6rem;font-weight:600;font-size:clamp(.98rem,1.8vw,1.12rem)}
+  .equipo.visitante{justify-content:flex-end;text-align:right}
+  .escudo{
+    width:34px;height:34px;flex:0 0 34px;border-radius:50%;
+    background:#eef2f8;border:1px solid var(--linea);
+    display:grid;place-items:center;
+    font-size:.68rem;font-weight:800;color:var(--tinta-suave);letter-spacing:.02em;
+  }
+  .goles{
+    font-variant-numeric:tabular-nums;
+    font-weight:800;
+    font-size:clamp(1.5rem,4vw,2.1rem);
+    min-width:3.6em;
+    text-align:center;
+    background:#f6f8fc;
+    border:1px solid var(--linea);
+    border-radius:12px;
+    padding:.15rem .5rem;
+    line-height:1.25;
+  }
+  .goles.vs{font-size:clamp(1rem,2.4vw,1.25rem);color:var(--tinta-suave);background:#fbfcfe}
+
+  .detalles{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+    gap:.35rem 1.3rem;
+    margin:.6rem 0 0;
+    padding-top:.7rem;
+    border-top:1px dashed var(--linea);
+    font-size:.9rem;
+    color:var(--tinta-suave);
+  }
+  .detalles b{color:var(--tinta);font-weight:600}
+  .goleadores{grid-column:1/-1}
+  .goleadores ul{margin:.3rem 0 0;padding-left:1.15rem}
+  .goleadores li{margin:.12rem 0}
+
+  .aviso{
+    background:#fff8ed;
+    border:1px solid #f2dcb8;
+    border-left:6px solid var(--acento-2);
+    border-radius:14px;
+    padding:clamp(13px,2vw,18px);
+    margin:clamp(12px,2vw,18px) 0;
+  }
+  .aviso h3{margin:0 0 .4rem;font-size:1rem}
+  .aviso p{margin:.35rem 0 0;font-size:.92rem;color:#5b4620}
+
+  table{width:100%;border-collapse:collapse;background:var(--tarjeta);border:1px solid var(--linea);border-radius:12px;overflow:hidden;font-size:.9rem}
+  caption{caption-side:top;text-align:left;font-size:.85rem;color:var(--tinta-suave);padding:.35rem .1rem .5rem}
+  th,td{padding:.55rem .7rem;border-bottom:1px solid var(--linea);text-align:left}
+  th{background:#eef2f8;font-size:.74rem;letter-spacing:.07em;text-transform:uppercase;color:var(--tinta-suave)}
+  tr:last-child td{border-bottom:none}
+  td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+  footer{
+    margin-top:clamp(22px,3.4vw,38px);
+    background:var(--tarjeta);
+    border:1px solid var(--linea);
+    border-radius:16px;
+    padding:clamp(16px,2.6vw,26px);
+    box-shadow:var(--sombra);
+    font-size:.9rem;
+  }
+  footer h2{margin-top:0;border-bottom:2px solid var(--linea)}
+  footer ul{padding-left:1.15rem}
+  footer li{margin:.3rem 0}
+  .fuentes a{color:#123a63;text-decoration:underline;word-break:break-word}
+  .nota{color:var(--tinta-suave);font-size:.85rem;border-top:1px dashed var(--linea);margin-top:1rem;padding-top:.8rem}
+
+  @media (max-width:520px){
+    .marcador{grid-template-columns:1fr;justify-items:center;text-align:center;gap:.4rem}
+    .equipo,.equipo.visitante{justify-content:center;text-align:center}
+    .escudo{display:none}
+  }
+  @media print{
+    body{background:#fff}
+    .envoltura{max-width:none;padding:0}
+    .partido,.kpi,footer,header.hero{box-shadow:none}
+  }
+</style>
+</head>
+<body>
+<div class="envoltura">
+
+  <header class="hero">
+    <span class="eyebrow">LaLiga EA Sports 2026-27</span>
+    <h1>Jornada 6 · Partidos de hoy, miércoles 16 de septiembre de 2026</h1>
+    <p class="sub">Cuatro partidos programados: dos ya finalizados, uno en juego al cierre de este informe y uno suspendido por el temporal en Valencia.</p>
+    <div class="meta-hero">
+      <div><b>Fecha</b>Miércoles 16 de septiembre de 2026</div>
+      <div><b>Hora en España (CEST, GMT+2)</b>23:25</div>
+      <div><b>Hora en Lima (GMT-5)</b>16:25</div>
+      <div><b>Jornada</b>6ª de 38 · temporada 2026-27</div>
+    </div>
+  </header>
+
+  <div class="tira">
+    <div class="kpi"><span>Partidos hoy</span><strong>4</strong></div>
+    <div class="kpi"><span>Finalizados</span><strong>2</strong></div>
+    <div class="kpi"><span>En juego</span><strong>1</strong></div>
+    <div class="kpi"><span>Suspendidos</span><strong>1</strong></div>
+  </div>
+
+  <h2>Los partidos de hoy</h2>
+
+  <article class="partido finalizado">
+    <div class="cabecera-partido">
+      <span class="insignia finalizado">Finalizado</span>
+      <span class="hora">Hoy <b>19:00</b> (España) · <b>12:00</b> (Lima)</span>
+    </div>
+    <div class="marcador">
+      <div class="equipo"><span class="escudo">ATM</span>Atlético de Madrid</div>
+      <div class="goles">4 - 0</div>
+      <div class="equipo visitante">Osasuna<span class="escudo">OSA</span></div>
+    </div>
+    <div class="detalles">
+      <div><b>Estadio:</b> Riyadh Air Metropolitano (Madrid)</div>
+      <div><b>Asistencia:</b> 60.869 espectadores</div>
+      <div><b>Estado:</b> final, 90'+4'</div>
+      <div><b>Forma previa:</b> Atlético 4-1-1 · Osasuna 2-1-3</div>
+      <div class="goleadores"><b>Goles:</b>
+        <ul>
+          <li>1-0 · Jonathan David (24')</li>
+          <li>2-0 · Lee Kang-In (54')</li>
+          <li>3-0 · Robin Le Normand (63')</li>
+          <li>4-0 · Álex Baena (82')</li>
+        </ul>
+      </div>
+    </div>
+  </article>
+
+  <article class="partido finalizado">
+    <div class="cabecera-partido">
+      <span class="insignia finalizado">Finalizado</span>
+      <span class="hora">Hoy <b>19:00</b> (España) · <b>12:00</b> (Lima)</span>
+    </div>
+    <div class="marcador">
+      <div class="equipo"><span class="escudo">DEP</span>Deportivo de A Coruña</div>
+      <div class="goles">0 - 1</div>
+      <div class="equipo visitante">Sevilla FC<span class="escudo">SEV</span></div>
+    </div>
+    <div class="detalles">
+      <div><b>Estadio:</b> Riazor (A Coruña)</div>
+      <div><b>Asistencia:</b> 28.506 espectadores</div>
+      <div><b>Estado:</b> final, 90'+7'</div>
+      <div><b>Forma previa:</b> Deportivo 2-3-1 · Sevilla</div>
+      <div class="goleadores"><b>Goles:</b> no desglosados por las fuentes consultadas (solo se pudo confirmar el resultado 0-1).</div>
+    </div>
+  </article>
+
+  <article class="partido en-juego">
+    <div class="cabecera-partido">
+      <span class="insignia en-juego">En juego · min. 83</span>
+      <span class="hora">Hoy <b>21:30</b> (España) · <b>14:30</b> (Lima)</span>
+    </div>
+    <div class="marcador">
+      <div class="equipo"><span class="escudo">BAR</span>FC Barcelona</div>
+      <div class="goles">6 - 2</div>
+      <div class="equipo visitante">Racing de Santander<span class="escudo">RAC</span></div>
+    </div>
+    <div class="detalles">
+      <div><b>Estadio:</b> Spotify Camp Nou (Barcelona)</div>
+      <div><b>Estado:</b> segundo tiempo, minuto 83 al cierre de este informe</div>
+      <div><b>Forma previa:</b> Barcelona 5-0-0 · Racing 2-1-2</div>
+      <div class="goleadores"><b>Goles:</b>
+        <ul>
+          <li>1-0 · João Cancelo (8')</li>
+          <li>2-0 · Raphinha, de penalti (25')</li>
+          <li>2-1 · Maguette Gueye (30')</li>
+          <li>3-1 · Asier Villalibre, en propia puerta (36')</li>
+          <li>4-1 · Raphinha (42')</li>
+          <li>4-2 · Yassir Zabiri (65')</li>
+          <li>5-2 · Raphinha, de penalti (67')</li>
+          <li>6-2 · Gabriel Jesus (79')</li>
+        </ul>
+      </div>
+    </div>
+  </article>
+
+  <article class="partido suspendido">
+    <div class="cabecera-partido">
+      <span class="insignia suspendido">Suspendido</span>
+      <span class="hora">Estaba previsto para hoy <b>21:30</b> (España) · <b>14:30</b> (Lima)</span>
+    </div>
+    <div class="marcador">
+      <div class="equipo"><span class="escudo">LEV</span>Levante UD</div>
+      <div class="goles vs">vs</div>
+      <div class="equipo visitante">Athletic Club<span class="escudo">ATH</span></div>
+    </div>
+    <div class="detalles">
+      <div><b>Estadio:</b> Estadi Ciutat de València (Valencia)</div>
+      <div><b>Estado:</b> suspendido, sin nueva fecha confirmada</div>
+      <div><b>Forma previa:</b> Levante 1-2-2 · Athletic 2-1-2</div>
+      <div class="goleadores"><b>Motivo:</b> lluvias torrenciales en Valencia, con el terreno de juego y el estadio inundados. Tras las comprobaciones de LaLiga y del equipo arbitral se decidió suspender el partido por falta de garantías; la reprogramación queda pendiente de que LaLiga encuentre hueco en el calendario de ambos clubes.</div>
+    </div>
+  </article>
+
+  <div class="aviso">
+    <h3>Aviso sobre el Levante – Athletic</h3>
+    <p>La suspensión se comunicó durante la tarde del miércoles 16 de septiembre y afecta a la climatología adversa en la ciudad de Valencia (acumulación de agua e inundaciones en el Ciutat de València). El partido no se ha jugado y <b>todavía no hay fecha oficial de reprogramación</b>.</p>
+  </div>
+
+  <h2>Horarios de un vistazo</h2>
+  <table>
+    <caption>Todos los partidos de LaLiga de la jornada 6 programados para el miércoles 16/09/2026.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Partido</th>
+        <th scope="col">España (CEST)</th>
+        <th scope="col">Lima (GMT-5)</th>
+        <th scope="col">Estado</th>
+        <th scope="col">Estadio</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Atlético de Madrid – Osasuna</td>
+        <td class="num">19:00</td>
+        <td class="num">12:00</td>
+        <td>Finalizado 4-0</td>
+        <td>Riyadh Air Metropolitano</td>
+      </tr>
+      <tr>
+        <td>Deportivo – Sevilla</td>
+        <td class="num">19:00</td>
+        <td class="num">12:00</td>
+        <td>Finalizado 0-1</td>
+        <td>Riazor</td>
+      </tr>
+      <tr>
+        <td>Barcelona – Racing de Santander</td>
+        <td class="num">21:30</td>
+        <td class="num">14:30</td>
+        <td>En juego 6-2 (83')</td>
+        <td>Spotify Camp Nou</td>
+      </tr>
+      <tr>
+        <td>Levante – Athletic Club</td>
+        <td class="num">21:30</td>
+        <td class="num">14:30</td>
+        <td>Suspendido (lluvias)</td>
+        <td>Ciutat de València</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Contexto: lo ya jugado en esta jornada 6</h2>
+  <table>
+    <caption>Partidos de la 6ª jornada disputados el martes 15 de septiembre de 2026 (no son de hoy, se incluyen como contexto).</caption>
+    <thead>
+      <tr><th scope="col">Partido</th><th scope="col">Resultado</th><th scope="col">Detalle</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Elche – Real Madrid</td><td class="num">2-3</td><td>El Real Madrid se impuso con un gol de Carlos Espí en el descuento (min. 92), tras el 0-2 y el empate local.</td></tr>
+      <tr><td>Deportivo Alavés – Valencia</td><td class="num">0-1</td><td>Victoria visitante en Mendizorroza.</td></tr>
+      <tr><td>Rayo Vallecano – Espanyol</td><td class="num">2-1</td><td>Victoria local.</td></tr>
+    </tbody>
+  </table>
+
+  <footer>
+    <h2>Fuentes y metodología</h2>
+    <ul class="fuentes">
+      <li><b>ESPN (API pública de datos):</b> marcadores, estados del partido, horarios en UTC, sedes y asistencias.
+        <code>site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20260916</code> y
+        <code>sports.core.api.espn.com/v2/sports/soccer/leagues/esp.1/events/&lt;id&gt;</code>.
+        Consulta: <b>16/09/2026, 23:25 CEST</b> (16:25 en Lima).</li>
+      <li><b>TheSportsDB (API pública, La Liga id 4335, temporada 2026-2027):</b> contraste de horarios y estado del Barcelona – Racing.
+        <code>thesportsdb.com/api/v1/json/3/eventsround.php?id=4335&amp;r=6&amp;s=2026-2027</code>.</li>
+      <li><b>Suspensión del Levante – Athletic:</b>
+        <a href="https://www.365scores.com/es/news/suspendido-levante-vs-athletic-la-liga/">365Scores</a>,
+        <a href="https://www.marca.com/futbol/athletic/2026/09/16/suspendido-levante-athletic.html">Marca</a> y
+        <a href="https://www.lasexta.com/noticias/deportes/futbol/suspendido-levante-athletic-club-condiciones-meteorologicas_202609166aaaf25fdff3bc56641aa3e3.html">La Sexta</a>
+        (lluvias torrenciales e inundaciones en Valencia; decisión de LaLiga y del equipo arbitral; sin fecha nueva).</li>
+      <li><b>Contexto de la jornada 6 (martes 15):</b>
+        <a href="https://www.elimparcial.es/noticia/301781/deportes/laliga.-elche---real-madrid:-estas-son-las-alineaciones-con-sorpresa-de-mourinho.html">El Imparcial (Elche 2-3 Real Madrid)</a>,
+        <a href="https://cadenaser.com/nacional/2026/09/15/alaves-0-1-valencia-resumen-resultado-y-goles-del-partido-de-la-jornada-6-en-laliga-ea-sports-cadena-ser/">Cadena SER (Alavés 0-1 Valencia)</a> y
+        <a href="https://cadenaser.com/nacional/2026/09/15/rayo-vallecano-2-1-rcd-espanyol-resumen-resultado-y-goles-del-partido-de-la-jornada-6-de-laliga-ea-sports-cadena-ser/">Cadena SER (Rayo 2-1 Espanyol)</a>.</li>
+    </ul>
+    <p class="nota">
+      <b>Conversión horaria:</b> España peninsular se rige por CEST (UTC+2) el 16/09/2026; Lima se rige por GMT-5 (UTC-5),
+      una diferencia de 7 horas. Las horas de España son las oficiales de LaLiga; las de Lima son la conversión para el lector.
+      <br>
+      <b>Alcance:</b> este informe cubre únicamente los partidos de <b>LaLiga EA Sports (primera división)</b> del 16/09/2026.
+      No incluye LaLiga Hypermotion ni competiciones europeas (el mismo día se disputó, por ejemplo, Omonia – Celta de Europa League).
+      <br>
+      <b>Datos no mostrados:</b> no se detallan los goleadores del Deportivo – Sevilla porque las fuentes consultadas solo permitieron confirmar el resultado.
+      No se han incluido posiciones de la clasificación ni alineaciones al no estar verificadas con fuente directa.
+      <br>
+      <b>Aviso:</b> el Barcelona – Racing estaba en el minuto 83 al cerrarse el informe, por lo que su marcador (6-2) puede variar.
+      Los datos de partidos en directo proceden de la fuente indicada y no se han estimado.
+    </p>
+  </footer>
+
+</div>
+</body>
+</html>

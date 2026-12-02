@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TOP 10 · Noticias de IA — 16 de septiembre de 2026</title>
+<meta name="description" content="Resumen diario TOP 10 de las noticias más relevantes sobre inteligencia artificial, con fuentes verificadas. Miércoles 16 de septiembre de 2026.">
+<style>
+  :root{
+    --bg:#0b1020;
+    --bg-soft:#111a33;
+    --card:#151f3d;
+    --card-2:#1a2648;
+    --line:rgba(255,255,255,.10);
+    --txt:#eef2ff;
+    --muted:#a3aecb;
+    --accent:#5eead4;
+    --accent-2:#8b9dff;
+    --warn:#fbbf24;
+    --rose:#fb7185;
+    --radius:16px;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1200px 600px at 12% -10%, #1b2a5c 0%, transparent 60%),
+      radial-gradient(900px 500px at 95% 0%, #123b3a 0%, transparent 55%),
+      var(--bg);
+    color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    line-height:1.62;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:clamp(18px,4vw,44px)}
+  header.hero{
+    border:1px solid var(--line);
+    background:linear-gradient(160deg,rgba(94,234,212,.10),rgba(139,157,255,.08) 45%,transparent);
+    border-radius:calc(var(--radius) + 6px);
+    padding:clamp(20px,4vw,38px);
+    box-shadow:var(--shadow);
+  }
+  .kicker{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--accent);font-weight:700;
+    border:1px solid rgba(94,234,212,.35);
+    background:rgba(94,234,212,.08);
+    padding:6px 12px;border-radius:999px;
+  }
+  h1{
+    font-size:clamp(1.7rem,4.6vw,2.9rem);
+    line-height:1.13;margin:.6rem 0 .4rem;letter-spacing:-.02em;
+  }
+  h1 span{color:var(--accent)}
+  .sub{color:var(--muted);font-size:clamp(.95rem,2.2vw,1.08rem);margin:0 0 1.1rem;max-width:70ch}
+  .meta{
+    display:flex;flex-wrap:wrap;gap:10px;margin-top:6px;
+  }
+  .chip{
+    font-size:.8rem;color:var(--muted);
+    border:1px solid var(--line);background:rgba(255,255,255,.03);
+    padding:6px 12px;border-radius:999px;
+  }
+  .chip strong{color:var(--txt);font-weight:600}
+
+  section{margin-top:clamp(26px,4vw,44px)}
+  h2{
+    font-size:clamp(1.15rem,2.6vw,1.5rem);
+    margin:0 0 .2rem;letter-spacing:-.01em;
+  }
+  .h2-sub{color:var(--muted);font-size:.9rem;margin:0 0 1rem}
+
+  /* Resumen ejecutivo */
+  .keys{
+    display:grid;gap:14px;
+    grid-template-columns:repeat(auto-fit,minmax(255px,1fr));
+  }
+  .key{
+    border:1px solid var(--line);
+    background:linear-gradient(180deg,var(--card),var(--bg-soft));
+    border-radius:var(--radius);padding:16px 16px 14px;
+  }
+  .key .num{
+    font-size:.72rem;font-weight:800;letter-spacing:.14em;color:var(--accent-2);
+    text-transform:uppercase;
+  }
+  .key p{margin:.35rem 0 0;font-size:.95rem}
+
+  /* Tarjetas TOP 10 */
+  .news{display:flex;flex-direction:column;gap:14px;counter-reset:none}
+  article.item{
+    position:relative;
+    border:1px solid var(--line);
+    background:linear-gradient(180deg,var(--card) 0%,var(--bg-soft) 100%);
+    border-radius:var(--radius);
+    padding:clamp(16px,3vw,22px);
+    box-shadow:var(--shadow);
+    transition:transform .18s ease,border-color .18s ease;
+  }
+  article.item:hover{transform:translateY(-2px);border-color:rgba(94,234,212,.35)}
+  .item-head{display:flex;gap:14px;align-items:flex-start}
+  .rank{
+    flex:0 0 auto;
+    width:clamp(38px,7vw,48px);height:clamp(38px,7vw,48px);
+    display:grid;place-items:center;
+    border-radius:13px;
+    font-weight:800;font-size:clamp(1rem,2.4vw,1.25rem);
+    background:linear-gradient(140deg,var(--accent),var(--accent-2));
+    color:#08122b;
+    box-shadow:0 6px 18px rgba(94,234,212,.25);
+  }
+  .rank.top3{background:linear-gradient(140deg,#fbbf24,#fb7185);color:#2a1005}
+  .item-head h3{
+    margin:0 0 .3rem;font-size:clamp(1.02rem,2.5vw,1.24rem);line-height:1.3;letter-spacing:-.01em;
+  }
+  .tags{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:2px}
+  .tag{
+    font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;font-weight:700;
+    padding:3px 9px;border-radius:999px;border:1px solid var(--line);
+    color:var(--muted);background:rgba(255,255,255,.03);
+  }
+  .tag.biz{color:#7dd3fc;border-color:rgba(125,211,252,.3)}
+  .tag.pol{color:var(--warn);border-color:rgba(251,191,36,.3)}
+  .tag.tec{color:var(--accent);border-color:rgba(94,234,212,.3)}
+  .tag.cie{color:#c4b5fd;border-color:rgba(196,181,253,.3)}
+  .tag.soc{color:var(--rose);border-color:rgba(251,113,133,.3)}
+  .item p{margin:.55rem 0 0;font-size:.96rem;color:#dfe5fb}
+  .why{
+    margin-top:.75rem;padding:.6rem .85rem;
+    border-left:3px solid var(--accent);
+    background:rgba(94,234,212,.07);
+    border-radius:0 10px 10px 0;
+    font-size:.9rem;color:#cfe9e4;
+  }
+  .why b{color:var(--accent)}
+  .src{margin:.7rem 0 0;font-size:.84rem;color:var(--muted)}
+  a{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(94,234,212,.35)}
+  a:hover{color:#fff;border-bottom-color:#fff}
+  .src a{color:#b9c6ff;border-bottom-color:rgba(185,198,255,.35)}
+  .src a:hover{color:#fff}
+
+  /* Menciones */
+  .briefs{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  .brief{
+    border:1px solid var(--line);border-radius:14px;padding:14px;
+    background:linear-gradient(180deg,var(--card-2),var(--bg-soft));
+  }
+  .brief h4{margin:0 0 .3rem;font-size:.96rem}
+  .brief p{margin:0;font-size:.87rem;color:var(--muted)}
+  .brief .src{margin-top:.5rem;font-size:.8rem}
+
+  /* Tendencias */
+  .trends{
+    border:1px solid var(--line);border-radius:var(--radius);
+    background:linear-gradient(180deg,rgba(139,157,255,.10),transparent);
+    padding:clamp(16px,3vw,24px);
+  }
+  .trends ul{margin:.4rem 0 0;padding-left:1.15rem}
+  .trends li{margin:.5rem 0;font-size:.95rem}
+
+  /* Metodología */
+  .method{
+    border:1px dashed var(--line);border-radius:var(--radius);
+    padding:clamp(16px,3vw,24px);background:rgba(255,255,255,.02);
+  }
+  .method p,.method li{font-size:.9rem;color:var(--muted)}
+  .method ul{margin:.4rem 0 0;padding-left:1.15rem}
+  .method strong{color:var(--txt)}
+
+  footer{
+    margin-top:clamp(28px,5vw,52px);
+    padding-top:18px;border-top:1px solid var(--line);
+    color:var(--muted);font-size:.82rem;
+    display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;
+  }
+
+  @media (max-width:520px){
+    .item-head{gap:11px}
+    .tag{font-size:.63rem}
+  }
+  @media print{
+    body{background:#fff;color:#111}
+    article.item,.key,.brief,.trends,.method,header.hero{background:#fff;box-shadow:none;border-color:#ccc}
+    a{color:#0b5}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <span class="kicker">● Resumen diario de inteligencia artificial</span>
+    <h1>TOP 10 · Noticias de IA<br><span>Miércoles 16 de septiembre de 2026</span></h1>
+    <p class="sub">
+      Selección editorial de las diez noticias más relevantes del día en inteligencia artificial,
+      ordenadas por impacto. Incluye menciones breves, tendencias de la jornada y el listado
+      completo de fuentes consultadas.
+    </p>
+    <div class="meta">
+      <span class="chip">🕓 Corte informativo: <strong>16:30 (GMT-5)</strong></span>
+      <span class="chip">📅 Día: <strong>miércoles 16/09/2026</strong></span>
+      <span class="chip">🌐 Cobertura: <strong>EE. UU. · Europa · Asia · Latinoamérica</strong></span>
+      <span class="chip">📰 Piezas revisadas: <strong>20+</strong></span>
+    </div>
+  </header>
+
+  <!-- ============ RESUMEN EJECUTIVO ============ -->
+  <section>
+    <h2>Las 3 claves del día</h2>
+    <p class="h2-sub">Lo que hay que retener antes de entrar en el detalle.</p>
+    <div class="keys">
+      <div class="key">
+        <div class="num">Clave 01 · Política</div>
+        <p>El presidente de EE. UU. calificó de <strong>«fraude»</strong> los temores sobre una IA
+        fuera de control y rechazó nuevas salvaguardas, justo cuando OpenAI, Anthropic y Google
+        coordinaban posturas de seguridad y OpenAI respaldaba auditorías externas obligatorias.</p>
+      </div>
+      <div class="key">
+        <div class="num">Clave 02 · Producto</div>
+        <p>Google lanzó <strong>Gemini 3.8 Live</strong> y su variante <em>extended thinking</em>,
+        que «razona mientras habla». OpenAI, por su parte, prueba <strong>agentes patrocinados</strong>
+        dentro de la publicidad de ChatGPT.</p>
+      </div>
+      <div class="key">
+        <div class="num">Clave 03 · Infraestructura</div>
+        <p>La carrera por el cómputo sigue: Micron mostró el <strong>primer módulo DDR5 de 512 GB</strong>,
+        Meta confirmó su chip <strong>MTIA 450</strong> para 2027 y Bell amplió su centro de datos de IA
+        en Canadá con hasta 900 MW adicionales.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TOP 10 ============ -->
+  <section>
+    <h2>El TOP 10 de hoy</h2>
+    <p class="h2-sub">Ordenado por relevancia e impacto potencial.</p>
+
+    <div class="news">
+
+      <!-- 1 -->
+      <article class="item">
+        <div class="item-head">
+          <div class="rank top3">1</div>
+          <div>
+            <div class="tags"><span class="tag pol">Política</span><span class="tag biz">Mercados</span></div>
+            <h3>Trump declara que el miedo a la IA es un «fraude» y rechaza frenar su desarrollo</h3>
+          </div>
+        </div>
+        <p>
+          El presidente estadounidense arremetió contra los líderes tecnológicos que pedían moderar
+          el ritmo del desarrollo de modelos frontera. En una serie de publicaciones calificó de
+          <em>«HOAX»</em> los temores a una IA fuera de control y sostuvo que el único país beneficiado
+          con una pausa sería China. Durante el <em>All-in Summit</em> de Los Ángeles llamó por teléfono
+          a Jensen Huang —CEO de Nvidia— y, con el altavoz activado, insistió: «les digo, todo esto es
+          un fraude; los centros de datos son buenos, enriquecen a la gente y a los estados».
+        </p>
+        <p>
+          La reacción del mercado fue inmediata: Micron, Intel, Marvell y Applied Materials cayeron
+          más de 4 % cada una, Nvidia alrededor de 3 % y la cotización estadounidense de SK Hynix un 7 %.
+          China, por su parte, también rechazó las peticiones de desaceleración y abogó por acelerar la
+          construcción de un sistema de prevención de riesgos de seguridad en IA.
+        </p>
+        <div class="why"><b>Por qué importa:</b> es la fractura más visible hasta ahora entre la Casa Blanca
+        y la industria que ella misma impulsa: mientras unos piden gobernanza, el Ejecutivo apuesta por
+        la desregulación y por los centros de datos como motor económico.</div>
+        <p class="src">Fuentes: <a href="https://www.cnbc.com/amp/2026/09/15/cnbc-daily-open-ai-trump-hoax-buster-nvidia.html">CNBC Daily Open</a> ·
+        <a href="https://finance.sina.com.cn/roll/2026-09-16/doc-iniryquy7943404.shtml">Shanghai Securities News / Sina Finance (16/09)</a></p>
+      </article>
+
+      <!-- 2 -->
+      <article class="item">
+        <div class="item-head">
+          <div class="rank top3">2</div>
+          <div>
+            <div class="tags"><span class="tag pol">Gobernanza</span><span class="tag tec">Seguridad</span></div>
+            <h3>OpenAI, Anthropic y Google coordinan posturas de seguridad; OpenAI respalda auditorías externas</h3>
+          </div>
+        </div>
+        <p>
+          Las tres compañías líderes de modelos frontera llevan semanas manteniendo conversaciones sobre
+          seguridad en IA. En paralelo, OpenAI manifestó su apoyo a una disposición de la Cámara de
+          Representantes de EE. UU. que obligaría a las empresas punteras a permitir el ingreso de
+          <strong>evaluadores independientes</strong> para revisar el desarrollo de modelos avanzados y sus
+          medidas de seguridad.
+        </p>
+        <p>
+          La directora financiera de OpenAI, Sarah Friar, declaró que los riesgos «deben tomarse en serio»
+          y que la compañía controlará el ritmo del desarrollo frontera: «si es necesario, iremos más despacio».
+          La posición contrasta abiertamente con el discurso presidencial del mismo día.
+        </p>
+        <div class="why"><b>Por qué importa:</b> por primera vez los tres grandes laboratorios parecen alineados
+        en aceptar verificación externa. Si la norma avanza, la evaluación de modelos deja de ser
+        autorregulación y pasa a ser requisito legal.</div>
+        <p class="src">Fuentes: <a href="https://techcrunch.com/2026/09/15/openai-anthropic-google-have-been-in-talks-on-ai-safety-for-weeks/">TechCrunch</a> ·
+        <a href="https://www.guandian.hk/article/20260916/602191.html">Guandian (16/09)</a> ·
+        <a href="https://www.cnbc.com/2026/09/16/cnbc-daily-open-is-ai-safe-industry-leaders-and-trump-disagree.html">CNBC</a></p>
+      </article>
+
+      <!-- 3 -->
+      <article class="item">
+        <div class="item-head">
+          <div class="rank top3">3</div>
+          <div>
+            <div class="tags"><span class="tag tec">Producto</span><span class="tag biz">API</span></div>
+            <h3>Google lanza Gemini 3.8 Live y «extended thinking»: modelos de voz que razonan mientras hablan</h3>
+          </div>
+        </div>
+        <p>
+          Google presentó dos modelos <em>speech-to-speech</em>: <code>gemini-3.8-live</code> y
+          <code>gemini-3.8-live-extended-thinking</code>. El segundo «razona y habla simultáneamente»:
+          en lugar de dejar silencios mientras ejecuta una herramienta o consulta una API, llena la espera
+          con frases del tipo «déjame verificarlo», manteniendo el flujo conversacional.
+        </p>
+        <p>
+          Ambos soportan <strong>97 idiomas</strong> con cambio de idioma a mitad de conversación y llamada
+          a funciones. Están disponibles con acceso general en la API de Gemini y Google AI Studio, con
+          tokens de entrada y salida gratuitos en el nivel gratuito; Gemini Enterprise y Search Live quedan
+          en vista previa privada. Precio estándar: 3 USD por millón de tokens de audio de entrada
+          (0,005 USD/minuto) y 12 USD por millón de salida (0,018 USD/minuto) — aproximadamente
+          0,23 USD por una llamada de 10 minutos ida y vuelta en audio.
+        </p>
+        <div class="why"><b>Por qué importa:</b> el «pensamiento en voz alta» ataca el principal problema
+        de los agentes de voz —los silencios durante las llamadas a herramientas— y abre la puerta a
+        asistentes telefónicos que no se sienten interrumpidos.</div>
+        <p class="src">Fuentes: <a href="https://www.etvbharat.com/en/technology/gemini-3-8-live-gemini-38-live-extended-thinking-gemini-api-google-enn26091602388">ETV Bharat</a> ·
+        <a href="https://apidog.com/blog/gemini-3-8-live-api/">Apidog (guía técnica y precios)</a> ·
+        <a href="https://www.orcarouter.ai/blog/gemini-3-8-live-release">OrcaRouter</a></p>
+      </article>
+
+      <!-- 4 -->
+      <article class="item">
+        <div class="item-head">
+          <div class="rank">4</div>
+          <div>
+            <div class="tags"><span class="tag biz">Negocio</span><span class="tag tec">Producto</span></div>
+            <h3>OpenAI prueba «agentes patrocinados» y amplía la publicidad en ChatGPT</h3>
+          </div>
+        </div>
+        <p>
+          OpenAI comenzó a testear <strong>agentes patrocinados por anunciantes</strong> dentro de ChatGPT y
+          a expandir las herramientas de IA para su gestor de anuncios. La compañía anunció además
+          integraciones con <strong>HubSpot</strong> y <strong>Shopify</strong>, orientadas a que las marcas
+          gestionen campañas y conversaciones comerciales dentro del propio asistente.
+        </p>
+        <div class="why"><b>Por qué importa:</b> es la monetización publicitaria del asistente pasando de
+        banners discretos a agentes que negocian y venden. Cambia el modelo de negocio del chatbot y
+        plantea la pregunta de cómo se etiqueta el contenido comercial en una conversación de IA.</div>
+        <p class="src">Fuentes: <a href="https://thenextweb.com/news/openai-chatgpt-sponsored-agents-ads-manager-hubspot-shopify">The Next Web</a> ·
+        <a href="https://www.cnbctv18.com/technology/openai-tests-advertiser-sponsored-agents-expands-ai-tools-for-chatgpt-ads-19992206.htm/amp">CNBC-TV18</a> ·
+        <a href="https://www.uol.com.br/tilt/noticias/reuters/2026/09/16/openai-testa-agentes-patrocinados-por-empresas-e-amplia-ferramentas-de-ia-para-anuncios.htm">Reuters vía UOL (16/09)</a></p>
+      </article>
+
+      <!-- 5 -->
+      <article class="item">
+        <div class="item-head">
+          <div class="rank">5</div>
+          <div>
+            <div class="tags"><span class="tag pol">Gobernanza</span><span class="tag biz">Industria</span></div>
+            <h3>Jensen Huang: la seguridad de la IA no necesita nuevas leyes</h3>
+          </div>
+        </div>
+        <p>
+          En el Salesforce Dreamforce de San Francisco, el CEO de Nvidia sostuvo que garantizar la seguridad
+          de la IA «no requiere nuevas leyes» porque los mecanismos de mercado ya ejercen presión suficiente.
+          Dialogando con Marc Benioff, afirmó que las empresas deben regular por sí mismas el ritmo de
+          lanzamiento de sus productos, asegurándose de que el mercado los acepte.
+        </p>
+        <p>
+          En el mismo ciclo de conferencias tecnológicas, Huang advirtió que la cadena de suministro de la
+          industria enfrenta desafíos tanto aguas arriba como aguas abajo, un punto que Elon Musk también
+          señaló como riesgo para Nvidia.
+        </p>
+        <div class="why"><b>Por qué importa:</b> Nvidia es el proveedor de facto de la infraestructura de IA
+        mundial; su postura contra la regulación pesa más que la de cualquier laboratorio en el debate
+        legislativo de Washington.</div>
+        <p class="src">Fuentes: <a href="https://finance.sina.com.cn/roll/2026-09-16/doc-iniryquy7943404.shtml">Shanghai Securities News / Sina Finance (16/09)</a> ·
+        <a href="https://www.benzinga.com/trading-ideas/long-ideas/26/09/61797716/elon-musk-nvidia-chip-supply">Benzinga</a></p>
+      </article>
+
+      <!-- 6 -->
+      <article class="item">
+        <div class="item-head">
+          <div class="rank">6</div>
+          <div>
+            <div class="tags"><span class="tag tec">Hardware</span><span class="tag biz">Infraestructura</span></div>
+            <h3>Micron demuestra el primer módulo DDR5 del mundo de 512 GB para servidores de IA</h3>
+          </div>
+        </div>
+        <p>
+          Micron anunció la validación de demostración del <strong>primer módulo RDIMM DDR5 de 512 GB</strong>,
+          ya probado en varias plataformas de servidor. Con este módulo, un servidor de dos zócalos supera
+          los <strong>12 TB de memoria DDR5</strong>, pensado para cargas de inferencia de IA a gran escala,
+          bases de datos en memoria y virtualización de alta densidad.
+        </p>
+        <div class="why"><b>Por qué importa:</b> la inferencia de modelos grandes está dejando de ser un
+        problema de cómputo puro para volverse un problema de memoria. Duplicar la capacidad por módulo
+        reduce el número de servidores necesarios por rack.</div>
+        <p class="src">Fuentes: <a href="https://micron.gcs-web.com/news-releases/news-release-details/micron-advances-memory-innovation-worlds-first-ultra-dense">Micron (comunicado oficial)</a> ·
+        <a href="https://www.madboxpc.com/micron-ddr5-512gb-9200-mts-servidores-amd-intel/">Madboxpc</a> ·
+        <a href="https://finance.sina.com.cn/roll/2026-09-16/doc-iniryquy7943404.shtml">Sina Finance (16/09)</a></p>
+      </article>
+
+      <!-- 7 -->
+      <article class="item">
+        <div class="item-head">
+          <div class="rank">7</div>
+          <div>
+            <div class="tags"><span class="tag tec">Hardware</span><span class="tag biz">Meta</span></div>
+            <h3>Meta confirma su chip propio MTIA 450 y compromete más de 1 GW de despliegue</h3>
+          </div>
+        </div>
+        <p>
+          La tercera generación del chip de IA propio de Meta, el <strong>MTIA 450</strong> (conocido
+          internamente como «Arke»), empezará a operar en centros de datos en el primer semestre de 2027,
+          mientras que la cuarta generación llegaría a finales de ese mismo año. La compañía ya comprometió
+          más de <strong>1 gigavatio</strong> de capacidad de despliegue para estos procesadores.
+        </p>
+        <p>
+          El objetivo declarado es reducir el consumo energético y el costo de ejecutar modelos de IA,
+          disminuyendo la dependencia de aceleradores de terceros.
+        </p>
+        <div class="why"><b>Por qué importa:</b> es la señal más concreta de que los grandes operadores de
+        IA buscan silicio propio para bajar el costo por token. Si funciona, presiona los márgenes de
+        los proveedores de GPU a largo plazo.</div>
+        <p class="src">Fuentes: <a href="https://finance.sina.com.cn/roll/2026-09-16/doc-iniryquy7943404.shtml">Shanghai Securities News / Sina Finance (16/09)</a> ·
+        <a href="https://finance.yahoo.com/technology/ai/articles/meta-mtia-450-arke-ai-122735717.html">Yahoo Finance</a> ·
+        <a href="https://finance.yahoo.com/technology/ai/articles/meta-stock-alert-know-meta-211054033.html">Yahoo Finance (uso ampliado de chips propios)</a></p>
+      </article>
+
+      <!-- 8 -->
+      <article class="item">
+        <div class="item-head">
+          <div class="rank">8</div>
+          <div>
+            <div class="tags"><span class="tag cie">Ciencia</span><span class="tag tec">Open source</span></div>
+            <h3>NASA e IBM publican en abierto un modelo de IA para estudiar la Luna</h3>
+          </div>
+        </div>
+        <p>
+          El <strong>Modelo de Fundación Lunar NASA-IBM</strong> ya está disponible gratuitamente en Hugging Face.
+          Fue entrenado con 17 años de datos del Orbitador de Reconocimiento Lunar (LRO) —la misión que
+          acumuló más información que todas las demás misiones planetarias de la NASA juntas— y apunta a
+          tres tareas: mapeo automatizado de cráteres a gran escala, localización de formaciones volcánicas
+          jóvenes y modelización de posibles depósitos de hielo de agua cerca de los polos, recurso crítico
+          para las misiones tripuladas del programa Artemis.
+        </p>
+        <p>
+          Es el tercer modelo científico abierto de la agencia, tras los de observación de la Tierra y
+          heliofísica.
+        </p>
+        <div class="why"><b>Por qué importa:</b> convierte petabytes de imágenes que ningún equipo humano
+        podía revisar en hallazgos accionables, y lo hace en abierto: cualquier laboratorio puede reutilizar
+        el modelo en lugar de reentrenarlo.</div>
+        <p class="src">Fuentes: <a href="https://www.rosario3.com/informaciongeneral/la-nasa-lanzo-un-nuevo-modelo-de-ia-de-codigo-abierto-para-estudiar-la-luna-20260914-0043.html">Rosario3</a> ·
+        <a href="https://x.com/NASAScience_/status/2098088421403095496">NASA Science (anuncio)</a> ·
+        <a href="https://x.com/IBMNews/status/2098018859840082162">IBM News (anuncio)</a></p>
+      </article>
+
+      <!-- 9 -->
+      <article class="item">
+        <div class="item-head">
+          <div class="rank">9</div>
+          <div>
+            <div class="tags"><span class="tag soc">Sociedad</span><span class="tag biz">Empleo</span></div>
+            <h3>El Foro Económico Mundial advierte que la IA puede ampliar la brecha laboral de género</h3>
+          </div>
+        </div>
+        <p>
+          Un informe del <strong>Foro Económico Mundial</strong> difundido este miércoles concluye que la
+          adopción de la IA corre el riesgo de ampliar la desigualdad de género en el mercado laboral.
+          Los medios que cubrieron el reporte lo resumen como una «doble pena» para las mujeres: quedan
+          sobrerrepresentadas en los puestos más expuestos a la automatización y, a la vez, subrepresentadas
+          en los roles tecnológicos que están creciendo.
+        </p>
+        <div class="why"><b>Por qué importa:</b> desplaza el debate de la IA y el empleo desde el total de
+        puestos hacia <em>quién</em> los ocupa. Es material directo para políticas de reconversión laboral
+        y formación técnica.</div>
+        <p class="src">Fuentes: <a href="https://guelph.ctvnews.ca/business/article/ai-risks-wider-gender-inequality-in-jobs-market-wef/">CTV News / AFP (16/09)</a> ·
+        <a href="https://aa.com.tr/fr/science-et-technologie/-ia-et-emploi-les-femmes-expos%c3%a9es-%c3%a0-une-double-peine-sur-le-march%c3%a9-du-travail/4059329">Anadolu Agency</a> ·
+        <a href="https://www.ecuavisa.com/mundo/avance-inteligencia-artificial-aumentar-desigualdad-laboral-hombres-mujeres-20260916-0043.html">Ecuavisa</a></p>
+      </article>
+
+      <!-- 10 -->
+      <article class="item">
+        <div class="item-head">
+          <div class="rank">10</div>
+          <div>
+            <div class="tags"><span class="tag pol">Regulación</span><span class="tag soc">Latinoamérica</span></div>
+            <h3>Ecuador archiva su proyecto de ley de inteligencia artificial</h3>
+          </div>
+        </div>
+        <p>
+          Ecuador cerró el intento de regular la IA: el informe de la Comisión de Educación, Ciencia,
+          Tecnología, Innovación y Saberes Ancestrales de la Asamblea Nacional recomendó archivar el
+          proyecto de Ley Orgánica de Regulación y Promoción de la Inteligencia Artificial, con
+          <strong>7 votos a favor y 3 en contra</strong>, tras dos años de debate.
+        </p>
+        <p>
+          Los argumentos del informe: el texto vulneraría el artículo 135 de la Constitución al generar
+          gasto público no presupuestado, no delimitaba competencias entre la Secretaría de Protección de
+          Datos y el Ministerio de Infraestructura y Desarrollo Tecnológico, carecía de estándares de
+          transparencia y evaluaciones de impacto para sistemas de alto riesgo, e imponía barreras
+          operativas a las mipymes. La legisladora María Belén Yela cuestionó el archivo tras dos años
+          de trámite: «es un contrasentido señalar que se archiva porque la ley está incompleta».
+        </p>
+        <div class="why"><b>Por qué importa:</b> deja a Ecuador —y, por extensión, a buena parte de la
+        región— sin marco legal integral de IA, en un contexto donde el Estado ya usa estas herramientas
+        y el Convenio Marco sobre IA, Derechos Humanos y Democracia es el primer tratado vinculante
+        en la materia.</div>
+        <p class="src">Fuentes: <a href="https://www.prensa-latina.cu/2026/09/15/ecuador-archiva-proyecto-de-ley-sobre-inteligencia-artificial/">Prensa Latina (15/09)</a> ·
+        <a href="https://www.eldiario.ec/lamarea/comision-de-educacion-de-la-asamblea-recomienda-archivar-proyecto-de-ley-sobre-inteligencia-artificial-31082026/">El Diario (informe completo de la comisión)</a></p>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ============ MENCIONES BREVES ============ -->
+  <section>
+    <h2>Menciones breves</h2>
+    <p class="h2-sub">Noticias relevantes que no llegaron al TOP 10 de hoy.</p>
+    <div class="briefs">
+
+      <div class="brief">
+        <h4>La UE exige a las empresas de IA controlar mejor sus modelos avanzados</h4>
+        <p>Bruselas reiteró su apoyo a la innovación en IA pero insistió en el cumplimiento de las normas
+        de seguridad del bloque ante las preocupaciones crecientes.</p>
+        <p class="src"><a href="https://f.aa.com.tr/en/europe/eu-supports-ai-innovation-but-insists-on-compliance-with-blocs-safety-rules-amid-concerns/4056713">Anadolu Agency</a></p>
+      </div>
+
+      <div class="brief">
+        <h4>Cohere: los modelos de IA son «el arma cibernética más potente» jamás creada</h4>
+        <p>El CEO Aidan Gomez afirmó que los modelos actuales son extraordinariamente eficaces para
+        encontrar y explotar vulnerabilidades a escala.</p>
+        <p class="src"><a href="https://www.cnbc.com/2026/09/14/ai-models-cyber-weapon-cohere-safety-debate.html">CNBC</a></p>
+      </div>
+
+      <div class="brief">
+        <h4>Shanghai AI Lab publica Atria Dawn Preview, un MoE agéntico de 744B parámetros</h4>
+        <p>Un lanzamiento discreto que coloca a China en la primera línea de los modelos abiertos
+        orientados a agentes.</p>
+        <p class="src"><a href="https://pandaily.com/shanghai-ai-lab-atria-dawn-preview-744b-moe-agent">Pandaily</a> ·
+        <a href="https://www.orcarouter.ai/blog/atria-dawn-preview-quiet-release">OrcaRouter</a></p>
+      </div>
+
+      <div class="brief">
+        <h4>MiniCPM5-2B: el mejor modelo del mundo por debajo de 4B en el ranking de Artificial Analysis</h4>
+        <p>ModelBest libera en abierto un modelo de 2B parámetros con capacidades iniciales de agente
+        general en dispositivo (edge).</p>
+        <p class="src"><a href="https://www.bsia.org.cn/site/content/34763.html">BSIA</a> ·
+        <a href="https://www.bjnews.com.cn/detail/1789110865129053.html">Beijing News</a></p>
+      </div>
+
+      <div class="brief">
+        <h4>Un fármaco diseñado con IA rejuvenece biológicamente la sangre</h4>
+        <p>Seis relojes de envejecimiento distintos coinciden en el resultado, según el estudio difundido
+        esta semana.</p>
+        <p class="src"><a href="https://www.sciencealert.com/ai-designed-drug-makes-patients-blood-look-biologically-younger-study-shows">ScienceAlert</a> ·
+        <a href="https://www.futura-sciences.com/en/this-new-ai-drug-makes-blood-years-younger-doctors-stunned-by-the-results_900011/">Futura-Sciences</a></p>
+      </div>
+
+      <div class="brief">
+        <h4>Un modelo de IA descubre la proteína «invisible» TM184C en el cuerpo humano</h4>
+        <p>Comparando las formas tridimensionales predichas de más de 214 millones de proteínas, un equipo
+        del Miller School of Medicine halló un miembro no reconocido de la familia GPCR; el trabajo se
+        publicó en <em>Nature</em>.</p>
+        <p class="src"><a href="http://www.xinhuanet.com/liangzi/20260916/658f429016154d33845ad49e6a4386fb/c.html">Xinhua / 科技日报 (16/09)</a></p>
+      </div>
+
+      <div class="brief">
+        <h4>Bell amplía su centro de datos de IA en Saskatchewan con hasta 900 MW adicionales</h4>
+        <p>El proyecto «Bell AI Fabric» podría atraer más de 50 000 millones de dólares de inversión
+        a la provincia canadiense.</p>
+        <p class="src"><a href="https://globalnews.ca/news/12058872/bell-ai-data-centre-expanding-saskatchewan/">Global News</a> ·
+        <a href="https://thestarphoenix.com/press-releases/pr-newswire/bell-ai-fabric-to-expand-nation-building-project-in-saskatchewan-with-up-to-900-mw-of-additional-power/">StarPhoenix (comunicado)</a></p>
+      </div>
+
+      <div class="brief">
+        <h4>El papa León XIV advierte contra la dependencia creciente de los algoritmos</h4>
+        <p>Un llamado a no delegar en sistemas automáticos decisiones que corresponden a las personas.</p>
+        <p class="src"><a href="https://tvperu.gob.pe/noticias/internacionales/papa-leon-xiv-advierte-contra-la-creciente-dependencia-de-los-algoritmos">TV Perú</a></p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ TENDENCIAS ============ -->
+  <section>
+    <h2>Tendencias que deja la jornada</h2>
+    <div class="trends">
+      <ul>
+        <li><strong>La gobernanza se partió en dos.</strong> El Ejecutivo estadounidense desregula y
+        descalifica las advertencias, mientras los laboratorios aceptan auditorías externas y la UE
+        aprieta el cumplimiento. Las empresas quedan en medio de dos marcos incompatibles.</li>
+        <li><strong>La voz es el nuevo campo de batalla de producto.</strong> Con Gemini 3.8 Live y su
+        variante <em>extended thinking</em>, la latencia y las pausas al llamar herramientas pasan a ser
+        la métrica de calidad, no la inteligencia bruta del modelo.</li>
+        <li><strong>El cuello de botella se mueve al silicio y a la energía.</strong> Memoria DDR5 de
+        512 GB, chips propios de Meta e inversiones de gigavatios en Canadá apuntan al mismo problema:
+        el costo por token y la electricidad disponible.</li>
+        <li><strong>La IA científica ya entrega resultados publicables.</strong> La Luna mapeada con un
+        modelo abierto de la NASA e IBM, y proteínas humanas halladas por forma y no por secuencia,
+        muestran el patrón: la IA como instrumento de descubrimiento, no como producto.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ FUENTES Y METODOLOGÍA ============ -->
+  <section>
+    <h2>Fuentes y metodología</h2>
+    <div class="method">
+      <p><strong>Cómo se armó este resumen.</strong> Búsqueda web con múltiples consultas cruzadas
+      (español, inglés y chino) sobre la ventana del 14 al 16 de septiembre de 2026, seguida de lectura
+      directa de las páginas de origen. Se priorizaron comunicados oficiales y medios de referencia
+      (CNBC, Reuters, TechCrunch, AFP vía CTV, Xinhua, Prensa Latina) sobre agregadores secundarios.</p>
+      <ul>
+        <li><strong>Ventana temporal:</strong> 14–16 de septiembre de 2026, con corte a las 16:30 (GMT-5)
+        del miércoles 16 de septiembre de 2026.</li>
+        <li><strong>Criterio de orden:</strong> impacto potencial (regulatorio, de mercado o científico)
+        por encima del volumen de cobertura mediática.</li>
+        <li><strong>Cifras y citas:</strong> se reproducen tal como las reportan las fuentes citadas. Las
+        conversiones de moneda y los precios por token provienen de las publicaciones enlazadas.</li>
+        <li><strong>Traducciones:</strong> las fuentes en inglés o chino fueron traducidas al español para
+        este resumen; los nombres propios y cargos se mantienen en su forma original cuando es relevante.</li>
+        <li><strong>Limitaciones:</strong> algunas páginas (WEF, OpenAI) bloquearon el acceso directo y su
+        contenido se reconstruyó a partir de la cobertura de medios que sí fueron verificables. Las noticias
+        se publican en husos horarios distintos: una pieza fechada el 15 en Asia puede corresponder al 14
+        o 15 en América. Donde existía ambigüedad de fecha se indicó el día reportado por la fuente.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <span>Resumen TOP 10 de noticias de IA · miércoles 16 de septiembre de 2026 · corte 16:30 (GMT-5)</span>
+    <span>Documento informativo, sin valor de asesoría · todas las marcas pertenecen a sus titulares</span>
+  </footer>
+
+</div>
+</body>
+</html>

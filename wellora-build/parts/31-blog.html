@@ -1,0 +1,71 @@
+<!-- S8 · Wellora Journal — carril horizontal. Copy: SPEC §2/S8; carril y botones
+     documentados en CONTRACT §3.5 (los botones los conecta la fase 6 si existen). -->
+<section class="section blog" id="blog" aria-labelledby="blog-title">
+  <div class="container">
+    <div class="section-head section-head--start section-head--split js-reveal">
+      <span class="overline-chip"><span class="overline-chip__glyph" aria-hidden="true">✦</span>Wellora Journal</span>
+      <h2 class="section-head__title" id="blog-title">Ideas for feeling a little better, every day.</h2>
+      <!-- Cierre (QA B3): "View all" apuntaba a #blog, la sección que ya lo
+           contiene. No hay página de archivo en esta demo, así que el elemento
+           deja de ser interactivo (span con el mismo aspecto y cursor normal)
+           en vez de ofrecer un tab-stop que no lleva a ninguna parte. -->
+      <span class="btn btn--ghost btn--sm section-head__action blog-view-all">View all <span aria-hidden="true">→</span></span>
+    </div>
+
+    <div class="blog-rail rail-scroll js-reveal" tabindex="0" role="region" aria-label="Wellora journal articles">
+      <article class="card card--flush blog-card">
+        <div class="card__media">
+          <img src="https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=600&amp;q=80&amp;auto=format&amp;fit=crop"
+               alt="Fresh vegetables and grains laid out for a simple meal"
+               width="600" height="375" loading="lazy" decoding="async"
+               onerror="this.classList.add('img-fallback')">
+        </div>
+        <div class="card__body blog-card__body">
+          <span class="overline-chip blog-card__cat">Nutrition</span>
+          <h3 class="card__title blog-card__title">What a steady breakfast actually does for your morning</h3>
+          <p class="card__text blog-card__excerpt">A short guide to the meals that hold your energy until lunch, without a rigid plan to keep up with.</p>
+          <span class="card__meta blog-card__meta">5 min read</span>
+        </div>
+      </article>
+
+      <article class="card card--flush blog-card">
+        <div class="card__media">
+          <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&amp;q=80&amp;auto=format&amp;fit=crop"
+               alt="A person taking a quiet pause during a busy day"
+               width="600" height="375" loading="lazy" decoding="async"
+               onerror="this.classList.add('img-fallback')">
+        </div>
+        <div class="card__body blog-card__body">
+          <span class="overline-chip blog-card__cat">Mindfulness</span>
+          <h3 class="card__title blog-card__title">The two-minute pause that resets a crowded day</h3>
+          <p class="card__text blog-card__excerpt">Why a brief pause you can repeat works better than the hour of quiet you never find time for.</p>
+          <span class="card__meta blog-card__meta">5 min read</span>
+        </div>
+      </article>
+
+      <article class="card card--flush blog-card">
+        <div class="card__media">
+          <img src="https://images.unsplash.com/photo-1574680096145-d05b474e2155?w=600&amp;q=80&amp;auto=format&amp;fit=crop"
+               alt="A green path outdoors where people walk at an easy pace"
+               width="600" height="375" loading="lazy" decoding="async"
+               onerror="this.classList.add('img-fallback')">
+        </div>
+        <div class="card__body blog-card__body">
+          <span class="overline-chip blog-card__cat">Nature &amp; Rest</span>
+          <h3 class="card__title blog-card__title">Why a slow walk outside beats a hard sprint</h3>
+          <p class="card__text blog-card__excerpt">A practical look at gentle, regular movement and how to fit it into an ordinary working week.</p>
+          <span class="card__meta blog-card__meta">5 min read</span>
+        </div>
+      </article>
+    </div>
+
+    <div class="blog-rail-controls">
+      <button class="rail-btn rail-prev" type="button" aria-label="Previous articles">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>
+      </button>
+      <button class="rail-btn rail-next" type="button" aria-label="Next articles">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>
+      </button>
+    </div>
+  </div>
+</section>

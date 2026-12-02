@@ -1,0 +1,12 @@
+# dsh-notify-center — parche de bundle.
+#
+# Inserta la fila del plugin en la composición del perfil. La fila es un plugin
+# por nombre de paquete: la mitad host (exports ".") aporta los eventos de fin de
+# tarea y las rutas /notify/*, y la declaración `dsh.client` del package.json hace
+# que la mitad navegador (exports "./client") se cargue en la GUI web.
+#
+# Activación estándar (persistente, requiere reiniciar `dsh web`):
+#   dsh plugin --profile web add link:C:\Users\User\Downloads\plugins-extra\dsh-notify-center
+- insert:
+    - id: notify-center
+      name: 'dsh-notify-center'
